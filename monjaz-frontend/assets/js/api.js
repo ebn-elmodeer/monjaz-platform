@@ -1,0 +1,330 @@
+/* مُنجَز — API client مطابق للباك أند الفعلي (F:\joo\backend) */
+(function () {
+  // مهلة 15 ثانية لأي طلب — بدل التعليق الأبدي على spinner لو السيرفر واقع
+  const __fetch = window.fetch.bind(window);
+  window.fetch = function (url, opts) {
+    opts = opts || {};
+    const ctrl = new AbortController();
+    const timer = setTimeout(function () { ctrl.abort(); }, 15000);
+    opts.signal = ctrl.signal;
+    return __fetch(url, opts).then(
+      function (res) { clearTimeout(timer); return res; },
+      function (err) {
+        clearTimeout(timer);
+        if (err && err.name === "AbortError") throw new Error("انتهت مهلة الاتصال — تأكد أن الباك أند يعمل على " + CONFIG.SERVER_URL);
+        throw err;
+      }
+    );
+  };
+
+  const base = () => CONFIG.API_BASE_URL;
+
+  function token() {
+    return localStorage.getItem(CONFIG.TOKEN_KEY);
+  }
+
+  function authHeaders(isJson = true) {
+    const h = {};
+    if (isJson) h["Content-Type"] = "application/json";
+    const t = token();
+    if (t) h["Authorization"] = "Bearer " + t;
+    return h;
+  }
+
+  async function parse(res) {
+    let body = null;
+    try { body = await res.json(); } catch (e) { body = null; }
+    if (!res.ok) {
+      const msg = (body && (body.message || (body.errors && body.errors[0] && body.errors[0].message))) || ("خطأ " + res.status);
+      const err = new Error(msg);
+      err.status = res.status;
+      err.body = body;
+      throw err;
+    }
+    return body;
+  }
+
+  function qs(obj) {
+    const p = new URLSearchParams();
+    Object.entries(obj || {}).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "") p.append(k, v);
+    });
+    const s = p.toString();
+    return s ? "?" + s : "";
+  }
+
+  function imgUrl(path) {
+    if (!path) return "";
+    if (/^https?:\/\//i.test(path) || path.startsWith("data:")) return path;
+    return CONFIG.SERVER_URL + path;
+  }
+
+  function shortId(id) {
+    if (!id) return "—";
+    const s = String(id);
+    return "#MNZ-" + s.slice(-6).toUpperCase();
+  }
+
+  const STATUS_AR = {
+    PENDING: "في انتظار قبول مقدم الخدمة",
+    ACCEPTED: "تم قبول الطلب",
+    ON_THE_WAY: "الفني في الطريق إليك",
+    ARRIVED: "الفني وصل للموقع",
+    STARTED: "الخدمة بدأت",
+    COMPLETED: "اكتملت الخدمة",
+    RATED: "تم التقييم",
+    REJECTED: "مقدم الخدمة اعتذر عن قبول الطلب",
+    CANCELLED: "تم إلغاء الطلب",
+  };
+
+  const ApiService = {
+    /* ---------- Auth ---------- */
+    registerCustomer(d) {
+      return fetch(base() + "/auth/register/customer", {
+        method: "POST", headers: authHeaders(),
+        body: JSON.stringify({ name: d.name, phone: d.phone, email: d.email || undefined, password: d.password, confirmPassword: d.confirmPassword }),
+      }).then(parse);
+    },
+    registerProvider(d) {
+      return fetch(base() + "/auth/register/provider", {
+        method: "POST", headers: authHeaders(),
+        body: JSON.stringify({
+          name: d.name, phone: d.phone, email: d.email || undefined,
+          password: d.password, confirmPassword: d.confirmPassword,
+          experienceYears: Number(d.experienceYears), serviceIds: d.serviceIds,
+          serviceAreas: d.serviceAreas, inspectionFee: Number(d.inspectionFee), bio: d.bio || "",
+        }),
+      }).then(parse);
+    },
+    login(phone, password) {
+      return fetch(base() + "/auth/login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, password }),
+      }).then(parse);
+    },
+    getMe() {
+      return fetch(base() + "/auth/me", { headers: authHeaders(false) }).then(parse);
+    },
+    // الصورة الشخصية للحساب (عميل/فني/إدارة) — PATCH /auth/me/photo
+    uploadMyPhoto(file) {
+      const fd = new FormData();
+      fd.append("image", file);
+      return fetch(base() + "/auth/me/photo", {
+        method: "PATCH", headers: authHeaders(false), body: fd,
+      }).then(parse);
+    },
+    // مسح الصورة الشخصية — DELETE /auth/me/photo
+    deleteMyPhoto() {
+      return fetch(base() + "/auth/me/photo", {
+        method: "DELETE", headers: authHeaders(false),
+      }).then(parse);
+    },
+    forgotPassword(phone) {
+      return fetch(base() + "/auth/forgot-password", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone }),
+      }).then(parse);
+    },
+    resetPassword(phone, otp, newPassword) {
+      return fetch(base() + "/auth/reset-password", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, otp, newPassword }),
+      }).then(parse);
+    },
+
+    /* ---------- Services ---------- */
+    getServices() {
+      return fetch(base() + "/services", { headers: authHeaders(false) }).then(parse);
+    },
+    getServiceById(id) {
+      return fetch(base() + "/services/" + id, { headers: authHeaders(false) }).then(parse);
+    },
+
+    /* ---------- Providers (public search — endpoint مضاف للباك أند) ---------- */
+    searchProviders(q = {}) {
+      return fetch(base() + "/providers" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    getProviderById(id) {
+      return fetch(base() + "/providers/" + id, { headers: authHeaders(false) }).then(parse);
+    },
+    getProviderReviews(id, q = {}) {
+      return fetch(base() + "/providers/" + id + "/reviews" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+
+    /* ---------- Provider dashboard ---------- */
+    getMyProviderProfile() {
+      return fetch(base() + "/providers/me", { headers: authHeaders(false) }).then(parse);
+    },
+    updateMyProviderProfile(data) {
+      return fetch(base() + "/providers/me", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify(data),
+      }).then(parse);
+    },
+    updateAvailability(availability) {
+      return fetch(base() + "/providers/me/availability", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ availability }),
+      }).then(parse);
+    },
+    // صورة الفني المهنية — PATCH /providers/me/photo (تظهر للعملاء في البحث والملف)
+    uploadProviderPhoto(file) {
+      const fd = new FormData();
+      fd.append("image", file);
+      return fetch(base() + "/providers/me/photo", {
+        method: "PATCH", headers: authHeaders(false), body: fd,
+      }).then(parse);
+    },
+    // مسح صورة الفني — DELETE /providers/me/photo
+    deleteProviderPhoto() {
+      return fetch(base() + "/providers/me/photo", {
+        method: "DELETE", headers: authHeaders(false),
+      }).then(parse);
+    },
+    providerStats() {
+      return fetch(base() + "/providers/dashboard/stats", { headers: authHeaders(false) }).then(parse);
+    },
+    providerIncoming(q = {}) {
+      return fetch(base() + "/providers/dashboard/requests/incoming" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    providerActive(q = {}) {
+      return fetch(base() + "/providers/dashboard/requests/active" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    providerCompleted(q = {}) {
+      return fetch(base() + "/providers/dashboard/requests/completed" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    providerRecentReviews(q = {}) {
+      return fetch(base() + "/providers/dashboard/reviews" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+
+    /* ---------- Requests ---------- */
+    // الباك أند يستقبل multipart: providerId, serviceId, description, address(JSON string), preferredTime(JSON string), images[]
+    createRequest({ providerId, serviceId, description, address, preferredTime, imageFiles = [] }) {
+      const fd = new FormData();
+      fd.append("providerId", providerId);
+      fd.append("serviceId", serviceId);
+      fd.append("description", description);
+      fd.append("address", JSON.stringify(address));
+      fd.append("preferredTime", JSON.stringify(preferredTime));
+      (imageFiles || []).slice(0, 3).forEach((f) => fd.append("images", f));
+      return fetch(base() + "/requests", {
+        method: "POST", headers: authHeaders(false), body: fd,
+      }).then(parse);
+    },
+    getMyRequests(q = {}) {
+      return fetch(base() + "/requests/my" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    getRequestById(id) {
+      return fetch(base() + "/requests/" + id, { headers: authHeaders(false) }).then(parse);
+    },
+    acceptRequest(id) {
+      return fetch(base() + "/requests/" + id + "/accept", {
+        method: "POST", headers: authHeaders(),
+      }).then(parse);
+    },
+    rejectRequest(id, rejectionReason) {
+      return fetch(base() + "/requests/" + id + "/reject", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify({ rejectionReason }),
+      }).then(parse);
+    },
+    updateRequestStatus(id, status) {
+      return fetch(base() + "/requests/" + id + "/status", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ status }),
+      }).then(parse);
+    },
+    cancelRequest(id, reason) {
+      return fetch(base() + "/requests/" + id + "/cancel", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify(reason ? { reason } : {}),
+      }).then(parse);
+    },
+    // التقييم في الباك أند: POST /requests/:id/rating {rating, comment}
+    createRating(id, rating, comment) {
+      return fetch(base() + "/requests/" + id + "/rating", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify({ rating: Number(rating), comment: comment || "" }),
+      }).then(parse);
+    },
+
+    /* ---------- Chat ---------- */
+    getMyConversations(q = {}) {
+      return fetch(base() + "/conversations" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    getOrCreateConversation(requestId) {
+      return fetch(base() + "/conversations", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify({ requestId }),
+      }).then(parse);
+    },
+    getConversationById(id) {
+      return fetch(base() + "/conversations/" + id, { headers: authHeaders(false) }).then(parse);
+    },
+    getMessages(conversationId, q = {}) {
+      return fetch(base() + "/conversations/" + conversationId + "/messages" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    sendMessage(conversationId, text, imageFile) {
+      const fd = new FormData();
+      if (text) fd.append("text", text);
+      if (imageFile) fd.append("image", imageFile);
+      return fetch(base() + "/conversations/" + conversationId + "/messages", {
+        method: "POST", headers: authHeaders(false), body: fd,
+      }).then(parse);
+    },
+
+    /* ---------- Notifications ---------- */
+    getNotifications(q = {}) {
+      return fetch(base() + "/notifications" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    markNotificationRead(id) {
+      return fetch(base() + "/notifications/" + id + "/read", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
+    markAllNotificationsRead() {
+      return fetch(base() + "/notifications/read-all", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
+
+    /* ---------- Admin ---------- */
+    adminStats() {
+      return fetch(base() + "/admin/dashboard/stats", { headers: authHeaders(false) }).then(parse);
+    },
+    adminGetUsers(q = {}) {
+      return fetch(base() + "/admin/users" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    adminUpdateUserStatus(id, status) {
+      return fetch(base() + "/admin/users/" + id + "/status", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ status }),
+      }).then(parse);
+    },
+    adminGetProviders(q = {}) {
+      return fetch(base() + "/admin/providers" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    adminVerifyProvider(id, verificationStatus) {
+      return fetch(base() + "/admin/providers/" + id + "/verification", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ verificationStatus }),
+      }).then(parse);
+    },
+    adminCreateService(d) {
+      return fetch(base() + "/services", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify(d),
+      }).then(parse);
+    },
+    adminUpdateService(id, d) {
+      return fetch(base() + "/services/" + id, {
+        method: "PUT", headers: authHeaders(), body: JSON.stringify(d),
+      }).then(parse);
+    },
+    adminDeleteService(id) {
+      return fetch(base() + "/services/" + id, {
+        method: "DELETE", headers: authHeaders(false),
+      }).then(parse);
+    },
+    // مسح نهائي (يفشل لو الخدمة مرتبطة بفنيين/طلبات) — DELETE /services/:id/permanent
+    adminPermanentDeleteService(id) {
+      return fetch(base() + "/services/" + id + "/permanent", {
+        method: "DELETE", headers: authHeaders(false),
+      }).then(parse);
+    },
+  };
+
+  window.ApiService = ApiService;
+  window.API = ApiService;
+  window.Mnjz = { imgUrl, shortId, STATUS_AR };
+})();

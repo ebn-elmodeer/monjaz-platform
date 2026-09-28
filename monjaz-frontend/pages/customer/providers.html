@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نتائج البحث — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<div class="d-flex gap-2">
+<a href="compare.html" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-code-compare"></i> المقارنة (<span id="compareCount">0</span>/3)</a>
+<a href="home.html" class="btn btn-outline-secondary btn-sm">الرئيسية</a></div></div></nav>
+<div class="container py-4">
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="home.html">الرئيسية</a></li><li class="breadcrumb-item active">نتائج البحث</li></ol></nav>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+<div><h4 class="fw-bold m-0" id="resTitle">الفنيون المعتمدون</h4><p class="text-muted small mb-0" id="resCount"></p></div>
+<span class="verified-pill"><i class="fa-solid fa-shield-halved"></i> كل المعروضين موثّقون ومفحوصون</span></div>
+<div class="row g-4">
+<div class="col-md-3"><div class="monjaz-card sticky-book">
+<h5 class="fw-bold border-bottom pb-2">تصفية النتائج</h5>
+<div class="mb-2"><label class="form-label small fw-bold">الخدمة</label><select id="fService" class="form-select"><option value="">الكل</option></select></div>
+<div class="mb-2"><label class="form-label small fw-bold">حالة التوفر</label><select id="fAvail" class="form-select"><option value="">الكل</option><option value="available">متاح الآن</option><option value="busy">مشغول</option></select></div>
+<div class="mb-2"><label class="form-label small fw-bold">التقييم الأدنى</label><select id="fRating" class="form-select"><option value="">الكل</option><option value="4.5">4.5 فأكثر</option><option value="4">4 فأكثر</option><option value="3">3 فأكثر</option></select></div>
+<div class="mb-2"><label class="form-label small fw-bold">بحث</label><input id="fSearch" class="form-control" placeholder="اسم / منطقة"></div>
+<div class="mb-3"><label class="form-label small fw-bold">الترتيب</label><select id="fSort" class="form-select"><option value="rating">الأعلى تقييمًا</option><option value="fee_asc">الأقل سعر كشف</option><option value="experience">الأكثر خبرة</option></select></div>
+<button id="apply" class="btn btn-primary w-100 btn-sm">تطبيق التصفية</button>
+</div>
+<div class="emergency-strip p-3 mt-3 d-flex justify-content-between align-items-center">
+<div class="small fw-bold">بحاجة لفني عاجل؟</div>
+<a href="#" onclick="document.getElementById('apply').click();return false;" class="btn btn-light btn-sm fw-bold">تحديث النتائج</a>
+</div></div>
+<div class="col-md-9">
+<div id="loader" class="text-center py-5"><div class="spinner-border text-primary"></div><p class="text-muted">جاري البحث عن مقدمي الخدمة...</p></div>
+<div id="list" class="row g-3 d-none"></div>
+<div id="empty" class="alert alert-warning text-center d-none">لم نجد مقدمي خدمة مناسبين حاليًا — جرّب تعديل البحث.</div>
+<div id="err" class="alert alert-danger text-center d-none"></div>
+</div></div></div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/compare.js"></script>
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  document.getElementById("compareCount").innerText = CompareManager.getSelectedProviders().length;
+  ApiService.getServices().then(function (r) {
+    document.getElementById("fService").innerHTML = '<option value="">الكل</option>' + (r.data || []).map(function (s) {
+      return '<option value="' + s._id + '"' + (params.get("serviceId") === s._id ? " selected" : "") + ">" + s.name + "</option>";
+    }).join("");
+    var pre = params.get("serviceId");
+    if (pre) {
+      document.getElementById("fService").value = pre;
+      var sel = document.getElementById("fService").selectedOptions[0];
+      if (sel) document.getElementById("resTitle").innerText = "فنيو " + sel.text + " المعتمدون";
+    }
+  }).catch(function(){}).finally(function(){ load(); });
+  if (params.get("search")) document.getElementById("fSearch").value = params.get("search");
+  document.getElementById("apply").addEventListener("click", load);
+  async function load() {
+    var loader = document.getElementById("loader"), list = document.getElementById("list"),
+        empty = document.getElementById("empty"), err = document.getElementById("err");
+    loader.classList.remove("d-none"); list.classList.add("d-none"); empty.classList.add("d-none"); err.classList.add("d-none");
+    try {
+      var q = { serviceId: document.getElementById("fService").value, availability: document.getElementById("fAvail").value, search: document.getElementById("fSearch").value.trim(), minRating: document.getElementById("fRating").value, sort: document.getElementById("fSort").value, limit: 24 };
+      var r = await ApiService.searchProviders(q);
+      var arr = r.data.providers || [];
+      document.getElementById("resCount").innerText = arr.length + " فني متاح";
+      if (!arr.length) { empty.classList.remove("d-none"); return; }
+      list.innerHTML = arr.map(function (p) {
+        var pid = p._id || p.id;
+        var data = { _id: pid, name: p.name, experienceYears: p.experienceYears, inspectionFee: p.inspectionFee, rating: (p.rating ?? p.averageRating ?? 0), reviewsCount: p.reviewsCount, serviceAreas: p.serviceAreas };
+        return '<div class="col-md-6"><div class="monjaz-card hoverable h-100 d-flex flex-column justify-content-between">' +
+        '<div><div class="d-flex gap-2 align-items-center mb-2">' + avatarHtml(p.name, p.profileImage) +
+        '<div><h5 class="fw-bold m-0">' + p.name + '</h5>' +
+        '<div>' + starsHtml(p.rating ?? p.averageRating) + ' <span class="small text-muted">(' + (p.reviewsCount || 0) + " تقييم)</span></div></div>" +
+        (p.verificationStatus === "approved" ? '<span class="verified-pill ms-auto">موثّق ✓</span>' : "") + "</div>" +
+        '<div class="mb-1"><span class="chip-toggle" style="cursor:default">' + (p.experienceYears || 0) + ' سنوات خبرة</span> ' +
+        '<span class="chip-toggle" style="cursor:default">الكشف: ' + p.inspectionFee + ' ج.م</span></div>' +
+        '<div class="small text-muted mb-1">' + ((p.services || []).map(function (s) { return s.name || s; })).join(" • ") + "</div>" +
+        '<div class="small text-muted mb-3"><i class="fa-solid fa-location-dot"></i> ' + (p.serviceAreas || []).join("، ") +
+        (p.availability === "available" ? ' • <span class="avail-dot"></span> متاح الآن' : "") + "</div></div>" +
+        '<div class="d-flex gap-2"><a href="request-service.html?providerId=' + pid + '" class="btn btn-primary btn-sm flex-fill">حجز فوري ←</a>' +
+        '<a href="provider-details.html?id=' + pid + '" class="btn btn-outline-primary btn-sm">الملف التعريفي</a>' +
+        '<button class="btn btn-outline-secondary btn-sm" data-cmp=\'' + JSON.stringify(data).replace(/'/g, "&#39;") + "'>+ مقارنة</button></div></div></div>";
+      }).join("");
+      list.querySelectorAll("[data-cmp]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var p = JSON.parse(b.getAttribute("data-cmp"));
+          if (CompareManager.addProvider(p)) document.getElementById("compareCount").innerText = CompareManager.getSelectedProviders().length;
+        });
+      });
+      list.classList.remove("d-none");
+    } catch (e) { err.innerText = "حدث خطأ أثناء تحميل مقدمي الخدمة: " + e.message; err.classList.remove("d-none"); }
+    finally { loader.classList.add("d-none"); }
+  }
+})();
+</script>
+</body>
+</html>

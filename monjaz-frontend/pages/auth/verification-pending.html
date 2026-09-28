@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>طلبك قيد المراجعة — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css"></head>
+<body>
+<div class="container py-5 text-center"><div class="monjaz-card mx-auto" style="max-width:640px">
+<div class="fs-1 text-warning"><i class="fa-solid fa-hourglass-half"></i></div>
+<h4 class="fw-bold mt-2">طلبك قيد المراجعة والتدقيق</h4>
+<p class="text-muted" id="msg">فريق إدارة مُنجَز يراجع بياناتك خلال 24 ساعة عمل. بعد الاعتماد ستظهر للعملاء كـ "مقدم خدمة موثّق".</p>
+<div class="stepper mb-3 mt-3">
+<div class="step-item done"><span class="step-dot step-done">✓</span><div class="step-label">إرسال الطلب</div></div>
+<div class="step-item done"><span class="step-dot step-active">2</span><div class="step-label fw-bold">قيد المراجعة</div></div>
+<div class="step-item"><span class="step-dot step-todo">3</span><div class="step-label text-muted">الاعتماد والتفعيل</div></div>
+</div>
+<div id="statusBox"></div>
+<div class="d-flex gap-2 justify-content-center mt-2">
+<button class="btn btn-primary" onclick="check()">تحديث الحالة</button>
+<button class="btn btn-outline-danger" data-logout="../../index.html">تسجيل الخروج</button>
+</div></div></div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+async function check() {
+  try {
+    const r = await ApiService.getMyProviderProfile();
+    const vs = r.data.verificationStatus;
+    document.getElementById("statusBox").innerHTML = '<div class="alert alert-info">حالة التحقق الحالية: <b>' + vs + "</b></div>";
+    if (vs === "approved") location.href = "../provider/dashboard.html";
+  } catch (e) { document.getElementById("statusBox").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; }
+}
+check();
+</script>
+</body>
+</html>

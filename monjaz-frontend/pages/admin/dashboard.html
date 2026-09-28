@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>غرفة العمليات — إدارة مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container-fluid px-4">
+<a class="navbar-brand d-flex align-items-center gap-2" href="../../index.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<span class="small text-muted">سوق القاهرة والجيزة — v1.2</span>
+<div class="d-flex gap-2 align-items-center ms-auto">
+<div class="input-group input-group-sm" style="max-width:260px"><input id="topSearch" class="form-control" placeholder="بحث برقم / اسم..."><button class="btn btn-outline-primary" onclick="toast('استخدم فلاتر كل قسم للبحث','info')"><i class="fa-solid fa-magnifying-glass"></i></button></div>
+<a href="../notifications.html" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-bell"></i></a>
+<button class="btn btn-sm btn-outline-danger" data-logout="../../index.html">خروج</button></div></div></nav>
+<div class="container-fluid px-4 py-4"><div class="row g-3">
+<div class="col-md-2"><div class="monjaz-card p-2">
+<a class="sidebar-link active" data-t="stats" href="#"><i class="fa-solid fa-gauge"></i> لوحة التحكم</a>
+<a class="sidebar-link" data-t="verify" href="#"><i class="fa-solid fa-id-card-clip"></i> اعتماد الفنيين</a>
+<a class="sidebar-link" data-t="users" href="#"><i class="fa-solid fa-users"></i> إدارة المستخدمين</a>
+<a class="sidebar-link" data-t="services" href="#"><i class="fa-solid fa-tags"></i> الخدمات والتسعير</a>
+<a class="sidebar-link" data-t="requests" href="#"><i class="fa-solid fa-truck-fast"></i> الميدانية الحية</a>
+</div></div>
+<div class="col-md-10"><div id="content"><div class="text-center"><div class="spinner-border text-primary"></div></div></div></div>
+</div></div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+(function () {
+  AuthManager.requireAuth(["admin"]);
+  let tab = "stats";
+  document.querySelectorAll("[data-t]").forEach(a => a.addEventListener("click", function (e) {
+    e.preventDefault();
+    document.querySelectorAll("[data-t]").forEach(x => x.classList.remove("active"));
+    a.classList.add("active"); tab = a.getAttribute("data-t"); load();
+  }));
+  async function load() {
+    const c = document.getElementById("content");
+    c.innerHTML = '<div class="text-center"><div class="spinner-border text-primary"></div></div>';
+    try {
+      if (tab === "stats") {
+        const d = (await ApiService.adminStats()).data;
+        c.innerHTML = '<div class="row g-2">' +
+          kpi(d.users.total, "إجمالي المستخدمين") + kpi(d.users.providers, "فنيون") +
+          kpi(d.providers.pendingVerification, "طلبات توثيق") + kpi(d.requests.total, "طلبات") +
+          kpi(d.requests.completed, "مكتملة") + kpi(d.reviews.total, "تقييمات") +
+          '<div class="col-12"><div class="monjaz-card small">عملاء: ' + d.users.customers + " • معتمدون: " + d.providers.approved + " • مرفوضون: " + d.providers.rejected +
+          "<br>معلقة: " + d.requests.pending + " • نشطة: " + d.requests.active + " • مرفوضة: " + d.requests.rejected + " • ملغاة: " + d.requests.cancelled + "</div></div></div>";
+      } else if (tab === "verify") {
+        const arr = (await ApiService.adminGetProviders({ verificationStatus: "pending", limit: 50 })).data.providers || [];
+        c.innerHTML = '<h5 class="fw-bold mb-3">طابور مراجعة الفنيين (' + arr.length + ")</h5>" + (arr.length ? arr.map(function (p) {
+          const uid = p.userId && (p.userId._id || p.userId);
+          return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>' + ((p.userId && p.userId.name) || "") + '</b> <span class="small text-muted" dir="ltr">' + ((p.userId && p.userId.phone) || "") + "</span>" +
+            '<div class="small text-muted">خبرة ' + p.experienceYears + " سنوات • كشف " + p.inspectionFee + " ج.م • " + (p.serviceAreas || []).join("، ") + "<br>التخصصات: " + ((p.serviceIds || []).map(function (s) { return s.name || s; })).join("، ") + "</div></div>" +
+            '<div class="d-flex gap-2 align-self-center"><button class="btn btn-sm btn-primary" onclick="verify(\'' + uid + "','approved')\">اعتماد وتوثيق ✓</button>" +
+            '<button class="btn btn-sm btn-outline-danger" onclick="verify(\'' + uid + "','rejected')\">رفض</button></div></div>";
+        }).join("") : '<div class="alert alert-success">لا يوجد فنيون بانتظار الاعتماد.</div>');
+      } else if (tab === "users") {
+        const arr = (await ApiService.adminGetUsers({ limit: 30 })).data.users || [];
+        c.innerHTML = '<h5 class="fw-bold mb-3">إدارة المستخدمين</h5><div class="table-responsive"><table class="table table-hover bg-white rounded"><thead><tr><th>الاسم</th><th>الهاتف</th><th>الدور</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>' +
+          arr.map(function (x) {
+            return "<tr><td><b>" + x.name + "</b></td><td dir='ltr'>" + x.phone + "</td><td><span class='verified-pill'>" + x.role + "</span></td><td>" + x.status + "</td><td>" +
+              (x.status === "suspended" ? '<button class="btn btn-sm btn-outline-success" onclick="ustat(\'' + x._id + "','active')\">تفعيل</button>" : '<button class="btn btn-sm btn-outline-danger" onclick="ustat(\'' + x._id + "','suspended')\">تعليق</button>") + "</td></tr>";
+          }).join("") + "</tbody></table></div>";
+      } else if (tab === "services") {
+        const arr = (await ApiService.getServices()).data || [];
+        c.innerHTML = '<h5 class="fw-bold mb-3">الخدمات والتسعير</h5><div class="monjaz-card mb-2"><div class="row g-2"><div class="col-md-3"><input id="ns" class="form-control" placeholder="اسم الخدمة"></div><div class="col-md-4"><input id="nd" class="form-control" placeholder="الوصف"></div>' +
+          '<div class="col-md-2"><div class="d-flex gap-1 align-items-center"><button type="button" id="niBtn" class="btn btn-outline-secondary" style="font-size:22px;min-width:52px" onclick="toggleIconPicker()">🔧</button><input id="ni" type="hidden" value="🔧"><small class="text-muted">الأيقونة</small></div></div>' +
+          '<div class="col-md-3"><button class="btn btn-primary w-100" onclick="addSvc()">+ إضافة خدمة</button></div></div>' +
+          '<div id="iconPicker" class="d-none mt-2 p-2 border rounded" style="border-radius:12px;background:var(--bg-soft)">' +
+          window.ICON_CHOICES.map(function (e) { return '<button type="button" class="btn btn-light btn-sm pick-ico" style="font-size:22px" onclick="pickIcon(this)"> ' + e + " </button>"; }).join("") +
+          "</div></div>" +
+          arr.map(function (s) {
+            const btns = s.isActive
+              ? '<button class="btn btn-sm btn-outline-secondary" onclick="delSvc(\'' + s._id + "')\">تعطيل</button>"
+              : '<button class="btn btn-sm btn-outline-success" onclick="enableSvc(\'' + s._id + "')\">تفعيل</button>" +
+                ' <button class="btn btn-sm btn-outline-danger" onclick="delSvcHard(\'' + s._id + "')\">مسح نهائي 🗑️</button>";
+            return '<div class="monjaz-card mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2"><div><b>' + (s.icon || "") + " " + s.name + "</b> " +
+              '<span class="badge ' + (s.isActive ? "text-bg-success" : "text-bg-secondary") + '">' + (s.isActive ? "مفعلة" : "معطلة — مخفية عن العملاء") + "</span><div class='small text-muted'>" + (s.description || "") + "</div></div>" +
+              '<div class="d-flex gap-2">' + btns + "</div></div>";
+          }).join("");
+      } else if (tab === "requests") {
+        const arr = (await ApiService.getMyRequests({ limit: 30 })).data.requests || [];
+        c.innerHTML = '<h5 class="fw-bold mb-3">الإرسال الميداني الحي (Live Dispatch)</h5><div class="table-responsive"><table class="table table-hover bg-white rounded"><thead><tr><th>الرقم</th><th>الوصف</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody>' +
+          arr.map(function (x) {
+            return "<tr><td><b>" + Mnjz.shortId(x._id) + "</b></td><td class='small text-truncate' style='max-width:260px'>" + x.description + "</td><td>" + statusBadge(x.status) + "</td><td class='small'>" + new Date(x.createdAt).toLocaleString("ar-EG") + "</td>" +
+              '<td><a class="btn btn-sm btn-outline-primary" href="../customer/tracking.html?id=' + x._id + '">فحص</a></td></tr>';
+          }).join("") + "</tbody></table></div>";
+      }
+    } catch (e) { c.innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; }
+  }
+  function kpi(n, l) { return '<div class="col-6 col-md-2"><div class="monjaz-card kpi"><h3>' + n + "</h3><small class='text-muted'>" + l + "</small></div></div>"; }
+  // لوحة أيقونات الخدمات — إيموجي معبرة للاختيار بدل الكتابة
+  window.ICON_CHOICES = ["🔧", "⚡", "❄️", "🪚", "🎨", "🔌", "🧹", "🛠️", "🚿", "🚽", "💡", "🔋", "🚪", "🪟", "🧰", "🔨", "🪠", "🌡️", "📺", "🧺", "🐜", "🌿", "🚚", "🔒"];
+  window.toggleIconPicker = function () {
+    document.getElementById("iconPicker").classList.toggle("d-none");
+  };
+  window.pickIcon = function (btn) {
+    const e = btn.innerText.trim();
+    document.getElementById("ni").value = e;
+    document.getElementById("niBtn").innerText = e;
+    document.querySelectorAll(".pick-ico").forEach(function (b) { b.classList.remove("btn-primary"); b.classList.add("btn-light"); });
+    btn.classList.remove("btn-light"); btn.classList.add("btn-primary");
+    document.getElementById("iconPicker").classList.add("d-none");
+  };
+  window.verify = async function (id, vs) {
+    try { await ApiService.adminVerifyProvider(id, vs); toast("تم تحديث حالة التحقق"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.ustat = async function (id, st) {
+    try { await ApiService.adminUpdateUserStatus(id, st); toast("تم التحديث"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.addSvc = async function () {
+    try { await ApiService.adminCreateService({ name: document.getElementById("ns").value.trim(), description: document.getElementById("nd").value.trim(), icon: document.getElementById("ni").value.trim() }); toast("تمت الإضافة"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.delSvc = async function (id) {
+    if (!confirm("تعطيل هذه الخدمة؟ ستختفي عن العملاء فورًا.")) return;
+    try { await ApiService.adminDeleteService(id); toast("تم التعطيل — أصبحت مخفية عن العملاء"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.enableSvc = async function (id) {
+    try { await ApiService.adminUpdateService(id, { isActive: true }); toast("تم تفعيل الخدمة"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.delSvcHard = async function (id) {
+    if (!confirm("مسح نهائي؟ لا يمكن التراجع. يُمنع المسح لو الخدمة مرتبطة بفنيين أو طلبات.")) return;
+    try { await ApiService.adminPermanentDeleteService(id); toast("تم المسح النهائي"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+const User = require('../models/User');
+const ProviderProfile = require('../models/ProviderProfile');
+const Service = require('../models/Service');
+const { hashPassword, comparePassword } = require('../utils/password');
+const { generateToken } = require('../utils/jwt');
+
+const registerCustomer = async (userData) => {
+  const { name, phone, email, password } = userData;
+
+  const existingUser = await User.findOne({ phone });
+  if (existingUser) {
+    throw new Error('رقم الهاتف مستخدم بالفعل');
+  }
+
+  if (email) {
+    const existingEmail = await User.findOne({ email });
+    if (existingEmail) {
+      throw new Error('البريد الإلكتروني مستخدم بالفعل');
+    }
+  }
+
+  const passwordHash = await hashPassword(password);
+
+  const user = await User.create({
+    name,
+    phone,
+    email: email || undefined,
+    passwordHash,
+    role: 'customer',
+    status: 'active'
+  });
+
+  const token = generateToken({ userId: user._id, role: user.role });
+
+  // Explicitly remove passwordHash from response
+  const userObj = user.toObject();
+  delete userObj.passwordHash;
+
+  return {
+    user: userObj,
+    token
+  };
+};
+
+const registerProvider = async (userData) => {
+  const { name, phone, email, password, experienceYears, serviceIds, serviceAreas, inspectionFee, bio } = userData;
+
+  const existingUser = await User.findOne({ phone });
+  if (existingUser) {
+    throw new Error('رقم الهاتف مستخدم بالفعل');
+  }
+
+  if (email) {
+    const existingEmail = await User.findOne({ email });
+    if (existingEmail) {
+      throw new Error('البريد الإلكتروني مستخدم بالفعل');
+    }
+  }
+
+  const passwordHash = await hashPassword(password);
+
+  // Validate that all serviceIds exist and are active
+  const services = await Service.find({ _id: { $in: serviceIds }, isActive: true });
+  if (services.length !== serviceIds.length) {
+    throw new Error('بعض الخدمات المحددة غير موجودة أو غير مفعلة');
+  }
+
+  const user = await User.create({
+    name,
+    phone,
+    email: email || undefined,
+    passwordHash,
+    role: 'provider',
+    status: 'pending'
+  });
+
+  await ProviderProfile.create({
+    userId: user._id,
+    bio: bio || '',
+    experienceYears,
+    serviceIds,
+    serviceAreas,
+    inspectionFee,
+    verificationStatus: 'pending',
+    availability: 'available'
+  });
+
+  const token = generateToken({ userId: user._id, role: user.role });
+
+  // Explicitly remove passwordHash from response
+  const userObj = user.toObject();
+  delete userObj.passwordHash;
+
+  return {
+    user: userObj,
+    token
+  };
+};
+
+const login = async (phone, password) => {
+  const user = await User.findOne({ phone }).select('+passwordHash');
+  
+  if (!user) {
+    throw new Error('رقم الهاتف أو كلمة المرور غير صحيحة');
+  }
+
+  const isMatch = await comparePassword(password, user.passwordHash);
+  
+  if (!isMatch) {
+    throw new Error('رقم الهاتف أو كلمة المرور غير صحيحة');
+  }
+
+  if (user.status === 'suspended') {
+    throw new Error('الحساب معلق');
+  }
+
+  const token = generateToken({ userId: user._id, role: user.role });
+
+  // Explicitly remove passwordHash from response
+  const userObj = user.toObject();
+  delete userObj.passwordHash;
+
+  return {
+    user: userObj,
+    token
+  };
+};
+
+const getCurrentUser = async (userId) => {
+  const user = await User.findById(userId);
+  
+  if (!user) {
+    throw new Error('المستخدم غير موجود');
+  }
+
+  return user.toObject();
+};
+
+module.exports = {
+  registerCustomer,
+  registerProvider,
+  login,
+  getCurrentUser
+};

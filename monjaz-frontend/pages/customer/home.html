@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الرئيسية — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="../../index.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<div class="d-flex gap-2 align-items-center">
+<a href="request-history.html" class="btn btn-sm btn-outline-primary">طلباتي</a>
+<a href="providers.html" class="btn btn-sm btn-outline-primary">الفنيون</a>
+<a href="../notifications.html" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-bell"></i></a>
+<a href="profile.html" class="btn btn-sm btn-outline-primary d-flex align-items-center gap-2" style="white-space:nowrap"><span id="navAvatar" class="d-inline-flex"></span><span id="uName" class="fw-bold"></span></a>
+<button class="btn btn-sm btn-outline-danger" data-logout="../../index.html">خروج</button>
+</div></div></nav>
+<div class="container py-4">
+<div class="hero p-4 mb-3"><div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+<div><h4 class="fw-bold mb-1" id="hello">مرحبًا بك 👋</h4><p class="mb-0 opacity-75">ما هي الصيانة التي تحتاجها في منزلك اليوم؟</p></div>
+<a href="providers.html" class="btn btn-emergency"><i class="fa-solid fa-bolt"></i> طلب صيانة عاجل</a></div>
+<form id="s" class="hero-search row g-2 align-items-center mt-3">
+<div class="col-md-5"><select id="svc" class="form-select"><option value="">كل الخدمات</option></select></div>
+<div class="col-md-4"><input id="q" class="form-control" placeholder="ابحث باسم الفني أو المنطقة..."></div>
+<div class="col-md-3"><button class="btn btn-primary w-100">بحث ←</button></div></form></div>
+<div id="active" class="mb-4"></div>
+<div id="dashStats" class="row g-2 mb-4">
+<div class="col-4"><div class="monjaz-card kpi"><h3 id="statActive">—</h3><small class="text-muted">طلبات نشطة</small></div></div>
+<div class="col-4"><div class="monjaz-card kpi"><h3 id="statDone">—</h3><small class="text-muted">خدمات مكتملة</small></div></div>
+<div class="col-4"><div class="monjaz-card kpi"><h3 id="statNotif">—</h3><small class="text-muted">تنبيهات غير مقروءة</small></div></div>
+</div>
+<h5 class="section-title">وصول سريع</h5>
+<div class="row g-2 mb-4">
+<div class="col-6 col-md-4"><a href="providers.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-magnifying-glass text-primary fs-4"></i><b class="d-block mt-1">ابحث عن فني</b></div></a></div>
+<div class="col-6 col-md-4"><a href="request-history.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-receipt text-primary fs-4"></i><b class="d-block mt-1">سجل طلباتي</b></div></a></div>
+<div class="col-6 col-md-4"><a href="profile.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center" style="border:2px solid var(--emerald-border)"><span id="dashAvatar"></span><b class="d-block mt-1">حسابي وصورتي 📸</b><span class="small text-muted">اضغط لتغيير صورتك الشخصية</span></div></a></div>
+<div class="col-6 col-md-4"><a href="../chat.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-comments text-primary fs-4"></i><b class="d-block mt-1">محادثاتي</b></div></a></div>
+<div class="col-6 col-md-4"><a href="../notifications.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-bell text-primary fs-4"></i><b class="d-block mt-1">التنبيهات</b></div></a></div>
+<div class="col-6 col-md-4"><a href="compare.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-code-compare text-primary fs-4"></i><b class="d-block mt-1">قارن الفنيين</b></div></a></div>
+</div>
+<h5 class="section-title">تصنيفات الصيانة</h5>
+<div id="grid" class="row g-3 mb-4"><div class="text-center"><div class="spinner-border text-primary"></div></div></div>
+<h5 class="section-title">الفنيون المتاحون بالقرب منك <span class="verified-pill">موثوقون ومفحوصون</span></h5>
+<div id="nearby" class="row g-3 mb-4"></div>
+<div class="row g-3 mb-4">
+<div class="col-md-4"><div class="monjaz-card text-center h-100"><i class="fa-solid fa-id-card-clip text-primary fs-3"></i><b class="d-block mt-2">بطاقة قومية موثقة</b><p class="small text-muted mb-0">كل فني خضع لفحص ومراجعة إدارية</p></div></div>
+<div class="col-md-4"><div class="monjaz-card text-center h-100"><i class="fa-solid fa-star text-primary fs-3"></i><b class="d-block mt-2">تقييمات حقيقية</b><p class="small text-muted mb-0">من عملاء نفذوا الخدمة فعلًا</p></div></div>
+<div class="col-md-4"><div class="monjaz-card text-center h-100"><i class="fa-solid fa-money-bill-wave text-primary fs-3"></i><b class="d-block mt-2">سعر محدد ودفع كاش</b><p class="small text-muted mb-0">رسوم المعاينة معلنة مقدمًا</p></div></div>
+</div>
+<div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary fs-3"></i><b class="d-block mt-1">تحتاج مساعدة؟</b><p class="text-muted small mb-0">فريق الدعم متاح على مدار الساعة — 19xxx</p></div>
+</div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+(function () {
+  var u = AuthManager.requireAuth(["customer"]);
+  if (u) {
+    document.getElementById("uName").innerText = u.name;
+    document.getElementById("navAvatar").innerHTML = avatarHtml(u.name, u.profileImage);
+    document.getElementById("hello").innerText = "مرحبًا " + u.name.split(" ")[0] + "، ما هي الصيانة التي تحتاجها؟ 👋";
+  }
+  ApiService.getServices().then(function (r) {
+    var list = r.data || [];
+    document.getElementById("svc").innerHTML = '<option value="">كل الخدمات</option>' + list.map(function (s) { return '<option value="' + s._id + '">' + s.name + "</option>"; }).join("");
+    document.getElementById("grid").innerHTML = list.map(function (s) {
+      return '<div class="col-6 col-md-3"><a class="text-decoration-none text-body" href="providers.html?serviceId=' + s._id + '"><div class="monjaz-card hoverable text-center h-100"><div class="fs-2">' + (s.icon || "🔧") + "</div><b>" + s.name + "</b><div class='small text-muted'>" + (s.description || "") + "</div></div></a></div>";
+    }).join("");
+  }).catch(function (e) { document.getElementById("grid").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; });
+  ApiService.searchProviders({ limit: 3, availability: "available", sort: "rating" }).then(function (r) {
+    var arr = r.data.providers || [];
+    document.getElementById("nearby").innerHTML = arr.map(function (p) {
+      var pid = p._id || p.id;
+      return '<div class="col-md-4"><div class="monjaz-card hoverable h-100"><div class="d-flex gap-2 align-items-center mb-2">' + avatarHtml(p.name, p.profileImage) +
+        '<div><b>' + p.name + '</b><br><span class="verified-pill">موثّق ✓</span></div></div>' +
+        '<div class="mb-2">' + starsHtml(p.rating ?? p.averageRating) + ' <span class="small text-muted">(' + (p.reviewsCount || 0) + ")</span></div>" +
+        '<div class="d-flex gap-2"><a href="provider-details.html?id=' + pid + '" class="btn btn-outline-primary btn-sm flex-fill">الملف</a><a href="request-service.html?providerId=' + pid + '" class="btn btn-primary btn-sm flex-fill">طلب فحص ←</a></div></div></div>';
+    }).join("") || '<div class="alert alert-light border">لا يوجد فنيون متاحون حاليًا.</div>';
+  }).catch(function () {});
+  ApiService.getMyRequests({}).then(function (r) {
+    var all = r.data.requests || [];
+    var act = all.filter(function (x) { return ["PENDING", "ACCEPTED", "ON_THE_WAY", "ARRIVED", "STARTED"].indexOf(x.status) >= 0; });
+    var done = all.filter(function (x) { return x.status === "COMPLETED" || x.status === "RATED"; }).length;
+    document.getElementById("statActive").innerText = act.length;
+    document.getElementById("statDone").innerText = done;
+    if (!act.length) return;
+    var x = act[0];
+    document.getElementById("active").innerHTML = '<div class="monjaz-card" style="border-right:4px solid var(--secondary-2)"><div class="d-flex justify-content-between align-items-center"><div><span class="verified-pill" style="background:#fff7ed;color:#9a3412;border-color:#fed7aa">طلب جارٍ ' + Mnjz.shortId(x._id) + "</span> " + statusBadge(x.status) +
+      '<div class="small text-muted mt-1">' + ((x.serviceId && x.serviceId.name) || "") + "</div></div>" +
+      '<a class="btn btn-primary btn-sm" href="tracking.html?id=' + x._id + '">متابعة حية ←</a></div></div>';
+  }).catch(function () {});
+  ApiService.getNotifications({ limit: 50 }).then(function (r) {
+    var unread = (r.data.notifications || []).filter(function (n) { return !n.isRead; }).length;
+    document.getElementById("statNotif").innerText = unread;
+  }).catch(function () { document.getElementById("statNotif").innerText = "—"; });
+  ApiService.getMe().then(function (r) {
+    var me = r.data.user;
+    AuthManager.setUser(me);
+    document.getElementById("dashAvatar").innerHTML = avatarHtml(me.name, me.profileImage);
+    document.getElementById("navAvatar").innerHTML = avatarHtml(me.name, me.profileImage);
+  }).catch(function () {});
+  document.getElementById("s").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var p = new URLSearchParams();
+    if (document.getElementById("svc").value) p.set("serviceId", document.getElementById("svc").value);
+    if (document.getElementById("q").value.trim()) p.set("search", document.getElementById("q").value.trim());
+    location.href = "providers.html?" + p.toString();
+  });
+})();
+</script>
+</body>
+</html>

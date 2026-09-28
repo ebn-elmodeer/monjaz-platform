@@ -1,0 +1,81 @@
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const path = require('path');
+const config = require('./config/env');
+const connectDB = require('./config/database');
+const { errorMiddleware, notFoundMiddleware } = require('./middleware/error.middleware');
+const { apiRateLimiter } = require('./middleware/rateLimiter');
+
+const authRoutes = require('./routes/auth.routes');
+const serviceRoutes = require('./routes/service.routes');
+const providerRoutes = require('./routes/provider.routes');
+const requestRoutes = require('./routes/request.routes');
+const notificationRoutes = require('./routes/notification.routes');
+const chatRoutes = require('./routes/chat.routes');
+const adminRoutes = require('./routes/admin.routes');
+
+const app = express();
+
+// Security headers
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrc: ["'self'"],
+      imgSrc: ["'self'", 'data:', 'https:'],
+      connectSrc: ["'self'"],
+      fontSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      mediaSrc: ["'self'"],
+      frameSrc: ["'none'"]
+    }
+  }
+}));
+
+app.use(cors({
+  origin: (origin, callback) => {
+    // No origin (file://, Postman, curl, mobile apps) — allow
+    if (!origin) return callback(null, true);
+    // In development allow any localhost / 127.0.0.1 port (VS Code Live Server, serve, file preview, etc.)
+    if (config.nodeEnv === 'development' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      return callback(null, true);
+    }
+    // Otherwise allow configured CLIENT_URL (supports comma-separated list)
+    const allowed = String(config.clientUrl || '').split(',').map((s) => s.trim()).filter(Boolean);
+    if (allowed.includes(origin)) return callback(null, true);
+    return callback(null, false);
+  },
+  credentials: true
+}));
+
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Global rate limiting
+app.use(apiRateLimiter);
+
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
+app.use('/api/auth', authRoutes);
+app.use('/api/services', serviceRoutes);
+app.use('/api/providers', providerRoutes);
+app.use('/api/requests', requestRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/conversations', chatRoutes);
+app.use('/api/admin', adminRoutes);
+
+app.get('/api/health', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Server is running',
+    timestamp: new Date().toISOString()
+  });
+});
+
+app.use(notFoundMiddleware);
+app.use(errorMiddleware);
+
+module.exports = app;

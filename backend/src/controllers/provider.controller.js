@@ -1,0 +1,280 @@
+const providerService = require('../services/provider.service');
+
+const getProviderById = async (req, res) => {
+  try {
+    const provider = await providerService.getProviderById(req.params.id);
+    
+    if (!provider) {
+      return res.status(404).json({
+        success: false,
+        message: 'مقدم الخدمة غير موجود'
+      });
+    }
+    
+    res.json({
+      success: true,
+      data: provider
+    });
+  } catch (error) {
+    console.error('Get provider by id error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ في الخادم'
+    });
+  }
+};
+
+const getMyProfile = async (req, res) => {
+  try {
+    const providerId = req.user.userId;
+    const provider = await providerService.getMyProfile(providerId);
+    
+    if (!provider) {
+      return res.status(404).json({
+        success: false,
+        message: 'ملف مقدم الخدمة غير موجود'
+      });
+    }
+    
+    res.json({
+      success: true,
+      data: provider
+    });
+  } catch (error) {
+    console.error('Get my profile error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ في الخادم'
+    });
+  }
+};
+
+const updateMyProfile = async (req, res) => {
+  try {
+    const providerId = req.user.userId;
+    // Fields that should never be updated by the provider
+    const protectedFields = ['verificationStatus', 'averageRating', 'reviewsCount', 'userId', 'role', 'passwordHash'];
+    
+    // Remove any protected fields from the request body
+    const updateData = { ...req.body };
+    for (const field of protectedFields) {
+      delete updateData[field];
+    }
+    
+    const provider = await providerService.updateProfile(providerId, updateData);
+    
+    res.json({
+      success: true,
+      message: 'تم تحديث الملف الشخصي بنجاح',
+      data: provider
+    });
+  } catch (error) {
+    if (error.message.includes('غير موجود') || error.message.includes('غير موجودة') || error.message.includes('غير مفعلة')) {
+      return res.status(400).json({
+        success: false,
+        message: error.message
+      });
+    }
+    console.error('Update my profile error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ في الخادم'
+    });
+  }
+};
+
+const updateAvailability = async (req, res) => {
+  try {
+    const providerId = req.user.userId;
+    const { availability } = req.body;
+    
+    const provider = await providerService.updateAvailability(providerId, availability);
+    
+    res.json({
+      success: true,
+      message: 'تم تحديث حالة التوفر بنجاح',
+      data: provider
+    });
+  } catch (error) {
+    if (error.message.includes('غير موجود')) {
+      return res.status(404).json({
+        success: false,
+        message: error.message
+      });
+    }
+    console.error('Update availability error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ في الخادم'
+    });
+  }
+};
+
+const getDashboardStats = async (req, res) => {
+  try {
+    const providerId = req.user.userId;
+    const stats = await providerService.getDashboardStats(providerId);
+    
+    res.json({
+      success: true,
+      data: stats
+    });
+  } catch (error) {
+    console.error('Get dashboard stats error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ في الخادم'
+    });
+  }
+};
+
+const getIncomingRequests = async (req, res) => {
+  try {
+    const providerId = req.user.userId;
+    const result = await providerService.getIncomingRequests(providerId, req.query);
+    
+    res.json({
+      success: true,
+      data: result
+    });
+  } catch (error) {
+    console.error('Get incoming requests error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ في الخادم'
+    });
+  }
+};
+
+const getActiveRequests = async (req, res) => {
+  try {
+    const providerId = req.user.userId;
+    const result = await providerService.getActiveRequests(providerId, req.query);
+    
+    res.json({
+      success: true,
+      data: result
+    });
+  } catch (error) {
+    console.error('Get active requests error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ في الخادم'
+    });
+  }
+};
+
+const getCompletedRequests = async (req, res) => {
+  try {
+    const providerId = req.user.userId;
+    const result = await providerService.getCompletedRequests(providerId, req.query);
+    
+    res.json({
+      success: true,
+      data: result
+    });
+  } catch (error) {
+    console.error('Get completed requests error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ في الخادم'
+    });
+  }
+};
+
+const getRecentReviews = async (req, res) => {
+  try {
+    const providerId = req.user.userId;
+    const result = await providerService.getRecentReviews(providerId, req.query);
+    
+    res.json({
+      success: true,
+      data: result
+    });
+  } catch (error) {
+    console.error('Get recent reviews error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'حدث خطأ في الخادم'
+    });
+  }
+};
+
+const searchProviders = async (req, res) => {
+  try {
+    const result = await providerService.searchProviders(req.query);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    console.error('Search providers error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+const getProviderReviews = async (req, res) => {
+  try {
+    const result = await providerService.getPublicReviews(req.params.id, req.query);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    console.error('Get provider reviews error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+const updateMyPhoto = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(422).json({ success: false, message: 'اختر صورة لرفعها' });
+    }
+    const ProviderProfile = require('../models/ProviderProfile');
+    const { getFileUrl, deleteFile } = require('../middleware/upload.middleware');
+    const profile = await ProviderProfile.findOne({ userId: req.user.userId });
+    if (!profile) {
+      return res.status(404).json({ success: false, message: 'ملف مقدم الخدمة غير موجود' });
+    }
+    if (profile.profileImage) {
+      deleteFile(profile.profileImage.split('/').pop());
+    }
+    profile.profileImage = getFileUrl(req.file.filename);
+    await profile.save();
+    res.json({ success: true, message: 'تم تحديث الصورة الشخصية', data: { profileImage: profile.profileImage } });
+  } catch (error) {
+    console.error('Update provider photo error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+const deleteMyPhoto = async (req, res) => {
+  try {
+    const ProviderProfile = require('../models/ProviderProfile');
+    const { deleteFile } = require('../middleware/upload.middleware');
+    const profile = await ProviderProfile.findOne({ userId: req.user.userId });
+    if (!profile) {
+      return res.status(404).json({ success: false, message: 'ملف مقدم الخدمة غير موجود' });
+    }
+    if (profile.profileImage) {
+      deleteFile(profile.profileImage.split('/').pop());
+      profile.profileImage = '';
+      await profile.save();
+    }
+    res.json({ success: true, message: 'تم مسح الصورة الشخصية', data: { profileImage: '' } });
+  } catch (error) {
+    console.error('Delete provider photo error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+module.exports = {
+  getProviderById,
+  getDashboardStats,
+  getIncomingRequests,
+  getActiveRequests,
+  getCompletedRequests,
+  getRecentReviews,
+  searchProviders,
+  getProviderReviews,
+  getMyProfile,
+  updateMyProfile,
+  updateAvailability,
+  updateMyPhoto,
+  deleteMyPhoto
+};

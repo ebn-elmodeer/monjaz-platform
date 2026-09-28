@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تفاصيل الطلب الوارد — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="dashboard.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<a href="dashboard.html" class="btn btn-sm btn-outline-secondary">لوحة الفني</a></div></nav>
+<div class="container py-4" style="max-width:900px">
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="dashboard.html">الطلبات</a></li><li class="breadcrumb-item active" id="no">تفاصيل الطلب</li></ol></nav>
+<div id="loader" class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+<div id="box" class="d-none"></div>
+<div id="stepWrap" class="monjaz-card mt-3 d-none"><h6 class="fw-bold mb-3">مسار التنفيذ الميداني</h6><div id="steps" class="stepper"></div></div>
+<div id="doneCard" class="monjaz-card mt-3 d-none text-center" style="border-top:4px solid var(--emerald)"></div>
+<div id="actions" class="d-flex flex-column gap-2 mt-3"></div>
+</div>
+<div class="modal fade" id="rejModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content" style="border-radius:16px">
+<div class="modal-header"><h6 class="modal-title fw-bold" id="rejTitle">هل أنت متأكد من رفض الطلب؟</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+<p class="small text-muted">سيتحول الطلب إلى الملغاة دون أي توزيع تلقائي — والعميل سيبحث عن فني آخر.</p>
+<div id="rejReasons" class="d-flex flex-column gap-2 mb-2">
+<label class="role-card small"><input type="radio" name="rr" value="غير متاح في هذا الموعد" checked> غير متاح في هذا الموعد</label>
+<label class="role-card small"><input type="radio" name="rr" value="خارج نطاق تغطيتي"> خارج نطاق تغطيتي</label>
+<label class="role-card small"><input type="radio" name="rr" value="لا تتوفر قطع الغيار اللازمة"> لا تتوفر قطع الغيار اللازمة</label>
+<label class="role-card small"><input type="radio" name="rr" value="سبب آخر"> سبب آخر</label>
+</div>
+<textarea id="rejText" class="form-control" placeholder="اكتب ملاحظتك (اختياري)"></textarea></div>
+<div class="modal-footer"><button class="btn btn-light btn-sm" data-bs-dismiss="modal">العودة للطلب</button>
+<button id="rejGo" class="btn btn-danger btn-sm">تأكيد رفض الطلب</button></div>
+</div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+(function () {
+  AuthManager.requireAuth(["provider"]);
+  const id = new URLSearchParams(location.search).get("id");
+  const FLOW = ["ACCEPTED", "ON_THE_WAY", "ARRIVED", "STARTED", "COMPLETED"];
+  const FLOW_AR = { ACCEPTED: "تم القبول", ON_THE_WAY: "في الطريق", ARRIVED: "وصلت للموقع", STARTED: "بدء الصيانة", COMPLETED: "إنهاء وتحصيل" };
+  const NEXT = { ACCEPTED: ["ON_THE_WAY", "أنا في الطريق إلى العميل"], ON_THE_WAY: ["ARRIVED", "لقد وصلت للموقع 📍 (تحديث الحالة)"], ARRIVED: ["STARTED", "بدأت الخدمة 🔧 (الفحص والصيانة)"], STARTED: ["COMPLETED", "إنهاء الخدمة ✓ (إتمام العمل واستلام الحساب)"] };
+  let req_ = null;
+  if (!id) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">معرف الطلب مفقود</div>'; return; }
+  ApiService.getRequestById(id).then(function (r) {
+    req_ = r.data;
+    document.getElementById("loader").classList.add("d-none");
+    document.getElementById("box").classList.remove("d-none");
+    document.getElementById("no").innerText = "طلب " + Mnjz.shortId(req_._id);
+    document.getElementById("rejTitle").innerText = "هل أنت متأكد من رفض طلب " + Mnjz.shortId(req_._id) + "؟";
+    const urgent = req_.status === "PENDING" ? '<span class="verified-pill mb-2" style="background:#fff7ed;color:#9a3412;border-color:#fed7aa"><i class="fa-solid fa-bolt"></i> طلب فوري عاجل</span><br>' : "";
+    document.getElementById("box").innerHTML = '<div class="monjaz-card">' + urgent + statusBadge(req_.status) +
+      "<h5 class='fw-bold mt-2'>" + ((req_.serviceId && req_.serviceId.name) || "") + "</h5>" +
+      "<p>" + req_.description + "</p>" +
+      (req_.images && req_.images.length ? "<div class='mb-2'>صور العميل:<br>" + req_.images.map(function (im) { return '<a target="_blank" href="' + Mnjz.imgUrl(im) + '"><img src="' + Mnjz.imgUrl(im) + '" width="90" height="90" class="rounded border m-1" style="object-fit:cover"></a>'; }).join("") + "</div>" : "") +
+      "<div class='small'>الموقع: <b>" + [req_.address.governorate, req_.address.city, req_.address.area, req_.address.street, req_.address.building].filter(Boolean).join(" - ") + "</b></div>" +
+      "<div class='small'>العميل: <b>" + ((req_.customerId && req_.customerId.name) || "") + '</b> • <span dir="ltr">' + ((req_.customerId && req_.customerId.phone) || "") + "</span></div>" +
+      "<div class='small'>الموعد: " + new Date(req_.preferredTime.date).toLocaleDateString("ar-EG") + " (" + req_.preferredTime.timeFrom + "-" + req_.preferredTime.timeTo + ")</div>" +
+      "<div class='alert alert-info small mt-2 mb-0'>قيمة الكشف <b>" + req_.inspectionFee + " ج.م</b> تُحصّل نقدًا — والاتفاق على الإجمالي بعد الفحص</div>" +
+      '<div class="d-flex gap-2 mt-2"><a class="btn btn-sm btn-outline-primary" href="tel:' + ((req_.customerId && req_.customerId.phone) || "") + '"><i class="fa-solid fa-phone"></i> اتصال بالعميل</a>' +
+      '<a class="btn btn-sm btn-outline-primary" href="../customer/tracking.html?id=' + req_.id + '">محادثة فورية</a></div></div>';
+    renderFlow();
+    renderActions();
+  }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; });
+
+  function renderFlow() {
+    if (FLOW.indexOf(req_.status) < 0) return;
+    const idx = FLOW.indexOf(req_.status);
+    document.getElementById("stepWrap").classList.remove("d-none");
+    document.getElementById("steps").innerHTML = FLOW.map(function (s, i) {
+      const cls = i < idx ? "step-done" : (i === idx ? "step-active" : "step-todo");
+      return '<div class="step-item ' + (i <= idx ? "done" : "") + '"><span class="step-dot ' + cls + '">' + (i < idx ? "✓" : (i + 1)) + '</span><div class="step-label">' + FLOW_AR[s] + "</div></div>";
+    }).join("");
+    if (req_.status === "COMPLETED") {
+      const dc = document.getElementById("doneCard");
+      dc.classList.remove("d-none");
+      dc.innerHTML = '<div class="fs-1 text-success"><i class="fa-solid fa-circle-check"></i></div><h5 class="fw-bold">تم إنهاء طلب الخدمة بنجاح 🎉</h5>' +
+        '<p class="small text-muted">تم سداد الحساب نقدًا يدًا بيد بعد المعاينة والاتفاق — دون أي عمولات</p>' +
+        '<div class="alert alert-light border small">تقييم العميل اختياري ولا يمنع إغلاق الطلب أو اعتباره مكتملًا — تابع مهامك بحرية</div>' +
+        '<div class="d-flex gap-2 justify-content-center"><a href="dashboard.html" class="btn btn-primary btn-sm">العودة للوحة التحكم</a></div>';
+    }
+  }
+  function renderActions() {
+    const box = document.getElementById("actions");
+    box.innerHTML = "";
+    const add = (label, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + cls; b.innerText = label; b.onclick = fn; box.appendChild(b); };
+    if (req_.status === "PENDING") {
+      add("قبول الطلب والتحرك فورًا ✓", "btn-primary", async () => {
+        try { req_ = (await ApiService.acceptRequest(req_._id)).data; toast("تم قبول الطلب"); location.reload(); }
+        catch (e) { toast(e.message, "error"); }
+      });
+      add("تأكيد موعد لاحقًا", "btn-outline-primary", async () => {
+        try { req_ = (await ApiService.acceptRequest(req_._id)).data; toast("تم قبول الطلب"); location.reload(); }
+        catch (e) { toast(e.message, "error"); }
+      });
+      add("رفض الطلب", "btn-outline-danger", () => new bootstrap.Modal(document.getElementById("rejModal")).show());
+    } else if (NEXT[req_.status]) {
+      const ns = NEXT[req_.status][0], label = NEXT[req_.status][1];
+      add(label, "btn-primary", async () => {
+        if (ns === "COMPLETED" && !confirm("هل تم الانتهاء من الصيانة واستلام الحساب نقدًا؟")) return;
+        try { req_ = (await ApiService.updateRequestStatus(req_._id, ns)).data; toast("تم تحديث الحالة"); location.reload(); }
+        catch (e) { toast(e.message, "error"); }
+      });
+    }
+  }
+  document.getElementById("rejGo").onclick = async () => {
+    const sel = document.querySelector('input[name="rr"]:checked');
+    const extra = document.getElementById("rejText").value.trim();
+    const reason = (sel ? sel.value : "رفض") + (extra ? " — " + extra : "");
+    try { await ApiService.rejectRequest(id, reason); toast("تم رفض الطلب"); location.href = "dashboard.html"; }
+    catch (e) { toast(e.message, "error"); }
+  };
+})();
+</script>
+</body>
+</html>

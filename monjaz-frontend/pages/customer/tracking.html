@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متابعة الطلب — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css">
+<script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<a href="request-history.html" class="btn btn-sm btn-outline-secondary">← قائمة طلباتي</a></div></nav>
+<div class="container py-4" style="max-width:1100px">
+<div id="freshBox"></div>
+<div id="loader" class="text-center py-5"><div class="spinner-border text-primary"></div><p class="text-muted">جاري تحميل الطلب...</p></div>
+<div id="box" class="d-none">
+<div class="monjaz-card mb-3" style="border-right:4px solid var(--emerald)">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+<div><b id="reqNo">—</b> <span class="verified-pill"><span class="avail-dot"></span> خدمة نشطة الآن</span><div class="small text-muted">تحديث مباشر لحالة الفني</div></div>
+<div id="statusLine"></div></div></div>
+<div class="monjaz-card mb-3"><h6 class="fw-bold mb-3">مراحل تنفيذ الطلب</h6><div id="timeline" class="stepper"></div><div id="rejectBox"></div>
+<div class="d-flex gap-2 mt-3 flex-wrap"><button id="cancelBtn" class="btn btn-outline-danger btn-sm d-none">إلغاء الطلب</button>
+<a id="rateBtn" class="btn btn-primary btn-sm d-none">قيّم الخدمة الآن ←</a></div></div>
+<div class="row g-3">
+<div class="col-md-7">
+<div class="monjaz-card mb-3"><div id="techCard"></div></div>
+<div class="monjaz-card"><h6 class="fw-bold">تفاصيل طلب الصيانة</h6><div id="details" class="small"></div></div>
+</div>
+<div class="col-md-5">
+<div class="monjaz-card mb-3">
+<h6 class="fw-bold"><i class="fa-solid fa-comments text-primary"></i> المحادثة مع الفني</h6>
+<div id="msgs" style="max-height:300px;overflow-y:auto" class="mb-2 d-flex flex-column gap-2"></div>
+<div class="input-group"><input id="msgIn" class="form-control" placeholder="اكتب رسالة..."><button id="sendMsg" class="btn btn-primary">إرسال</button></div>
+<div class="small text-muted mt-1" id="sockState">غير متصل بالمحادثة الفورية</div>
+</div>
+<div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary"></i><div class="small">دعم مُنجَز 24/7 — 19xxx</div></div>
+</div></div>
+</div></div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+(function () {
+  const me = AuthManager.requireAuth(["customer", "provider", "admin"]);
+  const qs = new URLSearchParams(location.search);
+  const id = qs.get("id");
+  const STEPS = ["PENDING", "ACCEPTED", "ON_THE_WAY", "ARRIVED", "STARTED", "COMPLETED"];
+  const STEP_AR = { PENDING: "تأكيد الطلب", ACCEPTED: "قبول الفني", ON_THE_WAY: "في الطريق", ARRIVED: "وصل الموقع", STARTED: "جاري العمل", COMPLETED: "تم الإنجاز" };
+  let conversationId = null, socket = null;
+  if (qs.get("fresh") === "1") {
+    document.getElementById("freshBox").innerHTML = '<div class="alert alert-success text-center"><i class="fa-solid fa-circle-check fs-4"></i><h5 class="fw-bold mt-1">تم إرسال طلبك بنجاح!</h5><div class="small">الفني بانتظار الاطلاع والموافقة — متوسط الرد 4-8 دقائق</div></div>';
+  }
+  if (!id) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">معرف الطلب مفقود</div>'; return; }
+  ApiService.getRequestById(id).then(function (r) {
+    const x = r.data;
+    document.getElementById("loader").classList.add("d-none");
+    document.getElementById("box").classList.remove("d-none");
+    document.getElementById("reqNo").innerText = "طلب " + Mnjz.shortId(x._id);
+    document.getElementById("statusLine").innerHTML = statusBadge(x.status);
+    if (["PENDING", "ACCEPTED", "ON_THE_WAY"].includes(x.status)) document.getElementById("cancelBtn").classList.remove("d-none");
+    if (x.status === "COMPLETED") { const rb = document.getElementById("rateBtn"); rb.classList.remove("d-none"); rb.href = "rating-review.html?id=" + x._id; }
+    if (x.status === "REJECTED") document.getElementById("rejectBox").innerHTML = '<div class="alert alert-warning mt-3">اعتذر مقدم الخدمة عن قبول الطلب.' + (x.rejectionReason ? "<br>السبب: " + x.rejectionReason : "") + '<br><a class="btn btn-sm btn-primary mt-2" href="providers.html">البحث عن فني آخر — بيانات طلبك محفوظة</a> <a class="btn btn-sm btn-outline-secondary mt-2" href="request-history.html">سجل طلباتي</a></div>';
+    const idx = STEPS.indexOf(x.status);
+    const pct = idx >= 0 ? Math.round(((idx + 1) / STEPS.length) * 100) : 0;
+    document.getElementById("timeline").innerHTML = STEPS.map(function (s, i) {
+      const cls = (x.status === "REJECTED" || x.status === "CANCELLED") ? "step-todo" : (idx >= 0 && i < idx) ? "step-done" : (idx === i ? "step-active" : "step-todo");
+      return '<div class="step-item ' + (idx >= 0 && i <= idx ? "done" : "") + '"><span class="step-dot ' + cls + '">' + (idx >= 0 && i < idx ? "✓" : (i + 1)) + '</span><div class="step-label">' + STEP_AR[s] + "</div></div>";
+    }).join("") + '<div class="small text-muted mt-2">التقدم: ' + pct + '%</div>';
+    const prov = x.providerId || {};
+    document.getElementById("techCard").innerHTML = '<div class="d-flex gap-2 align-items-center">' + avatarHtml(prov.name, null) +
+      "<div><b>" + (prov.name || "") + '</b><br><span class="small text-muted" dir="ltr">' + (prov.phone || "") + "</span></div>" +
+      (prov.phone ? '<a class="btn btn-sm btn-outline-primary ms-auto" href="tel:' + prov.phone + '"><i class="fa-solid fa-phone"></i> اتصال</a>' : "") + "</div>";
+    document.getElementById("details").innerHTML = "الخدمة: <b>" + ((x.serviceId && x.serviceId.name) || "") + "</b><br>الوصف: " + x.description +
+      "<br>العنوان: " + [x.address.governorate, x.address.city, x.address.area, x.address.street, x.address.building].filter(Boolean).join(" - ") +
+      "<br>الموعد: " + new Date(x.preferredTime.date).toLocaleDateString("ar-EG") + " (" + x.preferredTime.timeFrom + "-" + x.preferredTime.timeTo + ")" +
+      "<br>الكشف: <b>" + x.inspectionFee + " ج.م — نقدًا</b>" +
+      (x.images && x.images.length ? "<br>" + x.images.map(function (im) { return '<img src="' + Mnjz.imgUrl(im) + '" width="80" height="80" class="rounded border m-1" style="object-fit:cover">'; }).join("") : "");
+    document.getElementById("cancelBtn").onclick = async () => {
+      const reason = prompt("سبب الإلغاء (اختياري):") || "";
+      try { await ApiService.cancelRequest(x._id, reason); toast("تم إلغاء الطلب"); location.reload(); }
+      catch (e) { toast(e.message, "error"); }
+    };
+    return ApiService.getOrCreateConversation(x._id).then(function (c) {
+      conversationId = c.data._id;
+      return ApiService.getMessages(conversationId);
+    }).then(function (m) { renderMsgs(m.data.messages || []); initSocket(); })
+    .catch(function (e) { document.getElementById("msgs").innerHTML = '<span class="text-muted small">تعذر فتح المحادثة: ' + e.message + "</span>"; });
+  }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; });
+
+  function renderMsgs(arr) {
+    const myId = String(me._id || me.id);
+    const box = document.getElementById("msgs");
+    box.innerHTML = arr.map(function (m) {
+      const sid = String((m.senderId && (m.senderId._id || m.senderId)) || "");
+      const mine = sid === myId;
+      return '<div class="' + (mine ? "chat-bubble-me align-self-start" : "chat-bubble-other align-self-end") + ' p-2 px-3" style="max-width:85%">' + (m.text || "") + (m.image ? '<br><img src="' + Mnjz.imgUrl(m.image) + '" style="max-width:150px" class="rounded">' : "") + "</div>";
+    }).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+  document.getElementById("sendMsg").onclick = async () => {
+    const t = document.getElementById("msgIn").value.trim();
+    if (!t || !conversationId) return;
+    document.getElementById("msgIn").value = "";
+    try { await ApiService.sendMessage(conversationId, t); renderMsgs((await ApiService.getMessages(conversationId)).data.messages || []); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  function initSocket() {
+    try {
+      socket = io(CONFIG.SERVER_URL, { auth: { token: AuthManager.getToken() } });
+      socket.emit("conversation:join", { conversationId }, function (res) {
+        document.getElementById("sockState").innerText = res && res.success ? "متصل بالمحادثة الفورية ✓" : "تعذر الاتصال الفوري";
+      });
+      socket.on("message:new", async function () { renderMsgs((await ApiService.getMessages(conversationId)).data.messages || []); });
+    } catch (e) { document.getElementById("sockState").innerText = "المحادثة عبر API فقط"; }
+  }
+})();
+</script>
+</body>
+</html>

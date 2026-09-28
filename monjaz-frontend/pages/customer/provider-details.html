@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الملف المهني — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<a href="providers.html" class="btn btn-sm btn-outline-secondary">← نتائج البحث</a></div></nav>
+<div class="container py-4">
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="home.html">الرئيسية</a></li><li class="breadcrumb-item"><a href="providers.html">الفنيون</a></li><li class="breadcrumb-item active">الملف المهني</li></ol></nav>
+<div id="loader" class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+<div id="content" class="d-none row g-3">
+<div class="col-md-8">
+<div class="monjaz-card mb-3">
+<div class="d-flex gap-3 align-items-center mb-2"><div id="av"></div>
+<div><h4 id="pName" class="fw-bold mb-0"></h4><div id="pVer" class="mt-1"></div><div id="pStars" class="mt-1"></div></div></div>
+<div class="row text-center g-2 my-3" id="pStats"></div>
+<p id="pBio" class="text-muted"></p>
+<div class="mb-2"><b>التخصصات:</b><div id="pSvcs" class="mt-1"></div></div>
+<div class="mb-2"><b>نطاق التغطية:</b> <span id="pAreas" class="text-muted"></span></div>
+<div class="alert alert-light border small mb-0"><i class="fa-solid fa-shield-halved text-success"></i> الهوية والصحيفة الجنائية موثقة لدى إدارة مُنجَز — لا تظهر المستندات الحساسة للعملاء.</div>
+</div>
+<div class="monjaz-card"><h5 class="fw-bold">التقييمات (<span id="rvCount">0</span>)</h5><div id="reviews"></div></div>
+</div>
+<div class="col-md-4"><div class="monjaz-card text-center sticky-book">
+<div class="display-6 fw-bold text-primary"><span id="wFee"></span> <small class="fs-6 text-muted">ج.م</small></div>
+<p class="small text-muted">رسوم الكشف — تُدفع نقدًا بعد المعاينة</p>
+<div id="wAvail" class="mb-3"></div>
+<a id="reqBtn" class="btn btn-primary w-100 fw-bold mb-2">طلب الخدمة الآن ←</a>
+<button id="cmpBtn" class="btn btn-outline-secondary w-100">+ إضافة للمقارنة</button>
+<hr><p class="small text-muted mb-0"><i class="fa-solid fa-award text-warning"></i> ضمان 30 يومًا ضد عيوب الصيانة</p>
+</div></div>
+</div></div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/compare.js"></script>
+<script>
+(function () {
+  var id = new URLSearchParams(location.search).get("id");
+  if (!id) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">معرف الفني مفقود</div>'; return; }
+  ApiService.getProviderById(id).then(function (r) {
+    var p = r.data;
+    document.getElementById("loader").classList.add("d-none");
+    document.getElementById("content").classList.remove("d-none");
+    document.getElementById("pName").innerText = p.name;
+    document.getElementById("pVer").innerHTML = p.verificationStatus === "approved" ? '<span class="verified-pill"><i class="fa-solid fa-badge-check"></i> فني معتمد — موثّق ✓</span>' : "";
+    document.getElementById("pStars").innerHTML = starsHtml(p.averageRating) + ' <span class="small text-muted">(' + (p.reviewsCount || 0) + " تقييم)</span>";
+    document.getElementById("av").innerHTML = avatarHtml(p.name, p.profileImage);
+    document.getElementById("pStats").innerHTML =
+      '<div class="col-3"><b>' + p.experienceYears + '</b><div class="small text-muted">سنوات خبرة</div></div>' +
+      '<div class="col-3"><b>' + (p.reviewsCount || 0) + '</b><div class="small text-muted">تقييم</div></div>' +
+      '<div class="col-3"><b>' + Number(p.averageRating || 0).toFixed(1) + '</b><div class="small text-muted">متوسط</div></div>' +
+      '<div class="col-3"><b>30</b><div class="small text-muted">يوم ضمان</div></div>';
+    document.getElementById("pBio").innerText = p.bio || "لا توجد نبذة تعريفية.";
+    document.getElementById("wFee").innerText = p.inspectionFee;
+    document.getElementById("wAvail").innerHTML = p.availability === "available" ? '<span class="avail-dot"></span> <b class="text-success">متاح الآن — خلال 30 دقيقة</b>' : '<b class="text-muted">الحالة: ' + p.availability + "</b>";
+    document.getElementById("pAreas").innerText = (p.serviceAreas || []).join("، ");
+    document.getElementById("pSvcs").innerHTML = (p.services || []).map(function (s) { return '<span class="chip-toggle" style="cursor:default">' + (s.name || s) + "</span> "; }).join("");
+    document.getElementById("reqBtn").href = "request-service.html?providerId=" + (p.id || id);
+    document.getElementById("cmpBtn").addEventListener("click", function () {
+      CompareManager.addProvider({ _id: p.id || id, name: p.name, experienceYears: p.experienceYears, inspectionFee: p.inspectionFee, rating: p.averageRating, reviewsCount: p.reviewsCount, serviceAreas: p.serviceAreas });
+    });
+    return ApiService.getProviderReviews(p.id || id);
+  }).then(function (rv) {
+    if (!rv) return;
+    var list = rv.data.reviews || [];
+    document.getElementById("rvCount").innerText = rv.data.pagination ? rv.data.pagination.total : list.length;
+    document.getElementById("reviews").innerHTML = list.length ? list.map(function (x) {
+      return '<div class="border-bottom py-2"><b class="text-warning">' + "★".repeat(x.rating) + '</b> <span class="small text-muted">' + ((x.customerId && x.customerId.name) || "") + " • " + new Date(x.createdAt).toLocaleDateString("ar-EG") + "</span><div>" + (x.comment || "") + "</div></div>";
+    }).join("") : '<p class="text-muted small">لا توجد تقييمات بعد.</p>';
+  }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تفاصيل الطلب — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">← رجوع</a></div></nav>
+<div class="container py-4" style="max-width:1100px">
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="home.html">الرئيسية</a></li><li class="breadcrumb-item"><a href="providers.html">الفنيون</a></li><li class="breadcrumb-item active">حجز الخدمة</li></ol></nav>
+<span class="verified-pill mb-2" style="background:#fff7ed;color:#9a3412;border-color:#fed7aa"><i class="fa-solid fa-bolt"></i> طلب صيانة فوري متاح</span>
+<div class="stepper mb-4 mt-2">
+<div class="step-item done"><span class="step-dot step-active">1</span><div class="step-label fw-bold">تفاصيل الطلب</div></div>
+<div class="step-item"><span class="step-dot step-todo">2</span><div class="step-label text-muted">مراجعة الطلب</div></div>
+<div class="step-item"><span class="step-dot step-todo">3</span><div class="step-label text-muted">تأكيد الإرسال</div></div>
+</div>
+<div id="alert" class="alert alert-danger d-none"></div>
+<form id="f"><div class="row g-3">
+<div class="col-lg-8">
+<div class="monjaz-card mb-3">
+<div class="d-flex justify-content-between align-items-center mb-2"><h5 class="fw-bold m-0">بيانات الخدمة والعطل</h5><span class="verified-pill">سباكة وتأسيس صحي</span></div>
+<div class="mb-3"><label class="form-label fw-bold">الخدمة *</label><select id="service" class="form-select" required></select></div>
+<div class="mb-3"><label class="form-label fw-bold">اشرح العطل بالتفصيل *</label><textarea id="desc" class="form-control" rows="3" required maxlength="1000" placeholder="مثال: تسريب أسفل حوض المطبخ مع ضعف ضغط المياه..."></textarea></div>
+<div class="mb-1"><label class="form-label fw-bold">صور العطل (حتى 3 صور، كل صورة ≤ 5MB)</label><input id="imgs" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.gif" multiple><div id="prev" class="d-flex gap-2 mt-2 flex-wrap"></div></div>
+</div>
+<div class="monjaz-card mb-3">
+<h5 class="fw-bold mb-3">عنوان وموقع الزيارة</h5>
+<div class="row g-2">
+<div class="col-md-4 mb-2"><label class="form-label fw-bold">المحافظة *</label><input id="gov" class="form-control" required value="القاهرة"></div>
+<div class="col-md-4 mb-2"><label class="form-label fw-bold">المدينة *</label><input id="city" class="form-control" required value="مدينة نصر"></div>
+<div class="col-md-4 mb-2"><label class="form-label fw-bold">المنطقة / الحي *</label><input id="area" class="form-control" required></div>
+</div>
+<div class="row g-2">
+<div class="col-md-4 mb-2"><label class="form-label fw-bold">الشارع</label><input id="street" class="form-control"></div>
+<div class="col-md-4 mb-2"><label class="form-label fw-bold">عمارة / شقة</label><input id="bld" class="form-control"></div>
+<div class="col-md-4 mb-2"><label class="form-label fw-bold">علامة مميزة</label><input id="notes" class="form-control"></div>
+</div></div>
+<div class="monjaz-card mb-3">
+<h5 class="fw-bold mb-3">الموعد المطلوب</h5>
+<div class="d-flex gap-2 flex-wrap mb-3">
+<button type="button" class="chip-toggle active" data-preset="today">اليوم — خلال 2-3 ساعات (الأسرع ⚡)</button>
+<button type="button" class="chip-toggle" data-preset="tomorrow-m">غدًا صباحًا (10ص)</button>
+<button type="button" class="chip-toggle" data-preset="tomorrow-e">غدًا مساءً (7م)</button>
+</div>
+<div class="row g-2">
+<div class="col-md-4 mb-2"><label class="form-label fw-bold">التاريخ *</label><input id="date" type="date" class="form-control" required></div>
+<div class="col-md-4 mb-2"><label class="form-label fw-bold">من *</label><input id="tf" type="time" class="form-control" required value="14:00"></div>
+<div class="col-md-4 mb-2"><label class="form-label fw-bold">إلى *</label><input id="tt" type="time" class="form-control" required value="16:00"></div>
+</div></div>
+<div id="reviewBox" class="monjaz-card d-none mb-3" style="border-right:4px solid var(--primary)"></div>
+</div>
+<div class="col-lg-4">
+<div class="monjaz-card mb-3 sticky-book">
+<div id="pInfo" class="d-flex gap-2 align-items-center mb-3"><div class="spinner-border spinner-border-sm text-primary"></div><span class="small text-muted">جاري تحميل بيانات الفني...</span></div>
+<hr><h6 class="fw-bold">ملخص التكلفة والدفع</h6>
+<div class="d-flex justify-content-between"><span class="text-muted">قيمة الكشف</span><b id="sumFee">—</b></div>
+<div class="d-flex justify-content-between"><span class="text-muted">قطع الغيار والمصنعية</span><b>بالاتفاق المباشر</b></div>
+<div class="alert alert-info small mt-2 mb-3">الدفع <b>نقدًا فقط</b> بعد المعاينة والاتفاق. رسوم المعاينة من بيانات الفني المعتمدة.</div>
+<button type="button" id="reviewBtn" class="btn btn-outline-primary w-100 mb-2">متابعة إلى مراجعة الطلب ←</button>
+<button id="sendBtn" type="submit" class="btn btn-primary w-100 d-none">تأكيد وإرسال الطلب الآن ✓</button>
+</div></div>
+</div></form></div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+AuthManager.requireAuth(["customer"]);
+const providerId = new URLSearchParams(location.search).get("providerId");
+if (!providerId) location.href = "providers.html";
+let provider = null;
+(async () => {
+  try {
+    const r = await ApiService.getProviderById(providerId);
+    provider = r.data;
+    document.getElementById("pInfo").innerHTML = avatarHtml(provider.name, provider.profileImage) +
+      "<div><b>" + provider.name + "</b><br>" + starsHtml(provider.averageRating) + "</div>";
+    document.getElementById("sumFee").innerText = provider.inspectionFee + " ج.م";
+    const svcs = provider.services || [];
+    document.getElementById("service").innerHTML = svcs.map(s => '<option value="' + (s._id || s) + '">' + (s.name || s) + "</option>").join("");
+    const pre = new URLSearchParams(location.search).get("serviceId");
+    if (pre) document.getElementById("service").value = pre;
+  } catch (e) { document.getElementById("pInfo").innerHTML = '<span class="text-danger small">' + e.message + "</span>"; }
+})();
+document.getElementById("imgs").addEventListener("change", function () {
+  const prev = document.getElementById("prev"); prev.innerHTML = "";
+  [...this.files].slice(0, 3).forEach(f => {
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(f); img.width = 70; img.height = 70; img.className = "rounded border"; img.style.objectFit = "cover";
+    prev.appendChild(img);
+  });
+});
+document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-preset]").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  const d = new Date();
+  if (b.dataset.preset.startsWith("tomorrow")) d.setDate(d.getDate() + 1);
+  document.getElementById("date").valueAsDate = d;
+  if (b.dataset.preset === "tomorrow-m") { document.getElementById("tf").value = "10:00"; document.getElementById("tt").value = "12:00"; }
+  else if (b.dataset.preset === "tomorrow-e") { document.getElementById("tf").value = "19:00"; document.getElementById("tt").value = "21:00"; }
+}));
+function collect() {
+  return {
+    providerId, serviceId: document.getElementById("service").value, description: document.getElementById("desc").value.trim(),
+    address: { governorate: document.getElementById("gov").value.trim(), city: document.getElementById("city").value.trim(), area: document.getElementById("area").value.trim(), street: document.getElementById("street").value.trim(), building: document.getElementById("bld").value.trim(), apartment: "", notes: document.getElementById("notes").value.trim() },
+    preferredTime: { date: document.getElementById("date").value, timeFrom: document.getElementById("tf").value, timeTo: document.getElementById("tt").value },
+    imageFiles: [...document.getElementById("imgs").files],
+  };
+}
+document.getElementById("reviewBtn").onclick = () => {
+  showAlert("alert", null);
+  const d = collect();
+  if (!d.serviceId || !d.description || !d.address.governorate || !d.address.city || !d.address.area || !d.preferredTime.date) return showAlert("alert", "أكمل الحقول الإلزامية أولًا");
+  if (d.imageFiles.length > 3) return showAlert("alert", "الحد الأقصى 3 صور");
+  const box = document.getElementById("reviewBox");
+  box.classList.remove("d-none");
+  box.innerHTML = "<h5 class='fw-bold'>تأكيد ومطابقة تفاصيل الزيارة (2. مراجعة الطلب)</h5>" +
+    "الفني: <b>" + provider.name + "</b> " + starsHtml(provider.averageRating) +
+    "<br>الوصف: " + d.description +
+    "<br>الموعد: <b>" + d.preferredTime.date + "</b> (" + d.preferredTime.timeFrom + " - " + d.preferredTime.timeTo + ")" +
+    "<br>العنوان: " + [d.address.governorate, d.address.city, d.address.area, d.address.street, d.address.building].filter(Boolean).join(" - ") +
+    "<br>الحساب: <b>" + provider.inspectionFee + " ج.م نقدًا بعد المعاينة</b>";
+  document.getElementById("sendBtn").classList.remove("d-none");
+  box.scrollIntoView({ behavior: "smooth" });
+};
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("sendBtn"); setLoading(btn, true, "جاري إرسال الطلب...");
+  try {
+    const res = await ApiService.createRequest(collect());
+    toast("تم إرسال الطلب بنجاح");
+    location.href = "tracking.html?id=" + res.data._id + "&fresh=1";
+  } catch (err) { showAlert("alert", err.message); }
+  finally { setLoading(btn, false); }
+});
+</script>
+</body>
+</html>

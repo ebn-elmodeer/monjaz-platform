@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقييم الخدمة — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<a href="request-history.html" class="btn btn-sm btn-outline-secondary">← سجل طلباتي</a></div></nav>
+<div class="container py-4" style="max-width:900px">
+<div id="rateView">
+<div class="text-center mb-3"><span class="verified-pill"><i class="fa-solid fa-circle-check"></i> اكتملت خدمتك بنجاح</span>
+<h4 class="fw-bold mt-2">كيف كانت تجربتك مع مقدم الخدمة؟</h4>
+<p class="text-muted small" id="info">جاري تحميل الطلب...</p></div>
+<div class="row g-3">
+<div class="col-md-8"><div class="monjaz-card text-center">
+<div class="small text-muted mb-1">تقييم تجربة العميل</div>
+<div id="stars" class="fs-1 mb-1" style="cursor:pointer"></div>
+<div id="starsLabel" class="fw-bold mb-3 verified-pill">5 من 5 — خدمة ممتازة</div>
+<div class="text-start fw-bold small mb-2">ما أكثر ما أعجبك؟ (اختياري)</div>
+<div class="d-flex gap-2 flex-wrap justify-content-center mb-3" id="tags">
+<button type="button" class="chip-toggle">الالتزام بالموعد</button>
+<button type="button" class="chip-toggle">الاحترافية العالية</button>
+<button type="button" class="chip-toggle">جودة الخدمة</button>
+<button type="button" class="chip-toggle">التعامل الراقي</button>
+<button type="button" class="chip-toggle">نظافة مكان العمل</button>
+<button type="button" class="chip-toggle">وضوح الأسعار</button>
+</div>
+<div class="text-start"><textarea id="comment" class="form-control mb-1" rows="3" maxlength="500" placeholder="اكتب ملاحظاتك عن التجربة (اختياري)"></textarea>
+<div class="small text-muted text-start mb-2"><span id="ccount">0</span>/500</div></div>
+<div class="alert alert-light border small">تقييمك يساهم في الحفاظ على الجودة واختيار أفضل الفنيين في منطقتك</div>
+<div id="alert" class="alert alert-danger d-none"></div>
+<button id="send" class="btn btn-primary w-100">إرسال التقييم الآن ←</button>
+<div class="small text-muted mt-2">تقييم موثّق — يظهر للفنيين الآخرين بعد الحفظ</div>
+</div></div>
+<div class="col-md-4"><div class="monjaz-card text-center" id="sideTech"><div class="spinner-border spinner-border-sm text-primary"></div></div></div>
+</div></div>
+<div id="doneView" class="d-none">
+<div class="monjaz-card text-center mx-auto" style="max-width:640px">
+<div class="fs-1 text-success"><i class="fa-solid fa-circle-check"></i> 🎉</div>
+<h4 class="fw-bold mt-2">شكرًا لتقييمك!</h4>
+<p class="text-muted small">تم حفظ تقييمك بنجاح — <span id="doneStars"></span></p>
+<div id="doneQuote" class="alert alert-light border"></div>
+<div class="d-flex gap-2 justify-content-center flex-wrap">
+<a href="request-history.html" class="btn btn-primary">الانتقال إلى سجل الطلبات ←</a>
+<a href="home.html" class="btn btn-outline-secondary">العودة للرئيسية</a>
+</div>
+<p class="small text-muted mt-3 mb-0"><i class="fa-solid fa-award text-warning"></i> ضمان 30 يومًا سارٍ على خدمتك</p>
+</div></div>
+</div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+(function () {
+  AuthManager.requireAuth(["customer"]);
+  const id = new URLSearchParams(location.search).get("id");
+  let rating = 5;
+  const LABELS = { 1: "سيئة جدًا", 2: "سيئة", 3: "مقبولة", 4: "جيدة جدًا", 5: "خدمة ممتازة" };
+  function draw() {
+    document.getElementById("stars").innerHTML = [1, 2, 3, 4, 5].map(function (i) {
+      return '<i class="fa-solid fa-star ' + (i <= rating ? "star-on" : "star-off") + '" data-v="' + i + '"></i>';
+    }).join("");
+    document.getElementById("starsLabel").innerText = rating + " من 5 — " + LABELS[rating];
+    document.querySelectorAll("#stars i").forEach(function (el) {
+      el.addEventListener("click", function () { rating = +el.getAttribute("data-v"); draw(); });
+    });
+  }
+  draw();
+  document.querySelectorAll("#tags .chip-toggle").forEach(function (c) {
+    c.addEventListener("click", function () { c.classList.toggle("active"); });
+  });
+  document.getElementById("comment").addEventListener("input", function () {
+    document.getElementById("ccount").innerText = this.value.length;
+  });
+  ApiService.getRequestById(id).then(function (r) {
+    const x = r.data;
+    if (x.status !== "COMPLETED") {
+      document.getElementById("info").innerHTML = '<span class="text-warning">التقييم متاح فقط بعد اكتمال الخدمة (الحالة: ' + x.status + ")</span>";
+      document.getElementById("send").disabled = true; return;
+    }
+    document.getElementById("info").innerHTML = "طلب <b>" + Mnjz.shortId(x._id) + "</b>";
+    document.getElementById("sideTech").innerHTML = avatarHtml(x.providerId && x.providerId.name, null) +
+      "<b class='d-block mt-2'>" + ((x.providerId && x.providerId.name) || "") + "</b>" +
+      '<span class="verified-pill">مقدم خدمة موثّق</span><div class="small text-muted mt-2">' + ((x.serviceId && x.serviceId.name) || "") + "</div>";
+  }).catch(function (e) { document.getElementById("info").innerHTML = '<span class="text-danger">' + e.message + "</span>"; });
+  document.getElementById("send").onclick = async () => {
+    showAlert("alert", null); setLoading(document.getElementById("send"), true, "جاري إرسال التقييم...");
+    try {
+      const tags = [...document.querySelectorAll("#tags .chip-toggle.active")].map(c => c.innerText);
+      let comment = document.getElementById("comment").value.trim();
+      if (tags.length) comment = (comment ? comment + "\n" : "") + "المميزات: " + tags.join("، ");
+      await ApiService.createRating(id, rating, comment);
+      document.getElementById("rateView").classList.add("d-none");
+      document.getElementById("doneView").classList.remove("d-none");
+      document.getElementById("doneStars").innerText = "★".repeat(rating) + " (" + rating + "/5)";
+      document.getElementById("doneQuote").innerText = comment || "بدون تعليق";
+      toast("تم إرسال التقييم بنجاح");
+    } catch (e) { showAlert("alert", e.message); }
+    finally { setLoading(document.getElementById("send"), false); }
+  };
+})();
+</script>
+</body>
+</html>

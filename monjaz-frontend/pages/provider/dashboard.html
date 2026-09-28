@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة الفني — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="../../index.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<span class="small text-muted d-none d-md-inline">بوابة مقدم الخدمة</span>
+<div class="d-flex gap-2 align-items-center ms-auto">
+<span class="verified-pill"><span class="avail-dot"></span> <span id="availPill">متاح للعمل</span></span>
+<span id="uName" class="small fw-bold"></span>
+<a href="profile.html" class="btn btn-sm btn-outline-primary">ملفي المهني</a>
+<a href="../notifications.html" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-bell"></i></a>
+<button class="btn btn-sm btn-outline-danger" data-logout="../../index.html">خروج</button>
+</div></div></nav>
+<div class="container py-4">
+<div id="bootErr"></div>
+<div class="monjaz-card mb-3 d-flex justify-content-between align-items-center flex-wrap gap-3" id="welcomeCard">
+<div class="d-flex gap-3 align-items-center"><div id="wAvatar"></div>
+<div><h5 class="fw-bold m-0" id="wName">أهلًا بك 👋</h5><div class="small text-muted" id="wSub"></div></div></div>
+<div class="d-flex align-items-center gap-2">
+<label class="small fw-bold mb-0" for="availSel">متاح للطلبات الفورية</label>
+<select id="availSel" class="form-select" style="max-width:190px"><option value="available">متاح الآن</option><option value="busy">مشغول</option><option value="unavailable">غير متاح</option></select></div>
+</div>
+<div class="small text-muted mb-2">حالة التوفر: <b id="availNow">—</b> • تغييرها يحدث حالتك للعملاء فورًا</div>
+<div id="stats" class="row g-2 mb-3"></div>
+<ul class="nav nav-pills gap-2 mb-3">
+<li class="nav-item"><button type="button" class="nav-link active btn-sm" data-t="incoming">الطلبات الجديدة</button></li>
+<li class="nav-item"><button type="button" class="nav-link btn-sm" data-t="active">عمل جارٍ</button></li>
+<li class="nav-item"><button type="button" class="nav-link btn-sm" data-t="completed">مكتملة</button></li>
+<li class="nav-item"><button type="button" class="nav-link btn-sm" data-t="reviews">تقييماتي والتوثيق</button></li>
+</ul>
+<div id="list"></div>
+</div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  var missing = [];
+  if (typeof CONFIG === "undefined") missing.push("assets/js/config.js");
+  if (typeof ApiService === "undefined") missing.push("assets/js/api.js");
+  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js");
+  if (typeof Mnjz === "undefined") missing.push("assets/js/api.js (Mnjz)");
+  if (missing.length) {
+    el("bootErr").innerHTML = '<div class="alert alert-danger">تعذر تحميل ملفات النظام: <b>' + missing.join("، ") + '</b><br>تأكد أنك فاتح الفرونت من المسار الصحيح عبر Live Server ثم اعمل <b>Ctrl+F5</b>.</div>';
+    return;
+  }
+  var u = AuthManager.requireAuth(["provider"]);
+  if (u) el("uName").innerText = u.name;
+  var tab = "incoming";
+  document.querySelectorAll("[data-t]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("[data-t]").forEach(function (x) { x.classList.remove("active"); });
+      b.classList.add("active"); tab = b.getAttribute("data-t"); load();
+    });
+  });
+  ApiService.getMyProviderProfile().then(function (r) {
+    var p = r.data;
+    el("availSel").value = p.availability;
+    el("availNow").innerText = p.availability === "available" ? "متاح الآن" : p.availability;
+    el("availPill").innerText = p.availability === "available" ? "متاح للعمل" : p.availability;
+    el("wAvatar").innerHTML = avatarHtml(p.name, p.profileImage);
+    el("wName").innerText = "أهلًا بك يا " + p.name.split(" ")[0] + " 👋";
+    el("wSub").innerHTML = '<span class="verified-pill"><i class="fa-solid fa-badge-check"></i> فني معتمد</span> ' + ((p.services || []).map(function (s) { return s.name || s; }).join(" • ")) + " • " + (p.serviceAreas || []).join("، ");
+  }).catch(function (e) { el("availNow").innerHTML = '<span class="text-danger small">' + e.message + "</span>"; });
+  el("availSel").addEventListener("change", function () {
+    ApiService.updateAvailability(el("availSel").value).then(function (r) {
+      el("availNow").innerText = r.data.availability;
+      el("availPill").innerText = r.data.availability === "available" ? "متاح للعمل" : r.data.availability;
+      toast("تم تحديث التوفر");
+    }).catch(function (e) { toast(e.message, "error"); });
+  });
+  ApiService.providerStats().then(function (r) {
+    var d = r.data;
+    el("stats").innerHTML =
+      '<div class="col-6 col-md-3"><div class="monjaz-card kpi"><h3>' + d.requests.pending + '</h3><small class="text-muted">طلبات واردة</small></div></div>' +
+      '<div class="col-6 col-md-3"><div class="monjaz-card kpi"><h3>' + d.requests.active + '</h3><small class="text-muted">عمل جارٍ</small></div></div>' +
+      '<div class="col-6 col-md-3"><div class="monjaz-card kpi"><h3>' + d.requests.completed + '</h3><small class="text-muted">مهام مكتملة</small></div></div>' +
+      '<div class="col-6 col-md-3"><div class="monjaz-card kpi"><h3>' + Number(d.rating.averageRating || 0).toFixed(1) + ' ★</h3><small class="text-muted">التقييم (' + d.rating.reviewsCount + ')</small></div></div>';
+  }).catch(function (e) { el("stats").innerHTML = '<div class="col-12"><div class="alert alert-danger">تعذر تحميل الإحصائيات: ' + e.message + "</div></div>"; });
+  async function load() {
+    el("list").innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>';
+    try {
+      if (tab === "reviews") {
+        var rr = await ApiService.providerRecentReviews();
+        var rav = rr.data.reviews || [];
+        el("list").innerHTML = rav.length ? rav.map(function (x) {
+          return '<div class="monjaz-card mb-2"><b class="text-warning">' + "★".repeat(x.rating) + "</b> " + (x.comment || "") + '<div class="small text-muted">' + ((x.customerId && x.customerId.name) || "") + " • " + new Date(x.createdAt).toLocaleDateString("ar-EG") + "</div></div>";
+        }).join("") : '<div class="alert alert-light border text-center">لا توجد تقييمات بعد.</div>';
+        return;
+      }
+      var fn = tab === "incoming" ? ApiService.providerIncoming : tab === "active" ? ApiService.providerActive : ApiService.providerCompleted;
+      var res = await fn();
+      var reqs = res.data.requests || [];
+      if (!reqs.length) { el("list").innerHTML = '<div class="alert alert-light border text-center">لا توجد طلبات في هذا القسم.</div>'; return; }
+      el("list").innerHTML = reqs.map(function (x) {
+        return '<div class="monjaz-card mb-2" style="border-right:4px solid var(--secondary-2)"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><b>' + Mnjz.shortId(x._id) + " • " + ((x.serviceId && x.serviceId.name) || "") + "</b>" + statusBadge(x.status) + "</div>" +
+          '<div class="small mt-1"><i class="fa-solid fa-user text-muted"></i> ' + ((x.customerId && x.customerId.name) || "") + ' • <span dir="ltr">' + ((x.customerId && x.customerId.phone) || "") + "</span></div>" +
+          '<div class="small text-muted text-truncate">' + x.description + "</div>" +
+          '<div class="d-flex gap-2 mt-2"><a class="btn btn-sm btn-primary" href="request-details.html?id=' + x._id + '">معاينة الطلب وقبوله ←</a>' +
+          '<span class="small text-muted align-self-center">الكشف: ' + x.inspectionFee + ' ج.م • الدفع كاش</span></div></div>';
+      }).join("");
+    } catch (e) { el("list").innerHTML = '<div class="alert alert-danger">تعذر تحميل الطلبات: ' + e.message + "</div>"; }
+  }
+  load();
+})();
+</script>
+</body>
+</html>

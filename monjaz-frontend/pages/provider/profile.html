@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ملفي المهني — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="dashboard.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<a href="dashboard.html" class="btn btn-sm btn-outline-secondary">لوحة الفني</a></div></nav>
+<div class="container py-4"><div class="mx-auto" style="max-width:700px">
+<div class="text-center mb-3"><div id="pAvatar"></div><small class="text-muted">اضغط على الصورة لتغييرها 📸</small><h4 class="fw-bold mt-1" id="pName">ملفي المهني</h4><div id="pVer"></div>
+<div class="monjaz-card mt-3 text-start">
+<h6 class="fw-bold"><i class="fa-solid fa-camera text-primary"></i> الصورة الشخصية (تظهر للعملاء)</h6>
+<div class="d-flex gap-2 align-items-center flex-wrap">
+<img id="photoPrev" class="rounded-circle border d-none" width="72" height="72" style="object-fit:cover" alt="">
+<input id="photoFile" type="file" class="form-control d-none" accept=".jpg,.jpeg,.png,.webp,.gif">
+<button id="photoBtn" class="btn btn-primary btn-sm">رفع الصورة</button>
+<button id="photoDel" class="btn btn-outline-danger btn-sm">مسح الصورة 🗑️</button>
+</div>
+<small class="text-muted">أو اضغط على صورتك بالأعلى مباشرة • JPEG/PNG/WebP حتى 5MB</small>
+<div id="photoMsg" class="mt-1"></div>
+</div></div>
+<div class="monjaz-card">
+<div id="alert" class="alert alert-danger d-none"></div>
+<div id="ok" class="alert alert-success d-none"></div>
+<form id="f">
+<div class="mb-2"><label class="form-label fw-bold">النبذة والخبرات</label><textarea id="bio" class="form-control" maxlength="500" rows="3"></textarea></div>
+<div class="row g-2"><div class="col-6 mb-2"><label class="form-label fw-bold">سنوات الخبرة</label><input id="exp" type="number" min="0" class="form-control"></div>
+<div class="col-6 mb-2"><label class="form-label fw-bold">تكلفة الكشف (ج.م)</label><input id="fee" type="number" min="0" class="form-control"></div></div>
+<div class="mb-2"><label class="form-label fw-bold">مناطق التغطية (افصل بفاصلة)</label><input id="areas" class="form-control"></div>
+<div class="mb-2"><label class="form-label fw-bold">التخصصات</label><div id="svcs" class="border rounded p-2" style="border-radius:12px"></div></div>
+<div class="alert alert-warning small">حالة التوثيق يحددها فريق الإدارة فقط — لا يمكنك تعديلها بنفسك.</div>
+<button id="btn" class="btn btn-primary w-100">حفظ التعديلات</button>
+</form></div></div></div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script>
+(function () {
+  AuthManager.requireAuth(["provider"]);
+  const $ = (id) => document.getElementById(id);
+  Promise.all([ApiService.getMyProviderProfile(), ApiService.getServices()]).then(function ([p, s]) {
+    const d = p.data;
+    $("pAvatar").innerHTML = avatarEditHtml(d.name, d.profileImage, 96);
+    bindAvatarClick();
+    $("pName").innerText = d.name;
+    $("pVer").innerHTML = d.verificationStatus === "approved" ? '<span class="verified-pill"><i class="fa-solid fa-badge-check"></i> فني معتمد — موثّق ✓</span>' : "";
+    $("bio").value = d.bio || ""; $("exp").value = d.experienceYears; $("fee").value = d.inspectionFee;
+    $("areas").value = (d.serviceAreas || []).join("، ");
+    const mine = new Set((d.services || []).map(x => String(x._id || x)));
+    $("svcs").innerHTML = (s.data || []).map(function (x) {
+      return '<div class="form-check"><input class="form-check-input sc" type="checkbox" value="' + x._id + '" ' + (mine.has(String(x._id)) ? "checked" : "") + '> ' + x.name + "</div>";
+    }).join("");
+  }).catch(e => showAlert("alert", e.message));
+  function bindAvatarClick() {
+    const av = $("pAvatar").querySelector(".avatar-edit");
+    if (!av) return;
+    av.addEventListener("click", () => $("photoFile").click());
+    av.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("photoFile").click(); }
+    });
+  }
+  function renderAvatarAfter(url) {
+    $("pAvatar").innerHTML = avatarEditHtml($("pName").innerText, url, 96);
+    bindAvatarClick();
+  }
+  $("photoFile").addEventListener("change", function () {
+    const f = this.files[0];
+    if (f) {
+      const img = $("photoPrev");
+      img.src = URL.createObjectURL(f);
+      img.classList.remove("d-none");
+      doUpload(f);
+    }
+  });
+  async function doUpload(f) {
+    const msg = $("photoMsg");
+    setLoading($("photoBtn"), true, "جاري الرفع...");
+    try {
+      const r = await ApiService.uploadProviderPhoto(f);
+      renderAvatarAfter(r.data.profileImage);
+      $("photoPrev").classList.add("d-none");
+      $("photoFile").value = "";
+      msg.innerHTML = '<span class="text-success small">تم تحديث صورتك — تظهر الآن للعملاء ✓</span>';
+      toast("تم تحديث الصورة الشخصية");
+    } catch (e) { msg.innerHTML = '<span class="text-danger small">' + e.message + "</span>"; }
+    finally { setLoading($("photoBtn"), false); }
+  }
+  $("photoBtn").addEventListener("click", async () => {
+    const f = $("photoFile").files[0];
+    if (!f) { $("photoMsg").innerHTML = '<span class="text-danger small">اختر صورة أولًا (أو اضغط على صورتك بالأعلى)</span>'; return; }
+    doUpload(f);
+  });
+  $("photoDel").addEventListener("click", async () => {
+    if (!confirm("مسح صورتك والعودة للحرف الافتراضي؟")) return;
+    try {
+      await ApiService.deleteProviderPhoto();
+      renderAvatarAfter("");
+      $("photoMsg").innerHTML = '<span class="text-success small">تم مسح الصورة ✓</span>';
+      toast("تم مسح الصورة");
+    } catch (e) { $("photoMsg").innerHTML = '<span class="text-danger small">' + e.message + "</span>"; }
+  });
+  $("f").addEventListener("submit", async (e) => {    e.preventDefault(); showAlert("alert", null); $("ok").classList.add("d-none");
+    setLoading($("btn"), true, "جاري الحفظ...");
+    try {
+      const serviceIds = [...document.querySelectorAll(".sc:checked")].map(x => x.value);
+      await ApiService.updateMyProviderProfile({ bio: $("bio").value.trim(), experienceYears: Number($("exp").value), inspectionFee: Number($("fee").value),
+        serviceAreas: $("areas").value.split(/،|,/).map(s => s.trim()).filter(Boolean), serviceIds });
+      $("ok").innerText = "تم تحديث الملف بنجاح"; $("ok").classList.remove("d-none"); toast("تم الحفظ");
+    } catch (err) { showAlert("alert", err.message); }
+    finally { setLoading($("btn"), false); }
+  });
+})();
+</script>
+</body>
+</html>

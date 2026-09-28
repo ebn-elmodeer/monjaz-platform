@@ -1,0 +1,241 @@
+const { body, param } = require('express-validator');
+
+const createRequestValidation = [
+  body('providerId')
+    .notEmpty()
+    .withMessage('معرف مقدم الخدمة مطلوب')
+    .isMongoId()
+    .withMessage('معرف مقدم الخدمة غير صحيح'),
+  
+  body('serviceId')
+    .notEmpty()
+    .withMessage('معرف الخدمة مطلوب')
+    .isMongoId()
+    .withMessage('معرف الخدمة غير صحيح'),
+  
+  body('description')
+    .trim()
+    .notEmpty()
+    .withMessage('وصف المشكلة مطلوب')
+    .isLength({ max: 1000 })
+    .withMessage('الوصف لا يمكن أن يتجاوز 1000 حرف'),
+  
+  body('address')
+    .notEmpty()
+    .withMessage('العنوان مطلوب')
+    .custom((value) => {
+      try {
+        const parsed = JSON.parse(value);
+        if (typeof parsed !== 'object' || parsed === null) {
+          throw new Error();
+        }
+        return true;
+      } catch (e) {
+        throw new Error('العنوان يجب أن يكون كائن JSON صالح');
+      }
+    }),
+  
+  body('preferredTime')
+    .notEmpty()
+    .withMessage('الوقت المفضل مطلوب')
+    .custom((value) => {
+      try {
+        const parsed = JSON.parse(value);
+        if (typeof parsed !== 'object' || parsed === null) {
+          throw new Error();
+        }
+        // Validate required fields
+        if (!parsed.date || !parsed.timeFrom || !parsed.timeTo) {
+          throw new Error('الحقول مطلوبة: date, timeFrom, timeTo');
+        }
+        // Validate date format
+        if (isNaN(Date.parse(parsed.date))) {
+          throw new Error('صيغة التاريخ غير صحيحة');
+        }
+        // Validate time format HH:MM
+        const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+        if (!timeRegex.test(parsed.timeFrom) || !timeRegex.test(parsed.timeTo)) {
+          throw new Error('صيغة الوقت غير صحيحة (HH:MM)');
+        }
+        return true;
+      } catch (e) {
+        throw new Error(e.message || 'الوقت المفضل يجب أن يكون كائن JSON صالح مع date, timeFrom, timeTo');
+      }
+    }),
+  
+  // These fields should NOT be sent by client - they will be ignored
+  body('inspectionFee')
+    .optional(),
+  
+  body('paymentMethod')
+    .optional(),
+  
+  body('status')
+    .optional(),
+  
+  body('customerId')
+    .optional(),
+  
+  body('rejectionReason')
+    .optional(),
+  
+  body('statusHistory')
+    .optional(),
+  
+  body('completedAt')
+    .optional()
+];
+
+const rejectRequestValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+  
+  body('rejectionReason')
+    .notEmpty()
+    .withMessage('سبب الرفض مطلوب')
+    .trim()
+    .isLength({ min: 1, max: 500 })
+    .withMessage('سبب الرفض يجب أن يكون بين 1 و 500 حرف'),
+  
+  // These fields should NOT be sent by client - they will be ignored
+  body('status')
+    .optional(),
+  
+  body('changedBy')
+    .optional(),
+  
+  body('customerId')
+    .optional(),
+  
+  body('providerId')
+    .optional(),
+  
+  body('serviceId')
+    .optional()
+];
+
+const acceptRequestValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+  
+  // These fields should NOT be sent by client - they will be ignored
+  body('status')
+    .optional(),
+  
+  body('changedBy')
+    .optional(),
+  
+  body('customerId')
+    .optional(),
+  
+  body('providerId')
+    .optional(),
+  
+  body('serviceId')
+    .optional()
+];
+
+const updateStatusValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+  
+  body('status')
+    .notEmpty()
+    .withMessage('الحالة مطلوبة')
+    .isIn(['ON_THE_WAY', 'ARRIVED', 'STARTED', 'COMPLETED'])
+    .withMessage('الحالة يجب أن تكون واحدة من: ON_THE_WAY, ARRIVED, STARTED, COMPLETED'),
+  
+  // These fields should NOT be sent by client - they will be ignored
+  body('changedBy')
+    .optional(),
+  
+  body('customerId')
+    .optional(),
+  
+  body('providerId')
+    .optional(),
+  
+  body('serviceId')
+    .optional()
+];
+
+const cancelRequestValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+  
+  body('reason')
+    .optional()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('سبب الإلغاء لا يمكن أن يتجاوز 500 حرف'),
+  
+  // These fields should NOT be sent by client - they will be ignored
+  body('status')
+    .optional(),
+  
+  body('changedBy')
+    .optional(),
+  
+  body('customerId')
+    .optional(),
+  
+  body('providerId')
+    .optional(),
+  
+  body('serviceId')
+    .optional()
+];
+
+const createRatingValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+  
+  body('rating')
+    .notEmpty()
+    .withMessage('التقييم مطلوب')
+    .isInt({ min: 1, max: 5 })
+    .withMessage('التقييم يجب أن يكون رقمًا صحيحًا بين 1 و 5'),
+  
+  body('comment')
+    .optional()
+    .trim()
+    .isLength({ max: 1000 })
+    .withMessage('التعليق لا يمكن أن يتجاوز 1000 حرف'),
+  
+  // These fields should NOT be sent by client - they will be ignored
+  body('customerId')
+    .optional(),
+  
+  body('providerId')
+    .optional(),
+  
+  body('serviceId')
+    .optional(),
+  
+  body('status')
+    .optional(),
+  
+  body('changedBy')
+    .optional()
+];
+
+const getRequestValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+];
+
+module.exports = {
+  createRequestValidation,
+  rejectRequestValidation,
+  acceptRequestValidation,
+  updateStatusValidation,
+  cancelRequestValidation,
+  createRatingValidation,
+  getRequestValidation
+};

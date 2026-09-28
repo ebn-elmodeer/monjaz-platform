@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محادثاتي — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="../assets/css/style.css"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="../index.html"><span class="logo-mark">✓</span><span class="logo-word">مُنجَز</span></a>
+<a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">← رجوع</a></div></nav>
+<div class="container py-4"><div class="mx-auto" style="max-width:700px">
+<h4 class="fw-bold mb-3">محادثاتي</h4><div id="list"></div></div></div>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script>
+(function () {
+  const me = AuthManager.requireAuth(["customer", "provider"]);
+  const list = document.getElementById("list");
+  list.innerHTML = '<div class="text-center"><div class="spinner-border text-primary"></div></div>';
+  ApiService.getMyConversations().then(function (r) {
+    const arr = r.data.conversations || [];
+    const myId = String(me._id || me.id);
+    list.innerHTML = arr.length ? arr.map(function (c) {
+      const isCust = String((c.customerId && (c.customerId._id || c.customerId))) === myId;
+      const other = isCust ? c.providerId : c.customerId;
+      const reqId = c.requestId && (c.requestId._id || c.requestId);
+      return '<div class="monjaz-card mb-2 d-flex justify-content-between align-items-center"><div class="d-flex gap-2 align-items-center">' + avatarHtml(other && other.name, null) +
+        "<div><b>" + ((other && other.name) || "محادثة") + '</b><div class="small text-muted">طلب: ' + Mnjz.shortId(reqId) + "</div></div></div>" +
+        '<a class="btn btn-sm btn-primary" href="customer/tracking.html?id=' + reqId + '">فتح ←</a></div>';
+    }).join("") : '<div class="alert alert-light border text-center">لا توجد محادثات بعد — ابدأ طلبًا وستظهر محادثته هنا.</div>';
+  }).catch(function (e) { list.innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; });
+})();
+</script>
+</body>
+</html>

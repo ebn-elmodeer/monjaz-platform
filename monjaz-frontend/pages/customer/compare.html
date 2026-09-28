@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مقارنة مقدمي الخدمة — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<a href="providers.html" class="btn btn-sm btn-outline-secondary">← نتائج البحث</a></div></nav>
+<div class="container py-4">
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="home.html">الرئيسية</a></li><li class="breadcrumb-item"><a href="providers.html">نتائج البحث</a></li><li class="breadcrumb-item active">مقارنة الفنيين</li></ol></nav>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+<div><h4 class="fw-bold m-0">مقارنة مقدمي الخدمة</h4><p class="text-muted small mb-0">مقارنة موضوعية بالبيانات المعتمدة — <b id="cmpCount">0/3</b> مكتمل</p></div>
+<div class="d-flex gap-2"><button class="btn btn-sm btn-outline-danger" onclick="CompareManager.clear();render();"><i class="fa-solid fa-rotate-left"></i> إفراغ المقارنة</button></div></div>
+<div class="alert alert-info small">يمكن مقارنة 3 فنيين كحد أقصى • السداد نقدًا بعد الإنجاز والاتفاق</div>
+<div id="box" class="row g-3"></div>
+<div class="guarantee-strip p-3 mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+<div><b><i class="fa-solid fa-award"></i> ضمان مُنجَز الذهبي 30 يومًا</b><div class="small opacity-75">دعم على مدار الساعة — 19xxx</div></div>
+</div></div>
+<script src="../../assets/js/config.js"></script>
+<script src="../../assets/js/api.js"></script>
+<script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/compare.js"></script>
+<script>
+const RANKS = ["الخيار الأول 🥇", "الخيار الثاني 🥈", "الخيار الثالث 🥉"];
+async function render() {
+  var list = CompareManager.getSelectedProviders();
+  document.getElementById("cmpCount").innerText = list.length + "/3";
+  var box = document.getElementById("box");
+  if (!list.length) { box.innerHTML = '<div class="alert alert-info text-center">القائمة فارغة. <a href="providers.html">اختر فنيين للمقارنة</a></div>'; return; }
+  box.innerHTML = '<div class="text-center py-3"><div class="spinner-border text-primary"></div></div>';
+  var full = [];
+  for (const p of list) {
+    try { full.push((await ApiService.getProviderById(p._id)).data); }
+    catch (_) { full.push(p); }
+  }
+  box.innerHTML = full.map(function (p, i) {
+    var pid = p.id || p._id;
+    var rating = Number(p.averageRating ?? p.rating ?? 0);
+    return '<div class="col-md-4"><div class="monjaz-card h-100">' +
+    '<div class="d-flex justify-content-between align-items-center mb-2"><span class="verified-pill">' + (RANKS[i] || "") + '</span><button class="btn btn-sm btn-outline-danger" onclick="del(\'' + pid + "')\">✕</button></div>" +
+    '<div class="text-center mb-2">' + avatarHtml(p.name, p.profileImage) + "<h5 class='fw-bold mt-2'>" + p.name + "</h5>" +
+    '<span class="verified-pill"><i class="fa-solid fa-badge-check"></i> موثّق ✓</span></div>' +
+    '<div class="text-center mb-2">' + starsHtml(rating) + ' <span class="small text-muted">(' + (p.reviewsCount || 0) + ")</span></div>" +
+    '<div class="border-top pt-2 small">' +
+    "<div class='d-flex justify-content-between py-1'><span class='text-muted'>رسوم الكشف</span><b>" + p.inspectionFee + " ج.م</b></div>" +
+    "<div class='d-flex justify-content-between py-1'><span class='text-muted'>الخبرة</span><b>" + p.experienceYears + " سنوات</b></div>" +
+    "<div class='d-flex justify-content-between py-1'><span class='text-muted'>التوفر</span><b>" + (p.availability === "available" ? "متاح الآن" : (p.availability || "—")) + "</b></div>" +
+    "<div class='d-flex justify-content-between py-1'><span class='text-muted'>النطاق</span><b>" + ((p.serviceAreas || []).join("، ") || "—") + "</b></div>" +
+    "<div class='d-flex justify-content-between py-1'><span class='text-muted'>الدفع</span><b>نقدًا</b></div></div>" +
+    '<a class="btn btn-primary w-100 btn-sm mt-2" href="request-service.html?providerId=' + pid + '">طلب الخدمة الآن ←</a>' +
+    '<a class="btn btn-link btn-sm w-100" href="provider-details.html?id=' + pid + '">عرض الملف الشخصي</a></div></div>';
+  }).join("");
+}
+function del(id) { CompareManager.removeProvider(id); render(); }
+render();
+</script>
+</body>
+</html>

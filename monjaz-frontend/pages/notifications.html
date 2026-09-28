@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التنبيهات — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../assets/css/style.css"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="customer/home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary">← رجوع</a>
+<button id="all" class="btn btn-sm btn-outline-primary">تعيين الكل كمقروء</button></div></nav>
+<div class="container py-4"><div class="mx-auto" style="max-width:700px">
+<h4 class="fw-bold mb-3"><i class="fa-solid fa-bell text-primary"></i> التنبيهات</h4>
+<div id="list"></div></div></div>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script>
+(function () {
+  AuthManager.requireAuth(["customer", "provider", "admin"]);
+  async function load() {
+    const list = document.getElementById("list");
+    list.innerHTML = '<div class="text-center"><div class="spinner-border text-primary"></div></div>';
+    try {
+      const arr = (await ApiService.getNotifications({ limit: 30 })).data.notifications || [];
+      list.innerHTML = arr.length ? arr.map(function (n) {
+        return '<div class="monjaz-card mb-2" ' + (n.isRead ? "" : 'style="border-right:4px solid var(--primary)"') + '><b>' + n.title + '</b><div class="small">' + n.message + '</div><div class="small text-muted">' + new Date(n.createdAt).toLocaleString("ar-EG") + "</div>" +
+          (n.relatedRequestId ? '<a class="btn btn-sm btn-outline-primary mt-1" href="customer/tracking.html?id=' + (n.relatedRequestId._id || n.relatedRequestId) + '">فتح الطلب المرتبط ←</a>' : "") +
+          (!n.isRead ? '<button class="btn btn-sm btn-link mt-1" onclick="read1(\'' + n._id + "')\">تعيين كمقروء</button>" : "") + "</div>";
+      }).join("") : '<div class="alert alert-light border text-center">لا توجد تنبيهات.</div>';
+    } catch (e) { list.innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; }
+  }
+  window.read1 = async function (id) { await ApiService.markNotificationRead(id); load(); };
+  document.getElementById("all").onclick = async () => { await ApiService.markAllNotificationsRead(); toast("تم تعيين الكل كمقروء"); load(); };
+  load();
+})();
+</script>
+</body>
+</html>
