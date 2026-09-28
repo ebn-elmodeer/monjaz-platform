@@ -1,0 +1,10 @@
+{
+  "name": "monjaz-platform",
+  "version": "1.0.0",
+  "description": "Mongaz - Local Services Marketplace (Glitch entry point)",
+  "scripts": {
+    "install": "npm --prefix backend install",
+    "start": "node backend/src/server.js"
+  },
+  "license": "MIT"
+}
