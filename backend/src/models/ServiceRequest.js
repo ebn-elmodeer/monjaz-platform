@@ -110,9 +110,91 @@ const serviceRequestSchema = new mongoose.Schema({
   },
   paymentMethod: {
     type: String,
-    enum: ['cash'],
+    enum: ['cash', 'wallet'],
     default: 'cash'
   },
+  // --- اتفاق السعر بعد المعاينة + ضمان المحفظة اليدوي ---
+  priceStatus: {
+    type: String,
+    enum: ['none', 'offered', 'accepted', 'rejected'],
+    default: 'none'
+  },
+  agreedPrice: {
+    type: Number,
+    min: [0, 'السعر المتفق عليه لا يمكن أن يكون سالبًا']
+  },
+  platformFeePercent: {
+    type: Number,
+    default: 10,
+    min: 0,
+    max: 50
+  },
+  platformFee: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  providerPayout: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  priceRejectionReason: {
+    type: String,
+    trim: true,
+    maxlength: [500, 'سبب رفض السعر لا يتجاوز 500 حرف']
+  },
+  priceChangeReason: {
+    type: String,
+    trim: true,
+    maxlength: [500, 'سبب تعديل السعر لا يتجاوز 500 حرف'],
+    default: ''
+  },
+  // الفصال: مين صاحب آخر عرض + عدد الجولات
+  lastOfferBy: {
+    type: String,
+    enum: ['provider', 'customer']
+  },
+  negotiationRound: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  priceHistory: [{
+    price: { type: Number, required: true },
+    by: { type: String, enum: ['provider', 'customer'], default: 'provider' },
+    reason: { type: String, trim: true, maxlength: 500, default: '' },
+    changedAt: { type: Date, default: Date.now }
+  }],
+  priceOfferedAt: { type: Date },
+  priceDecidedAt: { type: Date },
+  paymentStatus: {
+    type: String,
+    enum: ['unpaid', 'awaiting_confirm', 'held', 'released', 'refunded'],
+    default: 'unpaid'
+  },
+  paymentReceipt: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  paidAt: { type: Date },
+  heldAt: { type: Date },
+  releasedAt: { type: Date },
+  // --- رسوم الكشف للمنصة مقدمًا (بدون عمولة — ضد هروب الفني بالعميل) ---
+  inspectionPaymentStatus: {
+    type: String,
+    enum: ['unpaid', 'awaiting_confirm', 'held', 'released', 'refunded'],
+    default: 'unpaid'
+  },
+  inspectionReceipt: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  inspectionPaidAt: { type: Date },
+  inspectionHeldAt: { type: Date },
+  inspectionReleasedAt: { type: Date },
   status: {
     type: String,
     enum: ['PENDING', 'ACCEPTED', 'ON_THE_WAY', 'ARRIVED', 'STARTED', 'COMPLETED', 'RATED', 'REJECTED', 'CANCELLED'],

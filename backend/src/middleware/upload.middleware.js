@@ -83,6 +83,17 @@ const uploadChatImage = multer({
   }
 });
 
+// Multer instance for provider verification docs:
+// idFront(1) + idBack(1) + selfie(1) + portfolio(≤3)
+const uploadVerificationDocs = multer({
+  storage,
+  fileFilter,
+  limits: {
+    fileSize: MAX_FILE_SIZE,
+    files: 6
+  }
+});
+
 // Error handler for multer errors
 const handleMulterError = (err, req, res, next) => {
   if (err instanceof multer.MulterError) {
@@ -138,6 +149,7 @@ module.exports = {
   uploadRequestImages,
   uploadChatImage,
   uploadAvatar,
+  uploadVerificationDocs,
   handleMulterError,
   getFileUrl,
   deleteFile,

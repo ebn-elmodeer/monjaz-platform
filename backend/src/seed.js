@@ -1,0 +1,117 @@
+// Seed داتا العرض للمناقشة — يمسح الداتا التجريبية القديمة ويبنيها من جديد
+// التشغيل من فولدر backend:  node src/seed.js
+require('dotenv').config();
+const mongoose = require('mongoose');
+const fs = require('fs');
+const path = require('path');
+
+const User = require('./models/User');
+const ProviderProfile = require('./models/ProviderProfile');
+const ServiceRequest = require('./models/ServiceRequest');
+const ProviderLedger = require('./models/ProviderLedger');
+const Review = require('./models/Review');
+const Notification = require('./models/Notification');
+const Service = require('./models/Service');
+const { hashPassword } = require('./utils/password');
+const requestService = require('./services/request.service');
+const adminService = require('./services/admin.service');
+
+const TINY_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+function dummyReceipt(name) {
+  const dir = path.join(__dirname, '..', 'uploads', 'images');
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  const file = 'seed-' + name + '-' + Date.now() + '.png';
+  fs.writeFileSync(path.join(dir, file), Buffer.from(TINY_PNG, 'base64'));
+  return file;
+}
+
+(async () => {
+  await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/mongaz');
+  console.log('متصل بالداتا...');
+
+  // 1. نضافة: امسح داتا العرض القديمة فقط (تليفونات العرض الثابتة)
+  const demoPhones = ['01011112222', '01033334444', '01055556666'];
+  const demoUsers = await User.find({ phone: { $in: demoPhones } });
+  const demoIds = demoUsers.map(u => u._id);
+  if (demoIds.length) {
+    await ServiceRequest.deleteMany({ $or: [{ customerId: { $in: demoIds } }, { providerId: { $in: demoIds } }] });
+    await ProviderLedger.deleteMany({ providerId: { $in: demoIds } });
+    await Review.deleteMany({ $or: [{ customerId: { $in: demoIds } }, { providerId: { $in: demoIds } }] });
+    await Notification.deleteMany({ userId: { $in: demoIds } });
+    await ProviderProfile.deleteMany({ userId: { $in: demoIds } });
+    await User.deleteMany({ _id: { $in: demoIds } });
+    console.log('اتمسحت الداتا القديمة.');
+  }
+
+  // 2. أدمن العرض
+  let admin = await User.findOne({ phone: '01000000001' });
+  if (!admin) {
+    admin = await User.create({ name: 'إدارة مُنجَز', phone: '01000000001', passwordHash: await hashPassword('admin123'), role: 'admin', status: 'active' });
+  }
+
+  // 3. خدمة فعالة
+  const svc = await Service.findOne({ isActive: true });
+  if (!svc) throw new Error('مفيش خدمات مفعلة — ضيف خدمة من لوحة الأدمن الأول');
+
+  // 4. عميل العرض
+  const customer = await User.create({ name: 'عميل العرض', phone: '01011112222', passwordHash: await hashPassword('123456'), role: 'customer', status: 'active' });
+
+  // 5. فني العرض (موثّق + محفظة)
+  const providerUser = await User.create({ name: 'فني العرض', phone: '01033334444', passwordHash: await hashPassword('123456'), role: 'provider', status: 'pending' });
+  await ProviderProfile.create({
+    userId: providerUser._id, bio: 'سباك محترف — خبرة في التأسيس والتشطيب',
+    experienceYears: 7, serviceIds: [svc._id], serviceAreas: ['مدينة نصر', 'المعادي'],
+    inspectionFee: 80, nationalId: '29901011234567',
+    walletType: 'vodafone_cash', walletNumber: '01099990000',
+    verificationStatus: 'pending', availability: 'available'
+  });
+  await adminService.updateProviderVerification(providerUser._id, 'approved');
+
+  // 6. فني قيد المراجعة (لطابور الاعتماد)
+  const pendUser = await User.create({ name: 'فني جديد', phone: '01055556666', passwordHash: await hashPassword('123456'), role: 'provider', status: 'pending' });
+  await ProviderProfile.create({
+    userId: pendUser._id, bio: 'كهربائي', experienceYears: 3,
+    serviceIds: [svc._id], serviceAreas: ['التجمع'], inspectionFee: 60,
+    nationalId: '29902021234567', walletType: 'vodafone_cash', walletNumber: '01099991111',
+    verificationStatus: 'pending', availability: 'available'
+  });
+
+  const d = new Date(); d.setDate(d.getDate() + 1);
+  const base = {
+    providerId: String(providerUser._id), serviceId: String(svc._id),
+    description: 'تسريب أسفل حوض المطبخ مع ضعف ضغط المياه',
+    address: { governorate: 'القاهرة', city: 'مدينة نصر', area: 'الحي العاشر', street: 'شارع 5', building: 'عمارة 12' },
+    preferredTime: { date: d, timeFrom: '14:00', timeTo: '16:00' }
+  };
+
+  // 7. طلب محفظة جاهز للفصال (ARRIVED + عرض 1000)
+  const C = String(customer._id), P = String(providerUser._id);
+  let r1 = await requestService.createRequest(C, { ...base, paymentMethod: 'wallet' });
+  await requestService.uploadInspectionReceipt(r1._id, C, dummyReceipt('insp'));
+  await requestService.confirmInspectionPayment(r1._id);
+  await requestService.acceptRequest(r1._id, P);
+  await requestService.updateRequestStatus(r1._id, P, 'ON_THE_WAY');
+  await requestService.updateRequestStatus(r1._id, P, 'ARRIVED');
+  r1 = await requestService.offerPrice(r1._id, P, 1000);
+
+  // 8. طلب كاش مكتمل (لتجربة التقييم لايف)
+  let r2 = await requestService.createRequest(C, { ...base, description: 'صيانة سيفون الحمام', paymentMethod: 'cash' });
+  await requestService.uploadInspectionReceipt(r2._id, C, dummyReceipt('insp2'));
+  await requestService.confirmInspectionPayment(r2._id);
+  await requestService.acceptRequest(r2._id, P);
+  await requestService.updateRequestStatus(r2._id, P, 'ON_THE_WAY');
+  await requestService.updateRequestStatus(r2._id, P, 'ARRIVED');
+  await requestService.offerPrice(r2._id, P, 500);
+  await requestService.respondPrice(r2._id, C, true);
+  await requestService.updateRequestStatus(r2._id, P, 'STARTED');
+  await requestService.updateRequestStatus(r2._id, P, 'COMPLETED');
+
+  await mongoose.disconnect();
+  console.log('\n===== داتا العرض جاهزة =====');
+  console.log('أدمن    : 01000000001 / admin123');
+  console.log('عميل    : 01011112222 / 123456');
+  console.log('فني     : 01033334444 / 123456 (موثّق)');
+  console.log('فني جديد: 01055556666 / 123456 (قيد المراجعة)');
+  console.log('طلب فصال (محفظة/ARRIVED/عرض 1000): ' + r1._id);
+  console.log('طلب مكتمل (كاش/COMPLETED للتقييم لايف): ' + r2._id);
+})().catch(e => { console.error('SEED_FAIL:', e.message); process.exit(1); });

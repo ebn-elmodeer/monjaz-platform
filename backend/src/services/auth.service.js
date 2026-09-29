@@ -43,7 +43,7 @@ const registerCustomer = async (userData) => {
 };
 
 const registerProvider = async (userData) => {
-  const { name, phone, email, password, experienceYears, serviceIds, serviceAreas, inspectionFee, bio } = userData;
+  const { name, phone, email, password, experienceYears, serviceIds, serviceAreas, inspectionFee, bio, nationalId, walletType, walletNumber } = userData;
 
   const existingUser = await User.findOne({ phone });
   if (existingUser) {
@@ -81,6 +81,9 @@ const registerProvider = async (userData) => {
     serviceIds,
     serviceAreas,
     inspectionFee,
+    nationalId: nationalId || '',
+    walletType: walletType || 'vodafone_cash',
+    walletNumber: walletNumber || '',
     verificationStatus: 'pending',
     availability: 'available'
   });

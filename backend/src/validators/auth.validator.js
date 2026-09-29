@@ -110,7 +110,24 @@ const registerProviderValidation = [
     .optional()
     .trim()
     .isLength({ max: 500 })
-    .withMessage('السيرة الذاتية لا يمكن أن تتجاوز 500 حرف')
+    .withMessage('السيرة الذاتية لا يمكن أن تتجاوز 500 حرف'),
+
+  body('nationalId')
+    .optional()
+    .trim()
+    .matches(/^[0-9]{14}$/)
+    .withMessage('الرقم القومي يجب أن يكون 14 رقمًا'),
+
+  body('walletType')
+    .optional()
+    .isIn(['vodafone_cash', 'orange_cash', 'etisalat_cash', 'instapay', 'fawry', 'other'])
+    .withMessage('نوع المحفظة غير صحيح'),
+
+  body('walletNumber')
+    .optional()
+    .trim()
+    .matches(/^01[0-9]{9}$/)
+    .withMessage('رقم المحفظة غير صحيح (مثال: 01000000000)')
 ];
 
 const loginValidation = [

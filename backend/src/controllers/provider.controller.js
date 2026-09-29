@@ -53,7 +53,7 @@ const updateMyProfile = async (req, res) => {
   try {
     const providerId = req.user.userId;
     // Fields that should never be updated by the provider
-    const protectedFields = ['verificationStatus', 'averageRating', 'reviewsCount', 'userId', 'role', 'passwordHash'];
+    const protectedFields = ['verificationStatus', 'averageRating', 'reviewsCount', 'userId', 'role', 'passwordHash', 'idFrontImage', 'idBackImage', 'selfieWithId', 'portfolioImages', 'verificationNotes', 'rejectionReason', 'verifiedAt'];
     
     // Remove any protected fields from the request body
     const updateData = { ...req.body };
@@ -263,6 +263,41 @@ const deleteMyPhoto = async (req, res) => {
   }
 };
 
+const getMyDebt = async (req, res) => {
+  try {
+    const result = await providerService.getMyDebt(req.user.userId);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    console.error('Get my debt error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+const uploadVerificationDocs = async (req, res) => {
+  try {
+    const hasFiles = req.files && Object.keys(req.files).length > 0;
+    const hasText = req.body && (req.body.nationalId || req.body.walletType || req.body.walletNumber);
+    if (!hasFiles && !hasText) {
+      return res.status(422).json({ success: false, message: 'أرفق مستندًا واحدًا على الأقل أو بيانات التحقق' });
+    }
+    // تحقق سريع من الرقم القومي ومحفظة مصرية
+    if (req.body.nationalId && !/^[0-9]{14}$/.test(String(req.body.nationalId).trim())) {
+      return res.status(422).json({ success: false, message: 'الرقم القومي يجب أن يكون 14 رقمًا' });
+    }
+    if (req.body.walletNumber && !/^01[0-9]{9}$/.test(String(req.body.walletNumber).trim())) {
+      return res.status(422).json({ success: false, message: 'رقم المحفظة غير صحيح' });
+    }
+    if (req.body.walletType && !['vodafone_cash', 'orange_cash', 'etisalat_cash', 'instapay', 'fawry', 'other'].includes(req.body.walletType)) {
+      return res.status(422).json({ success: false, message: 'نوع المحفظة غير صحيح' });
+    }
+    const updated = await providerService.submitVerificationDocs(req.user.userId, req.body, req.files || {});
+    res.json({ success: true, message: 'تم إرسال مستندات التوثيق للمراجعة', data: updated });
+  } catch (error) {
+    console.error('Upload verification docs error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
 module.exports = {
   getProviderById,
   getDashboardStats,
@@ -276,5 +311,7 @@ module.exports = {
   updateMyProfile,
   updateAvailability,
   updateMyPhoto,
-  deleteMyPhoto
+  deleteMyPhoto,
+  getMyDebt,
+  uploadVerificationDocs
 };

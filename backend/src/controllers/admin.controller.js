@@ -74,7 +74,10 @@ const getProviderById = async (req, res) => {
 
 const updateProviderVerification = async (req, res) => {
   try {
-    const provider = await adminService.updateProviderVerification(req.params.id, req.body.verificationStatus);
+    const provider = await adminService.updateProviderVerification(req.params.id, req.body.verificationStatus, {
+      rejectionReason: req.body.rejectionReason,
+      verificationNotes: req.body.verificationNotes
+    });
     if (!provider) {
       return res.status(404).json({ success: false, message: 'مقدم الخدمة غير موجود' });
     }
@@ -88,6 +91,32 @@ const updateProviderVerification = async (req, res) => {
   }
 };
 
+const getLedger = async (req, res) => {
+  try {
+    const result = await adminService.getLedger(req.query);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    console.error('Get ledger error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+const settleDebt = async (req, res) => {
+  try {
+    const entry = await adminService.settleDebt(req.params.id, req.body.notes);
+    if (!entry) {
+      return res.status(404).json({ success: false, message: 'المديونية غير موجودة' });
+    }
+    res.json({ success: true, message: 'تم تسجيل السداد', data: entry });
+  } catch (error) {
+    if (error.message.includes('مسددة بالفعل')) {
+      return res.status(409).json({ success: false, message: error.message });
+    }
+    console.error('Settle debt error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
 module.exports = {
   getDashboardStats,
   getUsers,
@@ -95,5 +124,7 @@ module.exports = {
   updateUserStatus,
   getProviders,
   getProviderById,
-  updateProviderVerification
+  updateProviderVerification,
+  getLedger,
+  settleDebt
 };

@@ -25,6 +25,7 @@
 <div class="row g-3">
 <div class="col-md-7">
 <div class="monjaz-card mb-3"><div id="techCard"></div></div>
+<div class="monjaz-card mb-3" id="payBox"></div>
 <div class="monjaz-card"><h6 class="fw-bold">تفاصيل طلب الصيانة</h6><div id="details" class="small"></div></div>
 </div>
 <div class="col-md-5">
@@ -76,6 +77,7 @@
       "<br>الموعد: " + new Date(x.preferredTime.date).toLocaleDateString("ar-EG") + " (" + x.preferredTime.timeFrom + "-" + x.preferredTime.timeTo + ")" +
       "<br>الكشف: <b>" + x.inspectionFee + " ج.م — نقدًا</b>" +
       (x.images && x.images.length ? "<br>" + x.images.map(function (im) { return '<img src="' + Mnjz.imgUrl(im) + '" width="80" height="80" class="rounded border m-1" style="object-fit:cover">'; }).join("") : "");
+    renderPay(x);
     document.getElementById("cancelBtn").onclick = async () => {
       const reason = prompt("سبب الإلغاء (اختياري):") || "";
       try { await ApiService.cancelRequest(x._id, reason); toast("تم إلغاء الطلب"); location.reload(); }
@@ -88,6 +90,67 @@
     .catch(function (e) { document.getElementById("msgs").innerHTML = '<span class="text-muted small">تعذر فتح المحادثة: ' + e.message + "</span>"; });
   }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; });
 
+  function renderPay(x) {
+    const box = document.getElementById("payBox");
+    const isCust = me.role === "customer";
+    let h = "<h6 class='fw-bold'>💰 السعر والدفع</h6>";
+    h += "<div class='small'>طريقة الدفع: <b>" + (x.paymentMethod === "wallet" ? "📱 محفظة بضمان المنصة" : "💵 كاش") + "</b></div>";
+    // الكشف إجباري محفظة للمنصة مقدمًا — لكل الطلبات
+    {
+      const ist = { unpaid: "لم يُدفع بعد", awaiting_confirm: "بانتظار تأكيد المنصة", held: "محجوز عند المنصة ✓", released: "اتحوّل للفني كاملًا بدون عمولة ✓", refunded: "اترد لك" }[x.inspectionPaymentStatus] || x.inspectionPaymentStatus;
+      h += "<div class='alert alert-light border small mt-2 mb-2'>🔍 رسوم الكشف <b>" + x.inspectionFee + " ج.م</b> تُدفع للمنصة مقدمًا (بدون عمولة) — الحالة: <b>" + ist + "</b>" +
+        (x.inspectionReceipt ? " <a target='_blank' href='" + Mnjz.imgUrl(x.inspectionReceipt) + "'>الإيصال 📷</a>" : "") + "</div>";
+      if (isCust && x.inspectionPaymentStatus === "unpaid" && ["PENDING", "ACCEPTED", "ON_THE_WAY"].includes(x.status)) {
+        h += "<div class='small text-muted'>حوّل الكشف على محفظة المنصة <b dir='ltr'>01000000000</b> ثم ارفع الإيصال (الفني مش هيقبل قبل كده):</div>" +
+          "<div class='input-group mt-2 mb-2'><input id='inspIn' type='file' class='form-control' accept='image/*'><button class='btn btn-primary btn-sm' id='inspBtn'>رفع إيصال الكشف</button></div>";
+      }
+    }
+    if (x.priceStatus === "none") {
+      h += "<div class='small text-muted'>السعر النهائي يتحدد بعد المعاينة عند وصول الفني.</div>";
+    } else if (x.priceStatus === "offered" && x.lastOfferBy === "customer") {
+      h += "<div class='alert alert-info small mt-2 mb-2'>عرضك: <b>" + x.agreedPrice + " ج.م</b> عند الفني بانتظار رده ⏳" + (x.priceChangeReason ? "<br>ملاحظتك: " + x.priceChangeReason : "") + "</div>";
+    } else if (x.priceStatus === "offered") {
+      h += "<div class='alert alert-warning small mt-2 mb-2'>الفني عرض: <b>" + x.agreedPrice + " ج.م</b> (عمولة المنصة " + x.platformFee + " ج.م)" + (x.priceChangeReason ? "<br>سبب التعديل: <b>" + x.priceChangeReason + "</b>" : "") + "</div>";
+      if (isCust) h += "<div class='d-flex gap-2 flex-wrap'><button class='btn btn-sm btn-primary' id='payAccept'>موافق ✓</button><button class='btn btn-sm btn-outline-danger' id='payReject'>رفض</button></div>" +
+        "<div class='input-group mt-2'><input id='counterIn' type='number' min='1' class='form-control' placeholder='فاصل بسعر... مثال: 800'><input id='counterNote' class='form-control' placeholder='ملاحظة (اختياري)'><button class='btn btn-warning btn-sm' id='counterBtn'>فاصل 🛒</button></div>";
+      if (x.priceHistory && x.priceHistory.length) h += "<div class='small text-muted mt-1'>سجل الفصال: " + x.priceHistory.map(function (p) { return (p.by === "customer" ? "🧑 أنت: " : "🧑‍🔧 الفني: ") + p.price + " ج.م" + (p.reason ? " (" + p.reason + ")" : ""); }).join(" ← ") + " ← <b>" + x.agreedPrice + " ج.م (حالي)</b></div>";
+    } else if (x.priceStatus === "accepted") {
+      h += "<div class='alert alert-success small mt-2 mb-2'>تم الاتفاق: <b>" + x.agreedPrice + " ج.م</b> — للفني " + x.providerPayout + " + عمولة " + x.platformFee + "</div>";
+      if (x.paymentMethod === "wallet") {
+        const ps = { unpaid: "بانتظار تحويلك", awaiting_confirm: "بانتظار تأكيد المنصة", held: "محجوز عند المنصة ✓", released: "تم تحويله للفني ✓", refunded: "تم استرداده لك" }[x.paymentStatus] || x.paymentStatus;
+        h += "<div class='small'>حالة المبلغ: <b>" + ps + "</b></div>";
+        if (x.paymentReceipt) h += "<div class='mt-1'><a target='_blank' href='" + Mnjz.imgUrl(x.paymentReceipt) + "'>عرض الإيصال 📷</a></div>";
+        else h += "<div class='small text-muted'>حول على محفظة المنصة <b dir='ltr'>01000000000</b> ثم ارفع سكرين شوت:</div>";
+        if (isCust && x.paymentStatus === "unpaid") h += "<div class='input-group mt-2'><input id='receiptIn' type='file' class='form-control' accept='image/*'><button class='btn btn-primary btn-sm' id='receiptBtn'>رفع الإيصال</button></div>";
+      }
+    } else if (x.priceStatus === "rejected") {
+      h += "<div class='alert alert-danger small mt-2 mb-0'>رفضت السعر (" + x.agreedPrice + " ج.م)" + (x.priceRejectionReason ? " — " + x.priceRejectionReason : "") + "</div>";
+    }
+    box.innerHTML = h;
+    const acc = document.getElementById("payAccept");
+    if (acc) acc.onclick = async () => { try { await ApiService.respondPrice(x._id, true); toast("تمت الموافقة"); location.reload(); } catch (e) { toast(e.message, "error"); } };
+    const rej = document.getElementById("payReject");
+    if (rej) rej.onclick = async () => { const r = prompt("سبب رفض السعر:") || ""; try { await ApiService.respondPrice(x._id, false, r); toast("تم الرفض"); location.reload(); } catch (e) { toast(e.message, "error"); } };
+    const cb = document.getElementById("counterBtn");
+    if (cb) cb.onclick = async () => {
+      const v = document.getElementById("counterIn").value;
+      if (!v || Number(v) <= 0) return toast("ادخل سعر المساومة", "error");
+      const n = (document.getElementById("counterNote") || {}).value || "";
+      try { await ApiService.counterPrice(x._id, v, n); toast("اتبعتت مساومتك للفني 🛒"); location.reload(); } catch (e) { toast(e.message, "error"); }
+    };
+    const ib = document.getElementById("inspBtn");
+    if (ib) ib.onclick = async () => {
+      const f = document.getElementById("inspIn").files[0];
+      if (!f) return toast("اختر صورة إيصال الكشف", "error");
+      try { await ApiService.uploadInspectionReceipt(x._id, f); toast("تم إرسال إيصال الكشف"); location.reload(); } catch (e) { toast(e.message, "error"); }
+    };
+    const rb = document.getElementById("receiptBtn");
+    if (rb) rb.onclick = async () => {
+      const f = document.getElementById("receiptIn").files[0];
+      if (!f) return toast("اختر صورة الإيصال", "error");
+      try { await ApiService.uploadPaymentReceipt(x._id, f); toast("تم إرسال الإيصال"); location.reload(); } catch (e) { toast(e.message, "error"); }
+    };
+  }
   function renderMsgs(arr) {
     const myId = String(me._id || me.id);
     const box = document.getElementById("msgs");

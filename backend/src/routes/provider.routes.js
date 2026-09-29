@@ -35,6 +35,22 @@ router.patch(
   providerController.updateMyPhoto
 );
 router.delete('/me/photo', authMiddleware, requireRole('provider'), providerController.deleteMyPhoto);
+router.get('/me/debt', authMiddleware, requireRole('provider'), providerController.getMyDebt);
+
+// مستندات التوثيق (فني فقط): بطاقة وش/ضهر + سيلفي + أعمال سابقة
+router.patch(
+  '/me/verification-docs',
+  authMiddleware,
+  requireRole('provider'),
+  require('../middleware/upload.middleware').uploadVerificationDocs.fields([
+    { name: 'idFront', maxCount: 1 },
+    { name: 'idBack', maxCount: 1 },
+    { name: 'selfie', maxCount: 1 },
+    { name: 'portfolio', maxCount: 3 }
+  ]),
+  require('../middleware/upload.middleware').handleMulterError,
+  providerController.uploadVerificationDocs
+);
 
 // Public search - must be before /:id
 router.get('/', providerController.searchProviders);

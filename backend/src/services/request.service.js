@@ -7,7 +7,7 @@ const Review = require('../models/Review');
 const { getFileUrl } = require('../middleware/upload.middleware');
 
 const createRequest = async (customerId, requestData) => {
-  const { providerId, serviceId, description, images, address, preferredTime } = requestData;
+  const { providerId, serviceId, description, images, address, preferredTime, paymentMethod } = requestData;
   
   // Verify provider exists and is a provider
   const provider = await User.findById(providerId);
@@ -60,7 +60,9 @@ const createRequest = async (customerId, requestData) => {
     address,
     preferredTime,
     inspectionFee,
-    paymentMethod: 'cash',
+    paymentMethod: paymentMethod === 'wallet' ? 'wallet' : 'cash',
+    priceStatus: 'none',
+    paymentStatus: 'unpaid',
     status: 'PENDING',
     statusHistory: [{
       status: 'PENDING',
@@ -170,6 +172,11 @@ const acceptRequest = async (requestId, providerId) => {
   if (request.status !== 'PENDING') {
     throw new Error('لا يمكن قبول طلب ليس في حالة انتظار');
   }
+
+  // ضد الهروب: لا قبول قبل حجز الكشف عند المنصة (إجباري محفظة للكل)
+  if (request.inspectionPaymentStatus !== 'held') {
+    throw new Error('لا يمكن القبول قبل دفع العميل رسوم الكشف لمنصة مُنجَز');
+  }
   
   // Update status to ACCEPTED
   request.status = 'ACCEPTED';
@@ -262,6 +269,17 @@ const updateRequestStatus = async (requestId, providerId, newStatus) => {
   if (newStatus !== expectedNextStatus) {
     throw new Error(`لا يمكن الانتقال من ${request.status} إلى ${newStatus}. الانتقال المسموح: ${expectedNextStatus}`);
   }
+
+  // ضمان المنصة: لا بدء قبل قبول السعر (للكل) + حجز المبلغ (للمحفظة)
+  // الكاش: السعر المتفق عليه أساس حساب العمولة اللاحقة في الدفتر
+  if (newStatus === 'STARTED') {
+    if (request.priceStatus !== 'accepted') {
+      throw new Error('لا يمكن بدء العمل قبل موافقة العميل على السعر بعد المعاينة');
+    }
+    if (request.paymentMethod === 'wallet' && request.paymentStatus !== 'held') {
+      throw new Error('لا يمكن بدء العمل قبل تأكيد حجز المبلغ عند المنصة');
+    }
+  }
   
   // Update status
   request.status = newStatus;
@@ -275,8 +293,29 @@ const updateRequestStatus = async (requestId, providerId, newStatus) => {
   if (newStatus === 'COMPLETED') {
     request.completedAt = new Date();
   }
-  
+
   await request.save();
+
+  // دفتر المديونية: طلب الكاش يُسجل عمولته دينًا على الفني (المحفظة مخصومة مقدمًا)
+  if (newStatus === 'COMPLETED' && request.paymentMethod === 'cash' && request.priceStatus === 'accepted' && (request.agreedPrice || 0) > 0) {
+    const ProviderLedger = require('../models/ProviderLedger');
+    const exists = await ProviderLedger.findOne({ requestId: request._id, kind: 'commission_debt' });
+    if (!exists && (request.platformFee || 0) > 0) {
+      await ProviderLedger.create({
+        providerId: request.providerId,
+        requestId: request._id,
+        kind: 'commission_debt',
+        amount: request.platformFee,
+        status: 'pending',
+        notes: `عمولة طلب كاش ${request.agreedPrice} ج.م`
+      });
+      await Notification.create({
+        userId: request.providerId, type: 'COMMISSION_DEBT', title: 'اتسجل عليك عمولة للمنصة',
+        message: `طلب كاش بمبلغ ${request.agreedPrice} ج.م — عليك ${request.platformFee} ج.م سددها لمحفظة المنصة.`,
+        relatedRequestId: request._id
+      });
+    }
+  }
   
   // Create notification for customer
   const statusMessages = {
@@ -298,8 +337,8 @@ const updateRequestStatus = async (requestId, providerId, newStatus) => {
 };
 
 const cancelRequest = async (requestId, customerId, reason) => {
-  // Define allowed cancellation states
-  const allowedCancellationStates = ['PENDING', 'ACCEPTED', 'ON_THE_WAY'];
+  // Define allowed cancellation states (قبل بدء العمل — يشمل ARRIVED لإلغاء ما بعد المعاينة)
+  const allowedCancellationStates = ['PENDING', 'ACCEPTED', 'ON_THE_WAY', 'ARRIVED'];
   
   const request = await ServiceRequest.findById(requestId);
   
@@ -414,6 +453,276 @@ const createRating = async (requestId, customerId, rating, comment) => {
   return review;
 };
 
+const PLATFORM_FEE_PERCENT = 10;
+
+const calcFees = (agreedPrice) => {
+  const fee = Math.round((agreedPrice * PLATFORM_FEE_PERCENT) / 100);
+  return { fee, payout: agreedPrice - fee };
+};
+
+// الفني يعرض السعر النهائي بعد المعاينة (حالة ARRIVED) — ويسمح بالتعديل بسبب موثق
+const offerPrice = async (requestId, providerId, agreedPrice, reason) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لتسعير هذا الطلب');
+  if (request.status !== 'ARRIVED') throw new Error('التسعير يتم بعد الوصول للموقع والمعاينة فقط');
+  const price = Number(agreedPrice);
+  if (!Number.isFinite(price) || price <= 0) throw new Error('السعر يجب أن يكون رقمًا أكبر من صفر');
+
+  // تعديل السعر بعد عرض سابق = لازم سبب + يتوثق في السجل
+  const isChange = request.agreedPrice != null && Number(request.agreedPrice) !== price;
+  const cleanReason = String(reason || '').trim().slice(0, 500);
+  if (isChange && !cleanReason) throw new Error('اذكر سبب تعديل السعر (مثال: اكتشفت عطل إضافي بعد الفك)');
+  if (isChange) {
+    request.priceHistory = request.priceHistory || [];
+    request.priceHistory.push({ price: request.agreedPrice, by: request.lastOfferBy || 'provider', reason: request.priceChangeReason || '', changedAt: request.priceOfferedAt || new Date() });
+    request.priceChangeReason = cleanReason;
+    // المبلغ اتغير = أي حجز قديم باطل ولازم العميل يحول من جديد
+    if (['awaiting_confirm', 'held'].includes(request.paymentStatus)) {
+      request.paymentStatus = 'unpaid';
+      request.paymentReceipt = '';
+      request.paidAt = undefined;
+      request.heldAt = undefined;
+    }
+  } else if (cleanReason) {
+    request.priceChangeReason = cleanReason;
+  }
+
+  const { fee, payout } = calcFees(price);
+  request.agreedPrice = price;
+  request.platformFeePercent = PLATFORM_FEE_PERCENT;
+  request.platformFee = fee;
+  request.providerPayout = payout;
+  request.priceStatus = 'offered';
+  request.lastOfferBy = 'provider';
+  request.negotiationRound = (request.negotiationRound || 0) + 1;
+  request.priceRejectionReason = undefined;
+  request.priceOfferedAt = new Date();
+  await request.save();
+  await Notification.create({
+    userId: request.customerId, type: 'PRICE_OFFERED', title: isChange ? 'الفني عدّل السعر' : 'عرض سعر جديد',
+    message: isChange
+      ? `السعر الجديد: ${price} ج.م — السبب: ${cleanReason}. المبلغ المحجوز القديم اتلغى ولو كنت حولت هتحول من جديد بعد الموافقة.`
+      : `الفني عرض السعر النهائي: ${price} ج.م (شامل الكشف). وافق أو فاصل بسعر من صفحة التتبع.`,
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// العميل يفاصل بسعر أقل (inDrive ستايل) — مسموح بعد أول عرض من الفني
+const counterPrice = async (requestId, customerId, price, reason) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.customerId.toString() !== customerId) throw new Error('ليس لديك صلاحية للمساومة على هذا الطلب');
+  if (request.status !== 'ARRIVED') throw new Error('الفصال متاح بعد وصول الفني والمعاينة فقط');
+  if (request.agreedPrice == null) throw new Error('استنى عرض الفني الأول وبعدين فاصل');
+  if (!['offered', 'rejected', 'accepted'].includes(request.priceStatus)) throw new Error('لا يوجد سعر للمساومة عليه حاليًا');
+  if (request.lastOfferBy === 'customer' && request.priceStatus === 'offered') throw new Error('عرضك عند الفني بالفعل — استنى رده');
+  const p = Number(price);
+  if (!Number.isFinite(p) || p <= 0) throw new Error('سعر المساومة يجب أن يكون رقمًا أكبر من صفر');
+  const cleanReason = String(reason || '').trim().slice(0, 500);
+  request.priceHistory = request.priceHistory || [];
+  request.priceHistory.push({ price: request.agreedPrice, by: request.lastOfferBy || 'provider', reason: request.priceChangeReason || '', changedAt: request.priceOfferedAt || new Date() });
+  const { fee, payout } = calcFees(p);
+  request.agreedPrice = p;
+  request.platformFeePercent = PLATFORM_FEE_PERCENT;
+  request.platformFee = fee;
+  request.providerPayout = payout;
+  request.priceStatus = 'offered';
+  request.lastOfferBy = 'customer';
+  request.priceChangeReason = cleanReason;
+  request.negotiationRound = (request.negotiationRound || 0) + 1;
+  request.priceRejectionReason = undefined;
+  request.priceOfferedAt = new Date();
+  if (['awaiting_confirm', 'held'].includes(request.paymentStatus)) {
+    request.paymentStatus = 'unpaid';
+    request.paymentReceipt = '';
+    request.paidAt = undefined;
+    request.heldAt = undefined;
+  }
+  await request.save();
+  await Notification.create({
+    userId: request.providerId, type: 'PRICE_COUNTERED', title: 'العميل بيفاصل 🛒',
+    message: `العميل عرض ${p} ج.م` + (cleanReason ? ` — ملاحظته: ${cleanReason}` : '') + '. اقبل عرضه أو فاصل بسعر جديد.',
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// الفني يرد على مساومة العميل (يقبلها أو يرفضها)
+const providerRespondPrice = async (requestId, providerId, accept, reason) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية للرد على المساومة');
+  if (request.priceStatus !== 'offered' || request.lastOfferBy !== 'customer') throw new Error('لا توجد مساومة من العميل بانتظار ردك');
+  if (accept) {
+    request.priceStatus = 'accepted';
+    request.priceDecidedAt = new Date();
+  } else {
+    request.priceStatus = 'rejected';
+    request.priceRejectionReason = String(reason || 'السعر المعروض غير مناسب').slice(0, 500);
+    request.priceDecidedAt = new Date();
+  }
+  await request.save();
+  await Notification.create({
+    userId: request.customerId, type: 'PRICE_RESPONSE', title: accept ? 'الفني وافق على سعرك 🎉' : 'الفني رفض مساومتك',
+    message: accept ? `اتفقتم على ${request.agreedPrice} ج.م — حوّل المبلغ على محفظة المنصة.` : `الفني رفض ${request.agreedPrice} ج.م. السبب: ${request.priceRejectionReason}`,
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// العميل يقبل/يرفض السعر
+const respondPrice = async (requestId, customerId, accept, reason) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.customerId.toString() !== customerId) throw new Error('ليس لديك صلاحية للرد على السعر');
+  if (request.priceStatus !== 'offered') throw new Error('لا يوجد عرض سعر بانتظار الرد');
+  if (request.lastOfferBy === 'customer') throw new Error('ده عرضك أنت — استنى رد الفني عليه');
+  if (accept) {
+    request.priceStatus = 'accepted';
+    request.priceDecidedAt = new Date();
+  } else {
+    request.priceStatus = 'rejected';
+    request.priceRejectionReason = (reason || 'السعر غير مناسب').slice(0, 500);
+    request.priceDecidedAt = new Date();
+  }
+  await request.save();
+  await Notification.create({
+    userId: request.providerId, type: 'PRICE_RESPONSE', title: accept ? 'العميل وافق على السعر' : 'العميل رفض السعر',
+    message: accept ? `وافق العميل على ${request.agreedPrice} ج.م` : `رفض العميل السعر. السبب: ${request.priceRejectionReason}`,
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// العميل يرفع إيصال تحويل المحفظة (يدوي MVP)
+const uploadPaymentReceipt = async (requestId, customerId, filename) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.customerId.toString() !== customerId) throw new Error('ليس لديك صلاحية للدفع لهذا الطلب');
+  if (request.paymentMethod !== 'wallet') throw new Error('هذا الطلب نقدي وليس بالمحفظة');
+  if (request.priceStatus !== 'accepted') throw new Error('ادفع بعد موافقتك على السعر أولًا');
+  if (!['unpaid'].includes(request.paymentStatus)) throw new Error('تم إرسال إيصال الدفع مسبقًا');
+  request.paymentReceipt = getFileUrl(filename);
+  request.paymentStatus = 'awaiting_confirm';
+  request.paidAt = new Date();
+  await request.save();
+  await Notification.create({
+    userId: request.providerId, type: 'PAYMENT_SENT', title: 'العميل أرسل إيصال الدفع',
+    message: 'بانتظار تأكيد المنصة لحجز المبلغ قبل بدء العمل.',
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// الأدمن يؤكد حجز المبلغ
+const confirmPayment = async (requestId) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.paymentStatus !== 'awaiting_confirm') throw new Error('لا يوجد إيصال بانتظار التأكيد');
+  request.paymentStatus = 'held';
+  request.heldAt = new Date();
+  await request.save();
+  await Notification.create({
+    userId: request.customerId, type: 'PAYMENT_HELD', title: 'تم حجز المبلغ عند المنصة',
+    message: `المبلغ ${request.agreedPrice} ج.م محجوز وسيتحول للفني بعد الإتمام (عمولة المنصة ${request.platformFee} ج.م).`,
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// الأدمن يحول للفني بعد الإتمام
+const releasePayment = async (requestId) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (!['COMPLETED', 'RATED'].includes(request.status)) throw new Error('التحويل للفني بعد إتمام الخدمة فقط');
+  if (request.paymentStatus !== 'held') throw new Error('المبلغ غير محجوز للحجز');
+  request.paymentStatus = 'released';
+  request.releasedAt = new Date();
+  await request.save();
+  await Notification.create({
+    userId: request.providerId, type: 'PAYMENT_RELEASED', title: 'تم تحويل مستحقاتك',
+    message: `تم تحويل ${request.providerPayout} ج.م لمحفظتك بعد خصم عمولة المنصة ${request.platformFee} ج.م.`,
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// الأدمن يسترد للعميل عند الإلغاء/الرفض
+const refundPayment = async (requestId) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (!['held', 'awaiting_confirm'].includes(request.paymentStatus)) throw new Error('لا يوجد مبلغ قابل للاسترداد');
+  if (!['CANCELLED', 'REJECTED'].includes(request.status)) throw new Error('الاسترداد للطلبات الملغاة أو المرفوضة فقط');
+  request.paymentStatus = 'refunded';
+  await request.save();
+  await Notification.create({
+    userId: request.customerId, type: 'PAYMENT_REFUNDED', title: 'تم استرداد المبلغ',
+    message: 'تمت إعادة المبلغ المحجوز لمحفظتك.',
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// العميل يدفع رسوم الكشف للمنصة مقدمًا (إجباري محفظة لكل الطلبات) — قبل وصول الفني
+const uploadInspectionReceipt = async (requestId, customerId, filename) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.customerId.toString() !== customerId) throw new Error('ليس لديك صلاحية للدفع لهذا الطلب');
+  if (!['PENDING', 'ACCEPTED', 'ON_THE_WAY'].includes(request.status)) throw new Error('ادفع الكشف قبل وصول الفني');
+  if (request.inspectionPaymentStatus !== 'unpaid') throw new Error('تم إرسال إيصال الكشف مسبقًا');
+  request.inspectionReceipt = getFileUrl(filename);
+  request.inspectionPaymentStatus = 'awaiting_confirm';
+  request.inspectionPaidAt = new Date();
+  await request.save();
+  await Notification.create({
+    userId: request.providerId, type: 'INSPECTION_PAID', title: 'العميل دفع الكشف للمنصة',
+    message: `رسوم الكشف ${request.inspectionFee} ج.م مدفوعة ومحجوزة — اقبل الطلب وانت مطمن.`,
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// الأدمن يؤكد حجز الكشف
+const confirmInspectionPayment = async (requestId) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.inspectionPaymentStatus !== 'awaiting_confirm') throw new Error('لا يوجد إيصال كشف بانتظار التأكيد');
+  request.inspectionPaymentStatus = 'held';
+  request.inspectionHeldAt = new Date();
+  await request.save();
+  return request;
+};
+
+// الأدمن يفرج عن الكشف للفني كاملًا بدون عمولة — بعد إتمام المعاينة (ARRIVED)
+const releaseInspectionPayment = async (requestId) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (!['ARRIVED', 'STARTED', 'COMPLETED', 'RATED'].includes(request.status)) throw new Error('الإفراج عن الكشف بعد إتمام المعاينة فقط');
+  if (request.inspectionPaymentStatus !== 'held') throw new Error('الكشف غير محجوز للإفراج');
+  request.inspectionPaymentStatus = 'released';
+  request.inspectionReleasedAt = new Date();
+  await request.save();
+  await Notification.create({
+    userId: request.providerId, type: 'INSPECTION_RELEASED', title: 'استلمت رسوم الكشف كاملة',
+    message: `تم تحويل ${request.inspectionFee} ج.م لمحفظتك بدون أي عمولة.`,
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// استرداد الكشف عند الإلغاء قبل المعاينة
+const refundInspectionPayment = async (requestId) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (!['held', 'awaiting_confirm'].includes(request.inspectionPaymentStatus)) throw new Error('لا يوجد كشف قابل للاسترداد');
+  if (!['CANCELLED', 'REJECTED'].includes(request.status)) throw new Error('الاسترداد للطلبات الملغاة أو المرفوضة فقط');
+  request.inspectionPaymentStatus = 'refunded';
+  await request.save();
+  return request;
+};
+
 module.exports = {
   createRequest,
   getUserRequests,
@@ -422,5 +731,17 @@ module.exports = {
   rejectRequest,
   updateRequestStatus,
   cancelRequest,
-  createRating
+  createRating,
+  offerPrice,
+  respondPrice,
+  counterPrice,
+  providerRespondPrice,
+  uploadInspectionReceipt,
+  confirmInspectionPayment,
+  releaseInspectionPayment,
+  refundInspectionPayment,
+  uploadPaymentReceipt,
+  confirmPayment,
+  releasePayment,
+  refundPayment
 };

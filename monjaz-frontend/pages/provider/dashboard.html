@@ -27,6 +27,7 @@
 <select id="availSel" class="form-select" style="max-width:190px"><option value="available">متاح الآن</option><option value="busy">مشغول</option><option value="unavailable">غير متاح</option></select></div>
 </div>
 <div class="small text-muted mb-2">حالة التوفر: <b id="availNow">—</b> • تغييرها يحدث حالتك للعملاء فورًا</div>
+<div id="debtBox"></div>
 <div id="stats" class="row g-2 mb-3"></div>
 <ul class="nav nav-pills gap-2 mb-3">
 <li class="nav-item"><button type="button" class="nav-link active btn-sm" data-t="incoming">الطلبات الجديدة</button></li>
@@ -76,8 +77,13 @@
       toast("تم تحديث التوفر");
     }).catch(function (e) { toast(e.message, "error"); });
   });
-  ApiService.providerStats().then(function (r) {
-    var d = r.data;
+  ApiService.getMyDebt().then(function (r) {
+    var t = r.data.totalPending || 0;
+    el("debtBox").innerHTML = t > 0
+      ? '<div class="alert alert-warning">📒 عليك عمولة مستحقة للمنصة: <b>' + t + ' ج.م</b> (من طلبات الكاش) — سددها لمحفظة المنصة <b dir="ltr">01000000000</b> وبلغ الإدارة.</div>'
+      : "";
+  }).catch(function () {});
+  ApiService.providerStats().then(function (r) {    var d = r.data;
     el("stats").innerHTML =
       '<div class="col-6 col-md-3"><div class="monjaz-card kpi"><h3>' + d.requests.pending + '</h3><small class="text-muted">طلبات واردة</small></div></div>' +
       '<div class="col-6 col-md-3"><div class="monjaz-card kpi"><h3>' + d.requests.active + '</h3><small class="text-muted">عمل جارٍ</small></div></div>' +
@@ -104,7 +110,7 @@
           '<div class="small mt-1"><i class="fa-solid fa-user text-muted"></i> ' + ((x.customerId && x.customerId.name) || "") + ' • <span dir="ltr">' + ((x.customerId && x.customerId.phone) || "") + "</span></div>" +
           '<div class="small text-muted text-truncate">' + x.description + "</div>" +
           '<div class="d-flex gap-2 mt-2"><a class="btn btn-sm btn-primary" href="request-details.html?id=' + x._id + '">معاينة الطلب وقبوله ←</a>' +
-          '<span class="small text-muted align-self-center">الكشف: ' + x.inspectionFee + ' ج.م • الدفع كاش</span></div></div>';
+          '<span class="small text-muted align-self-center">الكشف: ' + x.inspectionFee + ' ج.م • ' + (x.paymentMethod === "wallet" ? "محفظة بضمان" : "كاش + عمولة دين") + '</span></div></div>';
       }).join("");
     } catch (e) { el("list").innerHTML = '<div class="alert alert-danger">تعذر تحميل الطلبات: ' + e.message + "</div>"; }
   }

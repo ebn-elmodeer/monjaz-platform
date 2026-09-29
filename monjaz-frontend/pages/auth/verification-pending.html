@@ -28,8 +28,16 @@
 async function check() {
   try {
     const r = await ApiService.getMyProviderProfile();
-    const vs = r.data.verificationStatus;
-    document.getElementById("statusBox").innerHTML = '<div class="alert alert-info">حالة التحقق الحالية: <b>' + vs + "</b></div>";
+    const d = r.data;
+    const vs = d.verificationStatus;
+    let html = '<div class="alert alert-info">حالة التحقق الحالية: <b>' + vs + "</b></div>";
+    if (vs === "rejected" && d.rejectionReason) {
+      html += '<div class="alert alert-danger">سبب الرفض: <b>' + d.rejectionReason + '</b><br>عدّل بياناتك وأعد رفع المستندات من صفحة حسابك.</div>';
+    }
+    if (!d.idFrontImage || !d.selfieWithId) {
+      html += '<div class="alert alert-warning">مستنداتك ناقصة — ارفع البطاقة والسيلفي عشان المراجعة تتم بسرعة.</div>';
+    }
+    document.getElementById("statusBox").innerHTML = html;
     if (vs === "approved") location.href = "../provider/dashboard.html";
   } catch (e) { document.getElementById("statusBox").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; }
 }

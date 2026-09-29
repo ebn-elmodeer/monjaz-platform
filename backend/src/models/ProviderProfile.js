@@ -38,6 +38,54 @@ const providerProfileSchema = new mongoose.Schema({
     enum: ['pending', 'approved', 'rejected'],
     default: 'pending'
   },
+  // --- توثيق الفني (فريلانس ستايل) — حساسة: للأدمن والفني فقط ---
+  nationalId: {
+    type: String,
+    trim: true,
+    default: '',
+    match: [/^[0-9]{14}$/, 'الرقم القومي يجب أن يكون 14 رقمًا']
+  },
+  idFrontImage: {
+    type: String,
+    default: ''
+  },
+  idBackImage: {
+    type: String,
+    default: ''
+  },
+  selfieWithId: {
+    type: String,
+    default: ''
+  },
+  portfolioImages: [{
+    type: String,
+    trim: true
+  }],
+  walletType: {
+    type: String,
+    enum: ['vodafone_cash', 'orange_cash', 'etisalat_cash', 'instapay', 'fawry', 'other'],
+    default: 'vodafone_cash'
+  },
+  walletNumber: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  verificationNotes: {
+    type: String,
+    trim: true,
+    maxlength: [500, 'ملاحظات التحقق لا تتجاوز 500 حرف'],
+    default: ''
+  },
+  rejectionReason: {
+    type: String,
+    trim: true,
+    maxlength: [500, 'سبب الرفض لا يتجاوز 500 حرف'],
+    default: ''
+  },
+  verifiedAt: {
+    type: Date
+  },
   availability: {
     type: String,
     enum: ['available', 'busy', 'unavailable'],

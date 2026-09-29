@@ -20,6 +20,8 @@
 <a class="sidebar-link" data-t="verify" href="#"><i class="fa-solid fa-id-card-clip"></i> اعتماد الفنيين</a>
 <a class="sidebar-link" data-t="users" href="#"><i class="fa-solid fa-users"></i> إدارة المستخدمين</a>
 <a class="sidebar-link" data-t="services" href="#"><i class="fa-solid fa-tags"></i> الخدمات والتسعير</a>
+<a class="sidebar-link" data-t="payments" href="#"><i class="fa-solid fa-wallet"></i> مدفوعات المحافظ</a>
+<a class="sidebar-link" data-t="ledger" href="#"><i class="fa-solid fa-book"></i> دفتر المديونية</a>
 <a class="sidebar-link" data-t="requests" href="#"><i class="fa-solid fa-truck-fast"></i> الميدانية الحية</a>
 </div></div>
 <div class="col-md-10"><div id="content"><div class="text-center"><div class="spinner-border text-primary"></div></div></div></div>
@@ -52,10 +54,22 @@
         const arr = (await ApiService.adminGetProviders({ verificationStatus: "pending", limit: 50 })).data.providers || [];
         c.innerHTML = '<h5 class="fw-bold mb-3">طابور مراجعة الفنيين (' + arr.length + ")</h5>" + (arr.length ? arr.map(function (p) {
           const uid = p.userId && (p.userId._id || p.userId);
-          return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>' + ((p.userId && p.userId.name) || "") + '</b> <span class="small text-muted" dir="ltr">' + ((p.userId && p.userId.phone) || "") + "</span>" +
-            '<div class="small text-muted">خبرة ' + p.experienceYears + " سنوات • كشف " + p.inspectionFee + " ج.م • " + (p.serviceAreas || []).join("، ") + "<br>التخصصات: " + ((p.serviceIds || []).map(function (s) { return s.name || s; })).join("، ") + "</div></div>" +
+          const docImg = function (path, label) {
+            if (!path) return '<span class="badge text-bg-secondary">' + label + ': —</span>';
+            return '<a href="' + Mnjz.imgUrl(path) + '" target="_blank" class="badge text-bg-primary text-decoration-none">' + label + ' 📷 عرض</a>';
+          };
+          const portfolio = (p.portfolioImages || []).map(function (img, i) {
+            return '<a href="' + Mnjz.imgUrl(img) + '" target="_blank"><img src="' + Mnjz.imgUrl(img) + '" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #ddd"></a>';
+          }).join(" ");
+          return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div style="min-width:260px;flex:1"><b>' + ((p.userId && p.userId.name) || "") + '</b> <span class="small text-muted" dir="ltr">' + ((p.userId && p.userId.phone) || "") + "</span>" +
+            '<div class="small text-muted">خبرة ' + p.experienceYears + " سنوات • كشف " + p.inspectionFee + " ج.م • " + (p.serviceAreas || []).join("، ") + "<br>التخصصات: " + ((p.serviceIds || []).map(function (s) { return s.name || s; })).join("، ") + "</div>" +
+            '<div class="small mt-1">🪪 قومي: <b dir="ltr">' + (p.nationalId || "—") + '</b> • 💰 ' + (p.walletType || "") + ' <b dir="ltr">' + (p.walletNumber || "—") + "</b></div>" +
+            '<div class="d-flex gap-1 flex-wrap mt-2">' + docImg(p.idFrontImage, "بطاقة وش") + docImg(p.idBackImage, "بطاقة ضهر") + docImg(p.selfieWithId, "سيلفي") + "</div>" +
+            (portfolio ? '<div class="d-flex gap-1 mt-2">' + portfolio + "</div>" : "") +
+            '<input id="rej-' + uid + '" class="form-control form-control-sm mt-2" placeholder="سبب الرفض (يظهر للفني)">' +
+            "</div>" +
             '<div class="d-flex gap-2 align-self-center"><button class="btn btn-sm btn-primary" onclick="verify(\'' + uid + "','approved')\">اعتماد وتوثيق ✓</button>" +
-            '<button class="btn btn-sm btn-outline-danger" onclick="verify(\'' + uid + "','rejected')\">رفض</button></div></div>";
+            '<button class="btn btn-sm btn-outline-danger" onclick="verifyReject(\'' + uid + "')\">رفض</button></div></div>";
         }).join("") : '<div class="alert alert-success">لا يوجد فنيون بانتظار الاعتماد.</div>');
       } else if (tab === "users") {
         const arr = (await ApiService.adminGetUsers({ limit: 30 })).data.users || [];
@@ -81,6 +95,40 @@
               '<span class="badge ' + (s.isActive ? "text-bg-success" : "text-bg-secondary") + '">' + (s.isActive ? "مفعلة" : "معطلة — مخفية عن العملاء") + "</span><div class='small text-muted'>" + (s.description || "") + "</div></div>" +
               '<div class="d-flex gap-2">' + btns + "</div></div>";
           }).join("");
+      } else if (tab === "payments") {
+        const all = (await ApiService.getMyRequests({ limit: 50 })).data.requests || [];
+        const insp = all.filter(function (x) { return ["awaiting_confirm", "held"].includes(x.inspectionPaymentStatus); });
+        const arr = all.filter(function (x) { return x.paymentMethod === "wallet" && ["awaiting_confirm", "held"].includes(x.paymentStatus); });
+        c.innerHTML = '<h5 class="fw-bold mb-3">🔍 حجوزات الكشف (' + insp.length + ")</h5>" + (insp.length ? insp.map(function (x) {
+          return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>' + Mnjz.shortId(x._id) + "</b> — " + x.description.substring(0, 60) +
+            '<div class="small">الكشف: <b>' + x.inspectionFee + ' ج.م (بدون عمولة)</b> • الحالة: <b>' + x.inspectionPaymentStatus + "</b> • الطلب: " + x.status + "</div>" +
+            (x.inspectionReceipt ? '<div class="small"><a target="_blank" href="' + Mnjz.imgUrl(x.inspectionReceipt) + '">عرض الإيصال 📷</a></div>' : "") +
+            "</div>" +
+            '<div class="d-flex gap-2 align-self-center flex-wrap">' +
+            (x.inspectionPaymentStatus === "awaiting_confirm" ? '<button class="btn btn-sm btn-primary" onclick="inspConfirm(\'' + x._id + "')\">تأكيد حجز الكشف ✓</button>" : "") +
+            (x.inspectionPaymentStatus === "held" ? '<button class="btn btn-sm btn-success" onclick="inspRelease(\'' + x._id + "')\">إفراج كامل للفني</button>" : "") +
+            "</div></div>";
+        }).join("") : '<div class="alert alert-success">لا توجد حجوزات كشف معلقة.</div>') +
+        '<h5 class="fw-bold mb-3 mt-4">مدفوعات الشغل بانتظار الإجراء (' + arr.length + ")</h5>" + (arr.length ? arr.map(function (x) {
+          return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>' + Mnjz.shortId(x._id) + "</b> — " + x.description.substring(0, 60) +
+            '<div class="small">المتفق: <b>' + (x.agreedPrice || "—") + ' ج.م</b> (عمولة ' + (x.platformFee || 0) + ' + للفني ' + (x.providerPayout || 0) + ") • حالة المبلغ: <b>" + x.paymentStatus + "</b> • الطلب: " + x.status + "</div>" +
+            (x.paymentReceipt ? '<div class="small"><a target="_blank" href="' + Mnjz.imgUrl(x.paymentReceipt) + '">عرض الإيصال 📷</a></div>' : "") +
+            "</div>" +
+            '<div class="d-flex gap-2 align-self-center flex-wrap">' +
+            (x.paymentStatus === "awaiting_confirm" ? '<button class="btn btn-sm btn-primary" onclick="payConfirm(\'' + x._id + "')\">تأكيد الحجز ✓</button>" : "") +
+            (x.paymentStatus === "held" ? '<button class="btn btn-sm btn-success" onclick="payRelease(\'' + x._id + "')\">تحويل للفني</button>" : "") +
+            '<button class="btn btn-sm btn-outline-danger" onclick="payRefund(\'' + x._id + "')\">استرداد</button></div></div>";
+        }).join("") : '<div class="alert alert-success">لا توجد مدفوعات معلقة.</div>');
+      } else if (tab === "ledger") {
+        const led = (await ApiService.adminGetLedger({ limit: 50 })).data;
+        const arr = led.entries || [];
+        c.innerHTML = '<h5 class="fw-bold mb-3">📒 دفتر مديونية الفنيين — المستحق: <b>' + led.pendingTotal + ' ج.م</b></h5>' +
+          '<div class="alert alert-light border small">عمولة طلبات الكاش (10%) تُسجل دينًا على الفني لحين سداده لمحفظة المنصة. طلبات المحفظة مخصومة مقدمًا ولا تظهر هنا.</div>' +
+          (arr.length ? arr.map(function (e) {
+            return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>' + ((e.providerId && e.providerId.name) || "") + '</b> <span class="small text-muted" dir="ltr">' + ((e.providerId && e.providerId.phone) || "") + "</span>" +
+              '<div class="small">عمولة: <b>' + e.amount + ' ج.م</b> • الحالة: <b>' + (e.status === "paid" ? "مسددة ✓" : "مستحقة") + "</b> • " + new Date(e.createdAt).toLocaleDateString("ar-EG") + (e.notes ? "<br>" + e.notes : "") + "</div></div>" +
+              (e.status === "pending" ? '<div class="align-self-center"><button class="btn btn-sm btn-success" onclick="settleDebt(\'' + e._id + "')\">تسجيل السداد ✓</button></div>" : "") + "</div>";
+          }).join("") : '<div class="alert alert-success">لا توجد مديونيات — كل الفنيين مسددين. 🎉</div>');
       } else if (tab === "requests") {
         const arr = (await ApiService.getMyRequests({ limit: 30 })).data.requests || [];
         c.innerHTML = '<h5 class="fw-bold mb-3">الإرسال الميداني الحي (Live Dispatch)</h5><div class="table-responsive"><table class="table table-hover bg-white rounded"><thead><tr><th>الرقم</th><th>الوصف</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody>' +
@@ -107,6 +155,39 @@
   };
   window.verify = async function (id, vs) {
     try { await ApiService.adminVerifyProvider(id, vs); toast("تم تحديث حالة التحقق"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.verifyReject = async function (id) {
+    const reason = (document.getElementById("rej-" + id) || {}).value || "";
+    if (!reason.trim() && !confirm("رفض بدون سبب؟ الأفضل تكتب سبب عشان الفني يعرف.")) return;
+    try { await ApiService.adminVerifyProvider(id, "rejected", { rejectionReason: reason.trim() }); toast("تم رفض الفني"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.payConfirm = async function (id) {
+    try { await ApiService.adminConfirmPayment(id); toast("تم حجز المبلغ"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.payRelease = async function (id) {
+    if (!confirm("تحويل مستحقات الفني بعد خصم العمولة؟")) return;
+    try { await ApiService.adminReleasePayment(id); toast("تم التحويل للفني"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.payRefund = async function (id) {
+    if (!confirm("استرداد المبلغ للعميل؟ (للطلبات الملغاة/المرفوضة)")) return;
+    try { await ApiService.adminRefundPayment(id); toast("تم الاسترداد"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.inspConfirm = async function (id) {
+    try { await ApiService.adminConfirmInspection(id); toast("تم حجز الكشف"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.inspRelease = async function (id) {
+    try { await ApiService.adminReleaseInspection(id); toast("تم تحويل الكشف كاملًا للفني"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.settleDebt = async function (id) {
+    const notes = prompt("ملاحظة السداد (اختياري):") || "";
+    try { await ApiService.adminSettleDebt(id, notes); toast("تم تسجيل السداد"); load(); }
     catch (e) { toast(e.message, "error"); }
   };
   window.ustat = async function (id, st) {

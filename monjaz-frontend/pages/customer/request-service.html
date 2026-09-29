@@ -58,8 +58,15 @@
 <div id="pInfo" class="d-flex gap-2 align-items-center mb-3"><div class="spinner-border spinner-border-sm text-primary"></div><span class="small text-muted">جاري تحميل بيانات الفني...</span></div>
 <hr><h6 class="fw-bold">ملخص التكلفة والدفع</h6>
 <div class="d-flex justify-content-between"><span class="text-muted">قيمة الكشف</span><b id="sumFee">—</b></div>
-<div class="d-flex justify-content-between"><span class="text-muted">قطع الغيار والمصنعية</span><b>بالاتفاق المباشر</b></div>
-<div class="alert alert-info small mt-2 mb-3">الدفع <b>نقدًا فقط</b> بعد المعاينة والاتفاق. رسوم المعاينة من بيانات الفني المعتمدة.</div>
+<div class="d-flex justify-content-between"><span class="text-muted">قطع الغيار والمصنعية</span><b>بالاتفاق بعد المعاينة</b></div>
+<div class="mt-2"><label class="form-label fw-bold small">دفع أجر الشغل *</label>
+<div class="d-flex gap-2">
+<label class="role-card small flex-fill text-center"><input type="radio" name="paym" value="cash" checked> 💵 كاش للفني</label>
+<label class="role-card small flex-fill text-center"><input type="radio" name="paym" value="wallet"> 📱 محفظة بضمان المنصة (خصم 10% فوري)</label>
+</div>
+<div class="alert alert-warning small mt-2 mb-0">🔍 الكشف <b>إجباري محفظة مقدمًا</b> على رقم المنصة <b dir="ltr">01000000000</b> — الفني مش هيقبل طلبك قبل حجزه. المحفظة للشغل: تحويل بعد الاتفاق والحجز. الكاش للشغل: الفني يستلم وتُسجل عليه العمولة.</div>
+</div>
+<div class="alert alert-info small mt-2 mb-3">سعر التنفيذ يتحدد بعد المعاينة بموافقتك.</div>
 <button type="button" id="reviewBtn" class="btn btn-outline-primary w-100 mb-2">متابعة إلى مراجعة الطلب ←</button>
 <button id="sendBtn" type="submit" class="btn btn-primary w-100 d-none">تأكيد وإرسال الطلب الآن ✓</button>
 </div></div>
@@ -103,11 +110,13 @@ document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("clic
   else if (b.dataset.preset === "tomorrow-e") { document.getElementById("tf").value = "19:00"; document.getElementById("tt").value = "21:00"; }
 }));
 function collect() {
+  const paym = (document.querySelector('input[name="paym"]:checked') || {}).value === "wallet" ? "wallet" : "cash";
   return {
     providerId, serviceId: document.getElementById("service").value, description: document.getElementById("desc").value.trim(),
     address: { governorate: document.getElementById("gov").value.trim(), city: document.getElementById("city").value.trim(), area: document.getElementById("area").value.trim(), street: document.getElementById("street").value.trim(), building: document.getElementById("bld").value.trim(), apartment: "", notes: document.getElementById("notes").value.trim() },
     preferredTime: { date: document.getElementById("date").value, timeFrom: document.getElementById("tf").value, timeTo: document.getElementById("tt").value },
     imageFiles: [...document.getElementById("imgs").files],
+    paymentMethod: paym,
   };
 }
 document.getElementById("reviewBtn").onclick = () => {
@@ -122,7 +131,8 @@ document.getElementById("reviewBtn").onclick = () => {
     "<br>الوصف: " + d.description +
     "<br>الموعد: <b>" + d.preferredTime.date + "</b> (" + d.preferredTime.timeFrom + " - " + d.preferredTime.timeTo + ")" +
     "<br>العنوان: " + [d.address.governorate, d.address.city, d.address.area, d.address.street, d.address.building].filter(Boolean).join(" - ") +
-    "<br>الحساب: <b>" + provider.inspectionFee + " ج.م نقدًا بعد المعاينة</b>";
+    "<br>الحساب: <b>" + provider.inspectionFee + " ج.م كشف نقدًا</b> + التنفيذ بالاتفاق بعد المعاينة" +
+    "<br>الدفع: <b>" + (d.paymentMethod === "wallet" ? "📱 محفظة بضمان المنصة (عمولة 10%)" : "💵 كاش") + "</b>";
   document.getElementById("sendBtn").classList.remove("d-none");
   box.scrollIntoView({ behavior: "smooth" });
 };

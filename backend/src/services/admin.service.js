@@ -169,10 +169,19 @@ const getProviderById = async (id) => {
   };
 };
 
-const updateProviderVerification = async (id, verificationStatus) => {
+const updateProviderVerification = async (id, verificationStatus, extra = {}) => {
+  const update = { verificationStatus };
+  if (extra.verificationNotes !== undefined) update.verificationNotes = String(extra.verificationNotes || '').slice(0, 500);
+  if (verificationStatus === 'rejected') {
+    update.rejectionReason = String(extra.rejectionReason || 'البيانات غير مكتملة أو غير واضحة').slice(0, 500);
+    update.verifiedAt = undefined;
+  } else {
+    update.rejectionReason = '';
+    update.verifiedAt = new Date();
+  }
   const providerProfile = await ProviderProfile.findOneAndUpdate(
     { userId: id },
-    { $set: { verificationStatus } },
+    { $set: update },
     { new: true, runValidators: true }
   ).populate('serviceIds', 'name icon isActive');
 
@@ -181,10 +190,63 @@ const updateProviderVerification = async (id, verificationStatus) => {
   const user = await User.findById(id).select('-passwordHash');
   if (!user || user.role !== 'provider') return null;
 
+  // تفعيل حساب الفني عند الاعتماد حتى يستقبل طلبات
+  if (verificationStatus === 'approved' && user.status !== 'active') {
+    user.status = 'active';
+    await user.save();
+  }
+
   return {
-    user,
+    user: user.toObject ? user.toObject() : user,
     providerProfile
   };
+};
+
+// دفتر المديونية: عمولات الكاش المستحقة على الفنيين
+const getLedger = async (query = {}) => {
+  const ProviderLedger = require('../models/ProviderLedger');
+  const { page = 1, limit = 20, providerId, status } = query;
+  const filter = {};
+  if (providerId) filter.providerId = providerId;
+  if (status) filter.status = status;
+  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const [entries, total, pendingTotal] = await Promise.all([
+    ProviderLedger.find(filter)
+      .populate('providerId', 'name phone')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parseInt(limit))
+      .lean(),
+    ProviderLedger.countDocuments(filter),
+    ProviderLedger.aggregate([
+      { $match: { status: 'pending', ...(providerId ? { providerId: require('mongoose').Types.ObjectId.createFromHexString(String(providerId)) } : {}) } },
+      { $group: { _id: null, total: { $sum: '$amount' } } }
+    ])
+  ]);
+  return {
+    entries,
+    pendingTotal: (pendingTotal[0] && pendingTotal[0].total) || 0,
+    pagination: { page: parseInt(page), limit: parseInt(limit), total, pages: Math.ceil(total / parseInt(limit)) || 1 }
+  };
+};
+
+// الأدمن يسجل سداد الفني لمديونيته (تحويل يدوي لمحفظة المنصة)
+const settleDebt = async (id, notes) => {
+  const ProviderLedger = require('../models/ProviderLedger');
+  const Notification = require('../models/Notification');
+  const entry = await ProviderLedger.findById(id);
+  if (!entry) return null;
+  if (entry.status === 'paid') throw new Error('هذه المديونية مسددة بالفعل');
+  entry.status = 'paid';
+  entry.paidAt = new Date();
+  if (notes) entry.notes = String(notes).slice(0, 500);
+  await entry.save();
+  await Notification.create({
+    userId: entry.providerId, type: 'DEBT_SETTLED', title: 'تم تسجيل سدادك',
+    message: `تم تسجيل سداد عمولة ${entry.amount} ج.م — رصيدك لدى المنصة صفر.`,
+    relatedRequestId: entry.requestId
+  });
+  return entry;
 };
 
 module.exports = {
@@ -194,5 +256,7 @@ module.exports = {
   updateUserStatus,
   getProviders,
   getProviderById,
-  updateProviderVerification
+  updateProviderVerification,
+  getLedger,
+  settleDebt
 };

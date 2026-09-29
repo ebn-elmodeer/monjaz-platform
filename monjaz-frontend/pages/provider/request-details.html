@@ -14,6 +14,7 @@
 <nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="dashboard.html">الطلبات</a></li><li class="breadcrumb-item active" id="no">تفاصيل الطلب</li></ol></nav>
 <div id="loader" class="text-center py-5"><div class="spinner-border text-primary"></div></div>
 <div id="box" class="d-none"></div>
+<div id="payBox"></div>
 <div id="stepWrap" class="monjaz-card mt-3 d-none"><h6 class="fw-bold mb-3">مسار التنفيذ الميداني</h6><div id="steps" class="stepper"></div></div>
 <div id="doneCard" class="monjaz-card mt-3 d-none text-center" style="border-top:4px solid var(--emerald)"></div>
 <div id="actions" class="d-flex flex-column gap-2 mt-3"></div>
@@ -64,6 +65,7 @@
       '<a class="btn btn-sm btn-outline-primary" href="../customer/tracking.html?id=' + req_.id + '">محادثة فورية</a></div></div>';
     renderFlow();
     renderActions();
+    renderPayBox();
   }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; });
 
   function renderFlow() {
@@ -82,6 +84,67 @@
         '<div class="alert alert-light border small">تقييم العميل اختياري ولا يمنع إغلاق الطلب أو اعتباره مكتملًا — تابع مهامك بحرية</div>' +
         '<div class="d-flex gap-2 justify-content-center"><a href="dashboard.html" class="btn btn-primary btn-sm">العودة للوحة التحكم</a></div>';
     }
+  }
+  function renderPayBox() {
+    const box = document.getElementById("payBox");
+    let h = "<div class='monjaz-card mt-3'><h6 class='fw-bold'>💰 السعر والدفع (" + (req_.paymentMethod === "wallet" ? "محفظة بضمان" : "كاش") + ")</h6>";
+    // الكشف إجباري محفظة مقدمًا لكل الطلبات
+    {
+      const ist = { unpaid: "العميل لسه مدفعش الكشف", awaiting_confirm: "إيصال كشف بانتظار تأكيد المنصة", held: "الكشف محجوز ✓ تقدر تقبل وانت مطمن", released: "الكشف اتحوّلك كاملًا ✓", refunded: "الكشف اترد للعميل" }[req_.inspectionPaymentStatus] || req_.inspectionPaymentStatus;
+      h += "<div class='alert " + (req_.inspectionPaymentStatus === "held" || req_.inspectionPaymentStatus === "released" ? "alert-success" : "alert-warning") + " small mb-2'>🔍 الكشف " + req_.inspectionFee + " ج.م: <b>" + ist + "</b></div>";
+    }
+    if (req_.priceStatus === "none" && req_.status === "ARRIVED") {
+      h += "<div class='small text-muted mb-2'>بعد المعاينة اعرض السعر النهائي (شامل الكشف). العمولة 10% تخصم تلقائي.</div>" +
+        "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='مثال: 850'><button class='btn btn-primary' id='priceBtn'>إرسال العرض</button></div>";
+    } else if (req_.priceStatus === "offered" && req_.lastOfferBy === "customer") {
+      h += "<div class='alert alert-info small mb-2'>العميل بيفاصل: <b>" + req_.agreedPrice + " ج.م</b> (لك " + req_.providerPayout + " بعد العمولة)" + (req_.priceChangeReason ? "<br>ملاحظته: " + req_.priceChangeReason : "") + "</div>" +
+        "<div class='d-flex gap-2 flex-wrap mb-2'><button class='btn btn-sm btn-success' id='cntAccept'>أقبل عرضه ✓</button><button class='btn btn-sm btn-outline-danger' id='cntReject'>أرفض</button></div>" +
+        "<div class='small text-muted mb-1'>أو فاصل بسعر جديد (اذكر السبب):</div>" +
+        "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='سعرك الجديد'><button class='btn btn-warning' id='priceBtn'>فاصل تاني 🛒</button></div>" +
+        "<input id='priceReason' class='form-control form-control-sm mb-2' placeholder='سبب السعر ده (يظهر للعميل) *'>";
+    } else if (req_.priceStatus === "offered") {
+      h += "<div class='alert alert-warning small mb-0'>عرضت " + req_.agreedPrice + " ج.م — بانتظار رد العميل (لك " + req_.providerPayout + " + عمولة " + req_.platformFee + ")</div>";
+    } else if (req_.priceStatus === "accepted") {
+      h += "<div class='alert alert-success small mb-1'>اتفقتم على " + req_.agreedPrice + " ج.م (لك " + req_.providerPayout + ")</div>";
+      if (req_.status === "ARRIVED") h += "<div class='small text-muted mb-1'>اكتشفت شغل زيادة؟ عدّل السعر بسبب موثق (هيلغي أي حجز قديم):</div>" +
+        "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='السعر الجديد'><button class='btn btn-warning' id='priceBtn'>تعديل السعر</button></div>" +
+        "<input id='priceReason' class='form-control form-control-sm mb-2' placeholder='ليه غيرت السعر؟ (مثال: محتاج قطعة غيار إضافية) *'>";
+      if (req_.paymentMethod === "wallet") {
+        const ps = { unpaid: "العميل لسه محولش", awaiting_confirm: "إيصال بانتظار تأكيد المنصة", held: "المبلغ محجوز ✓ تقدر تبدأ", released: "اتحولك ✓", refunded: "اترد للعميل" }[req_.paymentStatus] || req_.paymentStatus;
+        h += "<div class='small'>حالة المبلغ: <b>" + ps + "</b></div>";
+        if (req_.paymentReceipt) h += "<div class='small'><a target='_blank' href='" + Mnjz.imgUrl(req_.paymentReceipt) + "'>عرض الإيصال 📷</a></div>";
+      }
+    } else if (req_.priceStatus === "rejected") {
+      h += "<div class='alert alert-danger small mb-1'>العميل رفض " + req_.agreedPrice + " ج.م" + (req_.priceRejectionReason ? " — " + req_.priceRejectionReason : "") + "</div>";
+      if (req_.status === "ARRIVED") h += "<div class='input-group'><input id='priceIn' type='number' min='1' class='form-control' placeholder='عرض جديد'><button class='btn btn-primary' id='priceBtn'>إرسال عرض جديد</button></div>" +
+        "<input id='priceReason' class='form-control form-control-sm mt-2' placeholder='سبب تعديل السعر (يظهر للعميل)'>";
+    } else {
+      h += "<div class='small text-muted'>السعر النهائي يتحدد بعد الوصول والمعاينة.</div>";
+    }
+    h += "</div>";
+    box.innerHTML = h;
+    const pb = document.getElementById("priceBtn");
+    if (pb) pb.onclick = async () => {
+      const v = document.getElementById("priceIn").value;
+      if (!v || Number(v) <= 0) return toast("ادخل سعرًا صحيحًا", "error");
+      const reasonEl = document.getElementById("priceReason");
+      const reason = reasonEl ? reasonEl.value.trim() : "";
+      const isChange = req_.agreedPrice != null && Number(v) !== Number(req_.agreedPrice);
+      if (isChange && !reason) return toast("اذكر سبب تعديل السعر — بيظهر للعميل", "error");
+      try { req_ = (await ApiService.offerPrice(req_._id, v, reason)).data; toast("تم إرسال العرض"); location.reload(); }
+      catch (e) { toast(e.message, "error"); }
+    };
+    const ca = document.getElementById("cntAccept");
+    if (ca) ca.onclick = async () => {
+      try { req_ = (await ApiService.providerRespondPrice(req_._id, true)).data; toast("وافقت على سعر العميل 🎉"); location.reload(); }
+      catch (e) { toast(e.message, "error"); }
+    };
+    const cr = document.getElementById("cntReject");
+    if (cr) cr.onclick = async () => {
+      const r = prompt("سبب رفض مساومة العميل:") || "";
+      try { await ApiService.providerRespondPrice(req_._id, false, r); toast("تم الرفض"); location.reload(); }
+      catch (e) { toast(e.message, "error"); }
+    };
   }
   function renderActions() {
     const box = document.getElementById("actions");

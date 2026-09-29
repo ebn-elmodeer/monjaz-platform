@@ -9,7 +9,8 @@ const {
   statusFilterValidation,
   verificationStatusFilterValidation,
   updateUserStatusValidation,
-  updateProviderVerificationValidation
+  updateProviderVerificationValidation,
+  settleDebtValidation
 } = require('../validators/admin.validator');
 const authMiddleware = require('../middleware/auth.middleware');
 const requireRole = require('../middleware/role.middleware');
@@ -46,5 +47,9 @@ router.patch('/users/:id/status', updateUserStatusValidation, handleValidationEr
 router.get('/providers', paginationValidation, verificationStatusFilterValidation, handleValidationErrors, adminController.getProviders);
 router.get('/providers/:id', getProviderValidation, handleValidationErrors, adminController.getProviderById);
 router.patch('/providers/:id/verification', updateProviderVerificationValidation, handleValidationErrors, adminController.updateProviderVerification);
+
+// دفتر المديونية (عمولات الكاش)
+router.get('/ledger', paginationValidation, handleValidationErrors, adminController.getLedger);
+router.patch('/ledger/:id/settle', settleDebtValidation, handleValidationErrors, adminController.settleDebt);
 
 module.exports = router;

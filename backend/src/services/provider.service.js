@@ -75,14 +75,70 @@ const getMyProfile = async (providerId) => {
     averageRating: providerProfile.averageRating,
     reviewsCount: providerProfile.reviewsCount,
     services: providerProfile.serviceIds,
+    // مستندات التوثيق — خاصة بالفني نفسه (لا تُرجع في البحث العام)
+    nationalId: providerProfile.nationalId || '',
+    idFrontImage: providerProfile.idFrontImage || '',
+    idBackImage: providerProfile.idBackImage || '',
+    selfieWithId: providerProfile.selfieWithId || '',
+    portfolioImages: providerProfile.portfolioImages || [],
+    walletType: providerProfile.walletType || 'vodafone_cash',
+    walletNumber: providerProfile.walletNumber || '',
+    verificationNotes: providerProfile.verificationNotes || '',
+    rejectionReason: providerProfile.rejectionReason || '',
+    verifiedAt: providerProfile.verifiedAt || null,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt
   };
 };
 
+const submitVerificationDocs = async (providerId, textFields = {}, files = {}) => {
+  const ProviderProfileModel = require('../models/ProviderProfile');
+  const { getFileUrl, deleteFile } = require('../middleware/upload.middleware');
+
+  const profile = await ProviderProfileModel.findOne({ userId: providerId });
+  if (!profile) {
+    throw new Error('ملف مقدم الخدمة غير موجود');
+  }
+
+  const update = {};
+  if (textFields.nationalId) update.nationalId = String(textFields.nationalId).trim();
+  if (textFields.walletType) update.walletType = textFields.walletType;
+  if (textFields.walletNumber) update.walletNumber = String(textFields.walletNumber).trim();
+
+  const singleMap = { idFront: 'idFrontImage', idBack: 'idBackImage', selfie: 'selfieWithId' };
+  for (const [field, docKey] of Object.entries(singleMap)) {
+    if (files[field] && files[field][0]) {
+      if (profile[docKey]) {
+        try { deleteFile(profile[docKey].split('/').pop()); } catch (e) {}
+      }
+      update[docKey] = getFileUrl(files[field][0].filename);
+    }
+  }
+
+  if (files.portfolio && files.portfolio.length) {
+    (profile.portfolioImages || []).forEach((old) => {
+      try { if (old) deleteFile(old.split('/').pop()); } catch (e) {}
+    });
+    update.portfolioImages = files.portfolio.slice(0, 3).map((f) => getFileUrl(f.filename));
+  }
+
+  // أي رفع جديد يرجع الحالة pending ليعيد الأدمن المراجعة
+  update.verificationStatus = 'pending';
+  update.rejectionReason = '';
+  update.verifiedAt = undefined;
+
+  const updated = await ProviderProfileModel.findOneAndUpdate(
+    { userId: providerId },
+    { $set: update },
+    { new: true, runValidators: true }
+  ).populate('serviceIds', 'name description icon isActive');
+
+  return updated;
+};
+
 const updateProfile = async (providerId, updateData) => {
   // Only allow specific fields to be updated
-  const allowedFields = ['bio', 'experienceYears', 'serviceAreas', 'serviceIds', 'inspectionFee', 'availability'];
+  const allowedFields = ['bio', 'experienceYears', 'serviceAreas', 'serviceIds', 'inspectionFee', 'availability', 'nationalId', 'walletType', 'walletNumber'];
   const update = {};
   
   for (const field of allowedFields) {
@@ -422,9 +478,24 @@ const getPublicReviews = async (providerId, query = {}) => {
   };
 };
 
+// مديونية الفني لدى المنصة (عمولات الكاش غير المسددة)
+const getMyDebt = async (providerId) => {
+  const ProviderLedger = require('../models/ProviderLedger');
+  const [entries, agg] = await Promise.all([
+    ProviderLedger.find({ providerId }).sort({ createdAt: -1 }).lean(),
+    ProviderLedger.aggregate([
+      { $match: { providerId: require('mongoose').Types.ObjectId.createFromHexString(String(providerId)), status: 'pending' } },
+      { $group: { _id: null, total: { $sum: '$amount' } } }
+    ])
+  ]);
+  return { totalPending: (agg[0] && agg[0].total) || 0, entries };
+};
+
 module.exports = {
   getProviderById,
   getMyProfile,
+  submitVerificationDocs,
+  getMyDebt,
   updateProfile,
   updateAvailability,
   getDashboardStats,

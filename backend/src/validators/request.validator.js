@@ -68,7 +68,9 @@ const createRequestValidation = [
     .optional(),
   
   body('paymentMethod')
-    .optional(),
+    .optional()
+    .isIn(['cash', 'wallet'])
+    .withMessage('طريقة الدفع يجب أن تكون: cash أو wallet'),
   
   body('status')
     .optional(),
@@ -230,6 +232,66 @@ const getRequestValidation = [
     .withMessage('معرف الطلب غير صحيح'),
 ];
 
+const priceOfferValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+  body('agreedPrice')
+    .notEmpty()
+    .withMessage('السعر مطلوب')
+    .isFloat({ min: 1 })
+    .withMessage('السعر يجب أن يكون رقمًا أكبر من صفر'),
+  body('reason')
+    .optional()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('سبب التعديل لا يتجاوز 500 حرف'),
+];
+
+const priceResponseValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+  body('accept')
+    .isBoolean()
+    .withMessage('accept يجب أن تكون true أو false'),
+  body('reason')
+    .optional()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('سبب الرفض لا يتجاوز 500 حرف'),
+];
+
+const priceCounterValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+  body('price')
+    .notEmpty()
+    .withMessage('سعر المساومة مطلوب')
+    .isFloat({ min: 1 })
+    .withMessage('سعر المساومة يجب أن يكون رقمًا أكبر من صفر'),
+  body('reason')
+    .optional()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('الملاحظة لا تتجاوز 500 حرف'),
+];
+
+const providerPriceResponseValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+  body('accept')
+    .isBoolean()
+    .withMessage('accept يجب أن تكون true أو false'),
+  body('reason')
+    .optional()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('سبب الرفض لا يتجاوز 500 حرف'),
+];
+
 module.exports = {
   createRequestValidation,
   rejectRequestValidation,
@@ -237,5 +299,9 @@ module.exports = {
   updateStatusValidation,
   cancelRequestValidation,
   createRatingValidation,
-  getRequestValidation
+  getRequestValidation,
+  priceOfferValidation,
+  priceResponseValidation,
+  priceCounterValidation,
+  providerPriceResponseValidation
 };

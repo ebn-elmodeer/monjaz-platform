@@ -63,7 +63,28 @@ const updateProviderVerificationValidation = [
     .notEmpty()
     .withMessage('حالة التحقق مطلوبة')
     .isIn(['approved', 'rejected'])
-    .withMessage('حالة التحقق يجب أن تكون: approved أو rejected')
+    .withMessage('حالة التحقق يجب أن تكون: approved أو rejected'),
+  body('rejectionReason')
+    .optional()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('سبب الرفض لا يتجاوز 500 حرف'),
+  body('verificationNotes')
+    .optional()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('ملاحظات التحقق لا تتجاوز 500 حرف')
+];
+
+const settleDebtValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف المديونية غير صحيح'),
+  body('notes')
+    .optional()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('الملاحظة لا تتجاوز 500 حرف')
 ];
 
 module.exports = {
@@ -74,5 +95,6 @@ module.exports = {
   statusFilterValidation,
   verificationStatusFilterValidation,
   updateUserStatusValidation,
-  updateProviderVerificationValidation
+  updateProviderVerificationValidation,
+  settleDebtValidation
 };

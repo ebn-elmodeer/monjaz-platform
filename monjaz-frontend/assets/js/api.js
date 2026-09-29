@@ -93,7 +93,23 @@
           password: d.password, confirmPassword: d.confirmPassword,
           experienceYears: Number(d.experienceYears), serviceIds: d.serviceIds,
           serviceAreas: d.serviceAreas, inspectionFee: Number(d.inspectionFee), bio: d.bio || "",
+          nationalId: d.nationalId || undefined,
+          walletType: d.walletType || undefined,
+          walletNumber: d.walletNumber || undefined,
         }),
+      }).then(parse);
+    },
+    uploadVerificationDocs({ nationalId, walletType, walletNumber, idFront, idBack, selfie, portfolio = [] }) {
+      const fd = new FormData();
+      if (nationalId) fd.append("nationalId", nationalId);
+      if (walletType) fd.append("walletType", walletType);
+      if (walletNumber) fd.append("walletNumber", walletNumber);
+      if (idFront) fd.append("idFront", idFront);
+      if (idBack) fd.append("idBack", idBack);
+      if (selfie) fd.append("selfie", selfie);
+      (portfolio || []).slice(0, 3).forEach((f) => fd.append("portfolio", f));
+      return fetch(base() + "/providers/me/verification-docs", {
+        method: "PATCH", headers: authHeaders(false), body: fd,
       }).then(parse);
     },
     login(phone, password) {
@@ -196,14 +212,15 @@
     },
 
     /* ---------- Requests ---------- */
-    // الباك أند يستقبل multipart: providerId, serviceId, description, address(JSON string), preferredTime(JSON string), images[]
-    createRequest({ providerId, serviceId, description, address, preferredTime, imageFiles = [] }) {
+    // الباك أند يستقبل multipart: providerId, serviceId, description, address(JSON string), preferredTime(JSON string), images[] + paymentMethod
+    createRequest({ providerId, serviceId, description, address, preferredTime, imageFiles = [], paymentMethod = "cash" }) {
       const fd = new FormData();
       fd.append("providerId", providerId);
       fd.append("serviceId", serviceId);
       fd.append("description", description);
       fd.append("address", JSON.stringify(address));
       fd.append("preferredTime", JSON.stringify(preferredTime));
+      fd.append("paymentMethod", paymentMethod === "wallet" ? "wallet" : "cash");
       (imageFiles || []).slice(0, 3).forEach((f) => fd.append("images", f));
       return fetch(base() + "/requests", {
         method: "POST", headers: authHeaders(false), body: fd,
@@ -239,6 +256,71 @@
     createRating(id, rating, comment) {
       return fetch(base() + "/requests/" + id + "/rating", {
         method: "POST", headers: authHeaders(), body: JSON.stringify({ rating: Number(rating), comment: comment || "" }),
+      }).then(parse);
+    },
+    // اتفاق السعر بعد المعاينة + ضمان المحفظة
+    offerPrice(id, agreedPrice, reason) {
+      return fetch(base() + "/requests/" + id + "/price-offer", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify({ agreedPrice: Number(agreedPrice), reason: reason || undefined }),
+      }).then(parse);
+    },
+    respondPrice(id, accept, reason) {
+      return fetch(base() + "/requests/" + id + "/price-response", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ accept: !!accept, reason: reason || undefined }),
+      }).then(parse);
+    },
+    counterPrice(id, price, reason) {
+      return fetch(base() + "/requests/" + id + "/price-counter", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify({ price: Number(price), reason: reason || undefined }),
+      }).then(parse);
+    },
+    providerRespondPrice(id, accept, reason) {
+      return fetch(base() + "/requests/" + id + "/price-provider-response", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ accept: !!accept, reason: reason || undefined }),
+      }).then(parse);
+    },
+    uploadPaymentReceipt(id, file) {
+      const fd = new FormData();
+      fd.append("receipt", file);
+      return fetch(base() + "/requests/" + id + "/pay", {
+        method: "POST", headers: authHeaders(false), body: fd,
+      }).then(parse);
+    },
+    adminConfirmPayment(id) {
+      return fetch(base() + "/requests/" + id + "/payment/confirm", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
+    adminReleasePayment(id) {
+      return fetch(base() + "/requests/" + id + "/payment/release", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
+    adminRefundPayment(id) {
+      return fetch(base() + "/requests/" + id + "/payment/refund", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
+    uploadInspectionReceipt(id, file) {
+      const fd = new FormData();
+      fd.append("receipt", file);
+      return fetch(base() + "/requests/" + id + "/inspection-pay", {
+        method: "POST", headers: authHeaders(false), body: fd,
+      }).then(parse);
+    },
+    adminConfirmInspection(id) {
+      return fetch(base() + "/requests/" + id + "/inspection/confirm", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
+    adminReleaseInspection(id) {
+      return fetch(base() + "/requests/" + id + "/inspection/release", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
+    adminRefundInspection(id) {
+      return fetch(base() + "/requests/" + id + "/inspection/refund", {
+        method: "PATCH", headers: authHeaders(),
       }).then(parse);
     },
 
@@ -296,10 +378,26 @@
     adminGetProviders(q = {}) {
       return fetch(base() + "/admin/providers" + qs(q), { headers: authHeaders(false) }).then(parse);
     },
-    adminVerifyProvider(id, verificationStatus) {
+    adminVerifyProvider(id, verificationStatus, extra = {}) {
       return fetch(base() + "/admin/providers/" + id + "/verification", {
-        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ verificationStatus }),
+        method: "PATCH", headers: authHeaders(),
+        body: JSON.stringify({
+          verificationStatus,
+          rejectionReason: extra.rejectionReason || undefined,
+          verificationNotes: extra.verificationNotes || undefined,
+        }),
       }).then(parse);
+    },
+    adminGetLedger(q = {}) {
+      return fetch(base() + "/admin/ledger" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    adminSettleDebt(id, notes) {
+      return fetch(base() + "/admin/ledger/" + id + "/settle", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ notes: notes || undefined }),
+      }).then(parse);
+    },
+    getMyDebt() {
+      return fetch(base() + "/providers/me/debt", { headers: authHeaders(false) }).then(parse);
     },
     adminCreateService(d) {
       return fetch(base() + "/services", {

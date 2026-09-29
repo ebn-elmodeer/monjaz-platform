@@ -14,7 +14,8 @@ const createRequest = async (req, res) => {
       description: req.body.description,
       images: images,
       address: JSON.parse(req.body.address),
-      preferredTime: JSON.parse(req.body.preferredTime)
+      preferredTime: JSON.parse(req.body.preferredTime),
+      paymentMethod: req.body.paymentMethod === 'wallet' ? 'wallet' : 'cash'
     };
     
     const request = await requestService.createRequest(customerId, requestData);
@@ -98,7 +99,8 @@ const acceptRequest = async (req, res) => {
   } catch (error) {
     if (error.message.includes('غير موجود') || 
         error.message.includes('صلاحية') ||
-        error.message.includes('ليس في حالة انتظار')) {
+        error.message.includes('ليس في حالة انتظار') ||
+        error.message.includes('رسوم الكشف')) {
       return res.status(error.message.includes('غير موجود') ? 404 : 409).json({
         success: false,
         message: error.message
@@ -232,6 +234,137 @@ const createRating = async (req, res) => {
   }
 };
 
+const offerPrice = async (req, res) => {
+  try {
+    const request = await requestService.offerPrice(req.params.id, req.user.userId, req.body.agreedPrice, req.body.reason);
+    res.json({ success: true, message: 'تم إرسال عرض السعر للعميل', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    console.error('Offer price error:', error);
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const respondPrice = async (req, res) => {
+  try {
+    const accept = req.body.accept === true || req.body.accept === 'true';
+    const request = await requestService.respondPrice(req.params.id, req.user.userId, accept, req.body.reason);
+    res.json({ success: true, message: accept ? 'تمت الموافقة على السعر' : 'تم رفض السعر', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    console.error('Respond price error:', error);
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const uploadReceipt = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(422).json({ success: false, message: 'أرفق صورة إيصال التحويل' });
+    }
+    const request = await requestService.uploadPaymentReceipt(req.params.id, req.user.userId, req.file.filename);
+    res.json({ success: true, message: 'تم إرسال الإيصال بانتظار تأكيد المنصة', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    console.error('Upload receipt error:', error);
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const counterPrice = async (req, res) => {
+  try {
+    const request = await requestService.counterPrice(req.params.id, req.user.userId, req.body.price, req.body.reason);
+    res.json({ success: true, message: 'تم إرسال مساومتك للفني', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const providerRespondPrice = async (req, res) => {
+  try {
+    const accept = req.body.accept === true || req.body.accept === 'true';
+    const request = await requestService.providerRespondPrice(req.params.id, req.user.userId, accept, req.body.reason);
+    res.json({ success: true, message: accept ? 'وافقت على سعر العميل' : 'رفضت مساومة العميل', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const confirmPayment = async (req, res) => {
+  try {
+    const request = await requestService.confirmPayment(req.params.id);
+    res.json({ success: true, message: 'تم حجز المبلغ عند المنصة', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const releasePayment = async (req, res) => {
+  try {
+    const request = await requestService.releasePayment(req.params.id);
+    res.json({ success: true, message: 'تم تحويل مستحقات الفني', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const refundPayment = async (req, res) => {
+  try {
+    const request = await requestService.refundPayment(req.params.id);
+    res.json({ success: true, message: 'تم استرداد المبلغ للعميل', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const uploadInspectionReceipt = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(422).json({ success: false, message: 'أرفق صورة إيصال تحويل الكشف' });
+    }
+    const request = await requestService.uploadInspectionReceipt(req.params.id, req.user.userId, req.file.filename);
+    res.json({ success: true, message: 'تم إرسال إيصال الكشف بانتظار تأكيد المنصة', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const confirmInspectionPayment = async (req, res) => {
+  try {
+    const request = await requestService.confirmInspectionPayment(req.params.id);
+    res.json({ success: true, message: 'تم حجز رسوم الكشف', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const releaseInspectionPayment = async (req, res) => {
+  try {
+    const request = await requestService.releaseInspectionPayment(req.params.id);
+    res.json({ success: true, message: 'تم تحويل الكشف كاملًا للفني', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const refundInspectionPayment = async (req, res) => {
+  try {
+    const request = await requestService.refundInspectionPayment(req.params.id);
+    res.json({ success: true, message: 'تم استرداد الكشف للعميل', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   createRequest,
   getMyRequests,
@@ -240,5 +373,17 @@ module.exports = {
   rejectRequest,
   updateRequestStatus,
   cancelRequest,
-  createRating
+  createRating,
+  offerPrice,
+  respondPrice,
+  counterPrice,
+  providerRespondPrice,
+  uploadInspectionReceipt,
+  confirmInspectionPayment,
+  releaseInspectionPayment,
+  refundInspectionPayment,
+  uploadReceipt,
+  confirmPayment,
+  releasePayment,
+  refundPayment
 };
