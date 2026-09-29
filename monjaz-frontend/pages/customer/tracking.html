@@ -35,12 +35,13 @@
 <div class="input-group"><input id="msgIn" class="form-control" placeholder="اكتب رسالة..."><button id="sendMsg" class="btn btn-primary">إرسال</button></div>
 <div class="small text-muted mt-1" id="sockState">غير متصل بالمحادثة الفورية</div>
 </div>
-<div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary"></i><div class="small">دعم مُنجَز 24/7 — 19xxx</div></div>
+<div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary"></i><div class="small mb-2">دعم مُنجَز 24/7 — كلمنا واتساب</div><a id="waSupport" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> واتساب الدعم</a></div>
 </div></div>
 </div></div>
 <script src="../../assets/js/config.js"></script>
 <script src="../../assets/js/api.js"></script>
 <script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/realtime.js"></script>
 <script>
 (function () {
   const me = AuthManager.requireAuth(["customer", "provider", "admin"]);
@@ -58,6 +59,7 @@
     document.getElementById("loader").classList.add("d-none");
     document.getElementById("box").classList.remove("d-none");
     document.getElementById("reqNo").innerText = "طلب " + Mnjz.shortId(x._id);
+    document.getElementById("waSupport").href = CONFIG.waLink("عندي استفسار عن طلب " + Mnjz.shortId(x._id));
     document.getElementById("statusLine").innerHTML = statusBadge(x.status);
     if (["PENDING", "ACCEPTED", "ON_THE_WAY"].includes(x.status)) document.getElementById("cancelBtn").classList.remove("d-none");
     if (x.status === "COMPLETED") { const rb = document.getElementById("rateBtn"); rb.classList.remove("d-none"); rb.href = "rating-review.html?id=" + x._id; }

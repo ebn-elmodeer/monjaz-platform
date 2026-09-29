@@ -57,4 +57,14 @@ notificationSchema.virtual('id').get(function() {
 notificationSchema.set('toJSON', { virtuals: true });
 notificationSchema.set('toObject', { virtuals: true });
 
+// أي تنبيه يُحفظ يتبث لحظيًا لصاحبه عبر السوكيت (غرفة user:<id>)
+notificationSchema.post('save', function (doc) {
+  try {
+    const { notifyUser } = require('../sockets/notify');
+    notifyUser(doc.userId && doc.userId.toString(), doc.toObject ? doc.toObject() : doc);
+  } catch (e) {
+    console.error('notification broadcast error:', e.message);
+  }
+});
+
 module.exports = mongoose.model('Notification', notificationSchema);

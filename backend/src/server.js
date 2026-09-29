@@ -5,6 +5,7 @@ const { createServer } = require('http');
 const { Server } = require('socket.io');
 const socketAuthMiddleware = require('./middleware/socket.auth.middleware');
 const { joinConversation, leaveConversation, sendMessage } = require('./sockets/chat.socket');
+const { setIO } = require('./sockets/notify');
 
 const startServer = async () => {
   await connectDB();
@@ -30,10 +31,14 @@ const startServer = async () => {
 
   // Socket.IO authentication middleware
   io.use(socketAuthMiddleware);
+  setIO(io);
 
   // Socket.IO connection handling
   io.on('connection', (socket) => {
     console.log(`Socket connected: ${socket.id} (user: ${socket.user.userId}, role: ${socket.user.role})`);
+
+    // غرفة التنبيهات الخاصة بالمستخدم — يستقبل notification:new لحظيًا
+    try { socket.join(`user:${socket.user.userId}`); } catch (e) {}
 
     // Join conversation
     socket.on('conversation:join', async (data, callback) => {

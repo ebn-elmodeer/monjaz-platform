@@ -48,14 +48,17 @@
 <div class="col-md-4"><div class="monjaz-card text-center h-100"><i class="fa-solid fa-star text-primary fs-3"></i><b class="d-block mt-2">تقييمات حقيقية</b><p class="small text-muted mb-0">من عملاء نفذوا الخدمة فعلًا</p></div></div>
 <div class="col-md-4"><div class="monjaz-card text-center h-100"><i class="fa-solid fa-money-bill-wave text-primary fs-3"></i><b class="d-block mt-2">سعر محدد ودفع كاش</b><p class="small text-muted mb-0">رسوم المعاينة معلنة مقدمًا</p></div></div>
 </div>
-<div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary fs-3"></i><b class="d-block mt-1">تحتاج مساعدة؟</b><p class="text-muted small mb-0">فريق الدعم متاح على مدار الساعة — 19xxx</p></div>
+<div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary fs-3"></i><b class="d-block mt-1">تحتاج مساعدة؟</b><p class="text-muted small mb-2">فريق الدعم متاح على مدار الساعة — كلمنا واتساب</p><a id="waHome" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> واتساب الدعم</a></div>
 </div>
 <script src="../../assets/js/config.js"></script>
 <script src="../../assets/js/api.js"></script>
 <script src="../../assets/js/auth.js"></script>
+<script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
+<script src="../../assets/js/realtime.js"></script>
 <script>
 (function () {
   var u = AuthManager.requireAuth(["customer"]);
+  document.getElementById("waHome").href = CONFIG.waLink("أحتاج مساعدة في منصة مُنجَز");
   if (u) {
     document.getElementById("uName").innerText = u.name;
     document.getElementById("navAvatar").innerHTML = avatarHtml(u.name, u.profileImage);
@@ -94,8 +97,7 @@
     var unread = (r.data.notifications || []).filter(function (n) { return !n.isRead; }).length;
     document.getElementById("statNotif").innerText = unread;
   }).catch(function () { document.getElementById("statNotif").innerText = "—"; });
-  ApiService.getMe().then(function (r) {
-    var me = r.data.user;
+  ApiService.getMe().then(function (r) {    var me = r.data.user;
     AuthManager.setUser(me);
     document.getElementById("dashAvatar").innerHTML = avatarHtml(me.name, me.profileImage);
     document.getElementById("navAvatar").innerHTML = avatarHtml(me.name, me.profileImage);
