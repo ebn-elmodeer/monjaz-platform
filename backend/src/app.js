@@ -43,6 +43,8 @@ app.use(cors({
   origin: (origin, callback) => {
     // No origin (file://, Postman, curl, mobile apps) — allow
     if (!origin) return callback(null, true);
+    // Capacitor app WebView origin — allow always (auth is via JWT, not origin)
+    if (/^capacitor:\/\/localhost/.test(origin)) return callback(null, true);
     // In development allow any localhost / 127.0.0.1 port (VS Code Live Server, serve, file preview, etc.)
     if (config.nodeEnv === 'development' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
       return callback(null, true);
