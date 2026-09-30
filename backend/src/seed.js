@@ -49,7 +49,20 @@ function dummyReceipt(name) {
     admin = await User.create({ name: 'إدارة مُنجَز', phone: '01000000001', passwordHash: await hashPassword('admin123'), role: 'admin', status: 'active' });
   }
 
-  // 3. خدمة فعالة
+  // 3. خدمات أساسية (تُبنى تلقائيًا لو الداتا فاضية — مهم لأول نشر سحابي)
+  const baseServices = [
+    { name: 'سباكة', description: 'إصلاح التسريبات والأحواض والمحابس والمواسير', icon: '🔧' },
+    { name: 'كهرباء', description: 'إصلاح الأعطال الكهربائية والتركيبات والإضاءة', icon: '⚡' },
+    { name: 'تكييف', description: 'تركيب وصيانة وشحن أجهزة التكييف', icon: '❄️' },
+    { name: 'نجارة', description: 'إصلاح الأبواب والشبابيك والأثاث', icon: '🪚' },
+    { name: 'تنظيف', description: 'تنظيف الشقق والمفروشات', icon: '🧹' },
+    { name: 'دهانات', description: 'دهانات ونقاشة الشقق والتشطيبات', icon: '🎨' },
+    { name: 'أجهزة منزلية', description: 'إصلاح الغسالات والثلاجات والبوتاجازات', icon: '🔌' },
+    { name: 'صيانة عامة', description: 'صيانة عامة وإصلاحات متنوعة بالمنزل', icon: '🛠️' },
+  ];
+  for (const s of baseServices) {
+    await Service.updateOne({ name: s.name }, { $setOnInsert: { ...s, isActive: true } }, { upsert: true });
+  }
   const svc = await Service.findOne({ isActive: true });
   if (!svc) throw new Error('مفيش خدمات مفعلة — ضيف خدمة من لوحة الأدمن الأول');
 
