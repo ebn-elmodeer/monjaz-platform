@@ -45,7 +45,7 @@ const passwordResetRateLimiter = rateLimit({
 // General API rate limiter
 const apiRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: isDev ? 1000 : 100,
+  max: isDev ? 1000 : 300,
   message: {
     success: false,
     message: 'طلبات كثيرة جداً، يرجى المحاولة لاحقاً'

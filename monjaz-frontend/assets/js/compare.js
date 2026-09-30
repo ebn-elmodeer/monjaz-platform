@@ -5,11 +5,11 @@ class CompareManager {
   }
   static addProvider(p) {
     const list = this.getSelectedProviders();
-    if (list.length >= 3) { toast("يمكن مقارنة 3 مقدمي خدمة كحد أقصى.", "error"); return false; }
-    if (list.some((x) => String(x._id || x.id) === String(p._id || p.id))) { toast("هذا الفني موجود بالفعل في المقارنة.", "info"); return false; }
+    if (list.length >= 3) { toast(t("cmp_max"), "error"); return false; }
+    if (list.some((x) => String(x._id || x.id) === String(p._id || p.id))) { toast(t("cmp_dup"), "info"); return false; }
     list.push({ _id: String(p._id || p.id), name: p.name, experienceYears: p.experienceYears, inspectionFee: p.inspectionFee, rating: p.rating ?? p.averageRating ?? 0, reviewsCount: p.reviewsCount, availability: p.availability, serviceAreas: p.serviceAreas || [] });
     localStorage.setItem(CONFIG.COMPARE_KEY, JSON.stringify(list));
-    toast("تمت إضافة " + p.name + " للمقارنة.");
+    toast(t("cmp_added") + " " + p.name);
     document.querySelectorAll("#compareCount").forEach((el) => (el.innerText = list.length));
     return true;
   }

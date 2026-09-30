@@ -1,33 +1,33 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مرحبًا بعودتك — مُنجَز</title>
+<title data-i18n="lg_title">مرحبًا بعودتك — مُنجَز</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="../../assets/css/style.css"></head>
 <body>
 <nav class="navbar bg-white border-bottom"><div class="container">
-<a class="navbar-brand d-flex align-items-center gap-2" href="../../index.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
-<span class="small text-muted">القاهرة والجيزة • دعم 19xxx</span></div></nav>
+<a class="navbar-brand d-flex align-items-center gap-2" href="../../index.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word" data-i18n="app_name">مُنجَز</span></a>
+<span class="small text-muted" data-i18n="lg_city">القاهرة والجيزة • دعم 19xxx</span></div></nav>
 <div class="container py-5"><div class="monjaz-card mx-auto" style="max-width:560px">
 <div class="text-center mb-3">
 <div class="logo-mark mx-auto mb-2" style="width:52px;height:52px;font-size:26px"><i class="fa-solid fa-check-double"></i></div>
-<h4 class="fw-bold">مرحبًا بعودتك 👋</h4>
-<p class="text-muted small">سجّل الدخول برقم هاتفك — مثال: 01000000000</p></div>
+<h4 class="fw-bold" data-i18n="lg_hello">مرحبًا بعودتك 👋</h4>
+<p class="text-muted small" data-i18n="lg_sub">سجّل الدخول برقم هاتفك — مثال: 01000000000</p></div>
 <div id="loginAlert" class="alert alert-danger d-none"></div>
 <form id="loginForm">
-<div class="mb-3"><label class="form-label fw-bold">رقم الهاتف</label>
+<div class="mb-3"><label class="form-label fw-bold" data-i18n="lg_phone">رقم الهاتف</label>
 <div class="input-group"><span class="input-group-text" dir="ltr">+20</span><input id="phone" class="form-control" dir="ltr" placeholder="01000000000" required pattern="01[0-9]{9}"></div></div>
-<div class="mb-2"><label class="form-label fw-bold">كلمة المرور</label>
+<div class="mb-2"><label class="form-label fw-bold" data-i18n="lg_pass">كلمة المرور</label>
 <div class="input-group"><input id="password" type="password" class="form-control" required><button type="button" class="btn btn-outline-secondary" onclick="var i=document.getElementById('password');i.type=i.type==='password'?'text':'password'"><i class="fa-solid fa-eye"></i></button></div></div>
 <div class="d-flex justify-content-between align-items-center mb-3">
-<div class="form-check"><input class="form-check-input" type="checkbox" id="rememberMe" checked><label class="form-check-label small" for="rememberMe">تذكرني على هذا الجهاز</label></div>
-<a href="forgot-password.html" class="small text-decoration-none fw-bold">نسيت كلمة المرور؟</a></div>
-<button id="btn" class="btn btn-primary w-100 py-2">تسجيل الدخول ←</button>
+<div class="form-check"><input class="form-check-input" type="checkbox" id="rememberMe" checked><label class="form-check-label small" for="rememberMe" data-i18n="lg_remember">تذكرني على هذا الجهاز</label></div>
+<a href="forgot-password.html" class="small text-decoration-none fw-bold" data-i18n="lg_forgot">نسيت كلمة المرور؟</a></div>
+<button id="btn" class="btn btn-primary w-100 py-2" data-i18n="lg_btn">تسجيل الدخول ←</button>
 </form>
-<div class="d-flex justify-content-center gap-3 mt-3 small text-muted"><span><i class="fa-solid fa-lock text-success"></i> اتصال مشفر وآمن</span><span><i class="fa-solid fa-circle-check text-success"></i> منصة معتمدة</span></div>
-<p class="text-center small mt-3 mb-0">ليس لديك حساب؟ <a href="register-customer.html" class="fw-bold text-decoration-none">إنشاء حساب جديد</a></p>
+<div class="d-flex justify-content-center gap-3 mt-3 small text-muted"><span><i class="fa-solid fa-lock text-success"></i> <span data-i18n="lg_secure">اتصال مشفر وآمن</span></span><span><i class="fa-solid fa-circle-check text-success"></i> <span data-i18n="lg_trusted">منصة معتمدة</span></span></div>
+<p class="text-center small mt-3 mb-0"><span data-i18n="lg_no_acc">ليس لديك حساب؟</span> <a href="register-customer.html" class="fw-bold text-decoration-none" data-i18n="lg_new_acc">إنشاء حساب جديد</a></p>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../../assets/js/config.js"></script>
@@ -45,7 +45,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     const res = await ApiService.login(phone, password);
     const user = res.data.user;
     AuthManager.saveSession(res.data.token, user, document.getElementById("rememberMe").checked);
-    toast("مرحبًا بعودتك");
+    toast(t("lg_welcome"));
     if (user.role === "admin") location.href = "../admin/dashboard.html";
     else if (user.role === "provider") {
       try {

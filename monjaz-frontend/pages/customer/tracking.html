@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>متابعة الطلب — مُنجَز</title>
+<title data-i18n="tr_title">متابعة الطلب — مُنجَز</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
@@ -9,33 +9,33 @@
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script></head>
 <body>
 <nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
-<a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
-<a href="request-history.html" class="btn btn-sm btn-outline-secondary">← قائمة طلباتي</a></div></nav>
+<a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word" data-i18n="app_name">مُنجَز</span></a>
+<a href="request-history.html" class="btn btn-sm btn-outline-secondary" data-i18n="tr_my_reqs">← قائمة طلباتي</a></div></nav>
 <div class="container py-4" style="max-width:1100px">
 <div id="freshBox"></div>
-<div id="loader" class="text-center py-5"><div class="spinner-border text-primary"></div><p class="text-muted">جاري تحميل الطلب...</p></div>
+<div id="loader" class="text-center py-5"><div class="spinner-border text-primary"></div><p class="text-muted" data-i18n="tr_loading">جاري تحميل الطلب...</p></div>
 <div id="box" class="d-none">
 <div class="monjaz-card mb-3" style="border-right:4px solid var(--emerald)">
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-<div><b id="reqNo">—</b> <span class="verified-pill"><span class="avail-dot"></span> خدمة نشطة الآن</span><div class="small text-muted">تحديث مباشر لحالة الفني</div></div>
+<div><b id="reqNo">—</b> <span class="verified-pill"><span class="avail-dot"></span> <span data-i18n="tr_active">خدمة نشطة الآن</span></span><div class="small text-muted" data-i18n="tr_live">تحديث مباشر لحالة الفني</div></div>
 <div id="statusLine"></div></div></div>
-<div class="monjaz-card mb-3"><h6 class="fw-bold mb-3">مراحل تنفيذ الطلب</h6><div id="timeline" class="stepper"></div><div id="rejectBox"></div>
-<div class="d-flex gap-2 mt-3 flex-wrap"><button id="cancelBtn" class="btn btn-outline-danger btn-sm d-none">إلغاء الطلب</button>
-<a id="rateBtn" class="btn btn-primary btn-sm d-none">قيّم الخدمة الآن ←</a></div></div>
+<div class="monjaz-card mb-3"><h6 class="fw-bold mb-3" data-i18n="tr_steps">مراحل تنفيذ الطلب</h6><div id="timeline" class="stepper"></div><div id="rejectBox"></div>
+<div class="d-flex gap-2 mt-3 flex-wrap"><button id="cancelBtn" class="btn btn-outline-danger btn-sm d-none" data-i18n="tr_cancel">إلغاء الطلب</button>
+<a id="rateBtn" class="btn btn-primary btn-sm d-none" data-i18n="tr_rate">قيّم الخدمة الآن ←</a></div></div>
 <div class="row g-3">
 <div class="col-md-7">
 <div class="monjaz-card mb-3"><div id="techCard"></div></div>
 <div class="monjaz-card mb-3" id="payBox"></div>
-<div class="monjaz-card"><h6 class="fw-bold">تفاصيل طلب الصيانة</h6><div id="details" class="small"></div></div>
+<div class="monjaz-card"><h6 class="fw-bold" data-i18n="tr_details">تفاصيل طلب الصيانة</h6><div id="details" class="small"></div></div>
 </div>
 <div class="col-md-5">
 <div class="monjaz-card mb-3">
-<h6 class="fw-bold"><i class="fa-solid fa-comments text-primary"></i> المحادثة مع الفني</h6>
+<h6 class="fw-bold"><i class="fa-solid fa-comments text-primary"></i> <span data-i18n="tr_chat">المحادثة مع الفني</span></h6>
 <div id="msgs" style="max-height:300px;overflow-y:auto" class="mb-2 d-flex flex-column gap-2"></div>
-<div class="input-group"><input id="msgIn" class="form-control" placeholder="اكتب رسالة..."><button id="sendMsg" class="btn btn-primary">إرسال</button></div>
-<div class="small text-muted mt-1" id="sockState">غير متصل بالمحادثة الفورية</div>
+<div class="input-group"><input id="msgIn" class="form-control" data-i18n-ph="tr_msg_ph" placeholder="اكتب رسالة..."><button id="sendMsg" class="btn btn-primary" data-i18n="tr_send">إرسال</button></div>
+<div class="small text-muted mt-1" id="sockState" data-i18n="tr_sock_off">غير متصل بالمحادثة الفورية</div>
 </div>
-<div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary"></i><div class="small mb-2">دعم مُنجَز 24/7 — كلمنا واتساب</div><a id="waSupport" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> واتساب الدعم</a></div>
+<div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary"></i><div class="small mb-2" data-i18n="tr_support">دعم مُنجَز 24/7 — كلمنا واتساب</div><a id="waSupport" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span data-i18n="tr_wa">واتساب الدعم</span></a></div>
 </div></div>
 </div></div>
 <script src="../../assets/js/config.js"></script>
@@ -48,109 +48,111 @@
   const qs = new URLSearchParams(location.search);
   const id = qs.get("id");
   const STEPS = ["PENDING", "ACCEPTED", "ON_THE_WAY", "ARRIVED", "STARTED", "COMPLETED"];
-  const STEP_AR = { PENDING: "تأكيد الطلب", ACCEPTED: "قبول الفني", ON_THE_WAY: "في الطريق", ARRIVED: "وصل الموقع", STARTED: "جاري العمل", COMPLETED: "تم الإنجاز" };
+  const STEP_AR = {};
+  t("tr_step_names").split("|").forEach(function (n, i) { STEP_AR[STEPS[i]] = n; });
   let conversationId = null, socket = null;
   if (qs.get("fresh") === "1") {
-    document.getElementById("freshBox").innerHTML = '<div class="alert alert-success text-center"><i class="fa-solid fa-circle-check fs-4"></i><h5 class="fw-bold mt-1">تم إرسال طلبك بنجاح!</h5><div class="small">الفني بانتظار الاطلاع والموافقة — متوسط الرد 4-8 دقائق</div></div>';
+    document.getElementById("freshBox").innerHTML = '<div class="alert alert-success text-center"><i class="fa-solid fa-circle-check fs-4"></i><h5 class="fw-bold mt-1">' + t("tr_fresh_t") + '</h5><div class="small">' + t("tr_fresh_d") + "</div></div>";
   }
-  if (!id) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">معرف الطلب مفقود</div>'; return; }
+  if (!id) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + t("tr_no_id") + "</div>"; return; }
   ApiService.getRequestById(id).then(function (r) {
     const x = r.data;
     document.getElementById("loader").classList.add("d-none");
     document.getElementById("box").classList.remove("d-none");
-    document.getElementById("reqNo").innerText = "طلب " + Mnjz.shortId(x._id);
-    document.getElementById("waSupport").href = CONFIG.waLink("عندي استفسار عن طلب " + Mnjz.shortId(x._id));
+    document.getElementById("reqNo").innerText = t("tr_req") + Mnjz.shortId(x._id);
+    document.getElementById("waSupport").href = CONFIG.waLink(t("tr_wa_q") + Mnjz.shortId(x._id));
     document.getElementById("statusLine").innerHTML = statusBadge(x.status);
     if (["PENDING", "ACCEPTED", "ON_THE_WAY"].includes(x.status)) document.getElementById("cancelBtn").classList.remove("d-none");
     if (x.status === "COMPLETED") { const rb = document.getElementById("rateBtn"); rb.classList.remove("d-none"); rb.href = "rating-review.html?id=" + x._id; }
-    if (x.status === "REJECTED") document.getElementById("rejectBox").innerHTML = '<div class="alert alert-warning mt-3">اعتذر مقدم الخدمة عن قبول الطلب.' + (x.rejectionReason ? "<br>السبب: " + x.rejectionReason : "") + '<br><a class="btn btn-sm btn-primary mt-2" href="providers.html">البحث عن فني آخر — بيانات طلبك محفوظة</a> <a class="btn btn-sm btn-outline-secondary mt-2" href="request-history.html">سجل طلباتي</a></div>';
+    if (x.status === "REJECTED") document.getElementById("rejectBox").innerHTML = '<div class="alert alert-warning mt-3">' + t("tr_rejected") + (x.rejectionReason ? "<br>" + t("tr_reason") + x.rejectionReason : "") + '<br><a class="btn btn-sm btn-primary mt-2" href="providers.html">' + t("tr_other") + '</a> <a class="btn btn-sm btn-outline-secondary mt-2" href="request-history.html">' + t("tr_history") + "</a></div>";
     const idx = STEPS.indexOf(x.status);
     const pct = idx >= 0 ? Math.round(((idx + 1) / STEPS.length) * 100) : 0;
     document.getElementById("timeline").innerHTML = STEPS.map(function (s, i) {
       const cls = (x.status === "REJECTED" || x.status === "CANCELLED") ? "step-todo" : (idx >= 0 && i < idx) ? "step-done" : (idx === i ? "step-active" : "step-todo");
       return '<div class="step-item ' + (idx >= 0 && i <= idx ? "done" : "") + '"><span class="step-dot ' + cls + '">' + (idx >= 0 && i < idx ? "✓" : (i + 1)) + '</span><div class="step-label">' + STEP_AR[s] + "</div></div>";
-    }).join("") + '<div class="small text-muted mt-2">التقدم: ' + pct + '%</div>';
+    }).join("") + '<div class="small text-muted mt-2">' + t("tr_progress") + pct + '%</div>';
     const prov = x.providerId || {};
     document.getElementById("techCard").innerHTML = '<div class="d-flex gap-2 align-items-center">' + avatarHtml(prov.name, null) +
       "<div><b>" + (prov.name || "") + '</b><br><span class="small text-muted" dir="ltr">' + (prov.phone || "") + "</span></div>" +
-      (prov.phone ? '<a class="btn btn-sm btn-outline-primary ms-auto" href="tel:' + prov.phone + '"><i class="fa-solid fa-phone"></i> اتصال</a>' : "") + "</div>";
-    document.getElementById("details").innerHTML = "الخدمة: <b>" + ((x.serviceId && x.serviceId.name) || "") + "</b><br>الوصف: " + x.description +
-      "<br>العنوان: " + [x.address.governorate, x.address.city, x.address.area, x.address.street, x.address.building].filter(Boolean).join(" - ") +
-      "<br>الموعد: " + new Date(x.preferredTime.date).toLocaleDateString("ar-EG") + " (" + x.preferredTime.timeFrom + "-" + x.preferredTime.timeTo + ")" +
-      "<br>الكشف: <b>" + x.inspectionFee + " ج.م — نقدًا</b>" +
+      (prov.phone ? '<a class="btn btn-sm btn-outline-primary ms-auto" href="tel:' + prov.phone + '"><i class="fa-solid fa-phone"></i> ' + t("tr_call") + "</a>" : "") + "</div>";
+    document.getElementById("details").innerHTML = t("tr_svc") + "<b>" + ((x.serviceId && x.serviceId.name) || "") + "</b><br>" + t("tr_desc") + x.description +
+      "<br>" + t("tr_addr") + [x.address.governorate, x.address.city, x.address.area, x.address.street, x.address.building].filter(Boolean).join(" - ") +
+      "<br>" + t("tr_time") + new Date(x.preferredTime.date).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US") + " (" + x.preferredTime.timeFrom + "-" + x.preferredTime.timeTo + ")" +
+      "<br>" + t("tr_fee") + "<b>" + x.inspectionFee + " " + t("tr_cash") + "</b>" +
       (x.images && x.images.length ? "<br>" + x.images.map(function (im) { return '<img src="' + Mnjz.imgUrl(im) + '" width="80" height="80" class="rounded border m-1" style="object-fit:cover">'; }).join("") : "");
     renderPay(x);
     document.getElementById("cancelBtn").onclick = async () => {
-      const reason = prompt("سبب الإلغاء (اختياري):") || "";
-      try { await ApiService.cancelRequest(x._id, reason); toast("تم إلغاء الطلب"); location.reload(); }
+      const reason = prompt(t("tr_cancel_p")) || "";
+      try { await ApiService.cancelRequest(x._id, reason); toast(t("tr_cancelled")); location.reload(); }
       catch (e) { toast(e.message, "error"); }
     };
     return ApiService.getOrCreateConversation(x._id).then(function (c) {
       conversationId = c.data._id;
       return ApiService.getMessages(conversationId);
     }).then(function (m) { renderMsgs(m.data.messages || []); initSocket(); })
-    .catch(function (e) { document.getElementById("msgs").innerHTML = '<span class="text-muted small">تعذر فتح المحادثة: ' + e.message + "</span>"; });
+    .catch(function (e) { document.getElementById("msgs").innerHTML = '<span class="text-muted small">' + t("tr_chat_err") + e.message + "</span>"; });
   }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; });
 
   function renderPay(x) {
     const box = document.getElementById("payBox");
     const isCust = me.role === "customer";
-    let h = "<h6 class='fw-bold'>💰 السعر والدفع</h6>";
-    h += "<div class='small'>طريقة الدفع: <b>" + (x.paymentMethod === "wallet" ? "📱 محفظة بضمان المنصة" : "💵 كاش") + "</b></div>";
+    const EG = t("pv_egp");
+    let h = "<h6 class='fw-bold'>" + t("tr_pay_t") + "</h6>";
+    h += "<div class='small'>" + t("tr_method") + "<b>" + (x.paymentMethod === "wallet" ? t("tr_wallet") : t("tr_cash_m")) + "</b></div>";
     // الكشف إجباري محفظة للمنصة مقدمًا — لكل الطلبات
     {
-      const ist = { unpaid: "لم يُدفع بعد", awaiting_confirm: "بانتظار تأكيد المنصة", held: "محجوز عند المنصة ✓", released: "اتحوّل للفني كاملًا بدون عمولة ✓", refunded: "اترد لك" }[x.inspectionPaymentStatus] || x.inspectionPaymentStatus;
-      h += "<div class='alert alert-light border small mt-2 mb-2'>🔍 رسوم الكشف <b>" + x.inspectionFee + " ج.م</b> تُدفع للمنصة مقدمًا (بدون عمولة) — الحالة: <b>" + ist + "</b>" +
-        (x.inspectionReceipt ? " <a target='_blank' href='" + Mnjz.imgUrl(x.inspectionReceipt) + "'>الإيصال 📷</a>" : "") + "</div>";
+      const ist = { unpaid: t("tr_insp_unpaid"), awaiting_confirm: t("tr_insp_wait"), held: t("tr_insp_held"), released: t("tr_insp_rel"), refunded: t("tr_insp_ref") }[x.inspectionPaymentStatus] || x.inspectionPaymentStatus;
+      h += "<div class='alert alert-light border small mt-2 mb-2'>💰 " + t("tr_insp_t") + " <b>" + x.inspectionFee + " " + EG + "</b> " + t("tr_insp_pre") + " <b>" + ist + "</b>" +
+        (x.inspectionReceipt ? " <a target='_blank' href='" + Mnjz.imgUrl(x.inspectionReceipt) + "'>" + t("tr_receipt") + "</a>" : "") + "</div>";
       if (isCust && x.inspectionPaymentStatus === "unpaid" && ["PENDING", "ACCEPTED", "ON_THE_WAY"].includes(x.status)) {
-        h += "<div class='small text-muted'>حوّل الكشف على محفظة المنصة <b dir='ltr'>01000000000</b> ثم ارفع الإيصال (الفني مش هيقبل قبل كده):</div>" +
-          "<div class='input-group mt-2 mb-2'><input id='inspIn' type='file' class='form-control' accept='image/*'><button class='btn btn-primary btn-sm' id='inspBtn'>رفع إيصال الكشف</button></div>";
+        h += "<div class='small text-muted'>" + t("tr_insp_how") + " <b dir='ltr'>01000000000</b> " + t("tr_insp_then") + "</div>" +
+          "<div class='input-group mt-2 mb-2'><input id='inspIn' type='file' class='form-control' accept='image/*'><button class='btn btn-primary btn-sm' id='inspBtn'>" + t("tr_insp_btn") + "</button></div>";
       }
     }
     if (x.priceStatus === "none") {
-      h += "<div class='small text-muted'>السعر النهائي يتحدد بعد المعاينة عند وصول الفني.</div>";
+      h += "<div class='small text-muted'>" + t("tr_price_none") + "</div>";
     } else if (x.priceStatus === "offered" && x.lastOfferBy === "customer") {
-      h += "<div class='alert alert-info small mt-2 mb-2'>عرضك: <b>" + x.agreedPrice + " ج.م</b> عند الفني بانتظار رده ⏳" + (x.priceChangeReason ? "<br>ملاحظتك: " + x.priceChangeReason : "") + "</div>";
+      h += "<div class='alert alert-info small mt-2 mb-2'>" + t("tr_your_offer") + " <b>" + x.agreedPrice + " " + EG + "</b> " + t("tr_waiting") + (x.priceChangeReason ? "<br>" + t("tr_your_note") + x.priceChangeReason : "") + "</div>";
     } else if (x.priceStatus === "offered") {
-      h += "<div class='alert alert-warning small mt-2 mb-2'>الفني عرض: <b>" + x.agreedPrice + " ج.م</b> (عمولة المنصة " + x.platformFee + " ج.م)" + (x.priceChangeReason ? "<br>سبب التعديل: <b>" + x.priceChangeReason + "</b>" : "") + "</div>";
-      if (isCust) h += "<div class='d-flex gap-2 flex-wrap'><button class='btn btn-sm btn-primary' id='payAccept'>موافق ✓</button><button class='btn btn-sm btn-outline-danger' id='payReject'>رفض</button></div>" +
-        "<div class='input-group mt-2'><input id='counterIn' type='number' min='1' class='form-control' placeholder='فاصل بسعر... مثال: 800'><input id='counterNote' class='form-control' placeholder='ملاحظة (اختياري)'><button class='btn btn-warning btn-sm' id='counterBtn'>فاصل 🛒</button></div>";
-      if (x.priceHistory && x.priceHistory.length) h += "<div class='small text-muted mt-1'>سجل الفصال: " + x.priceHistory.map(function (p) { return (p.by === "customer" ? "🧑 أنت: " : "🧑‍🔧 الفني: ") + p.price + " ج.م" + (p.reason ? " (" + p.reason + ")" : ""); }).join(" ← ") + " ← <b>" + x.agreedPrice + " ج.م (حالي)</b></div>";
+      h += "<div class='alert alert-warning small mt-2 mb-2'>" + t("tr_offered") + " <b>" + x.agreedPrice + " " + EG + "</b> (" + t("tr_fee_of") + " " + x.platformFee + " " + EG + ")" + (x.priceChangeReason ? "<br>" + t("tr_change_r") + " <b>" + x.priceChangeReason + "</b>" : "") + "</div>";
+      if (isCust) h += "<div class='d-flex gap-2 flex-wrap'><button class='btn btn-sm btn-primary' id='payAccept'>" + t("tr_accept") + "</button><button class='btn btn-sm btn-outline-danger' id='payReject'>" + t("tr_reject") + "</button></div>" +
+        "<div class='input-group mt-2'><input id='counterIn' type='number' min='1' class='form-control' placeholder='" + t("tr_counter_ph") + "'><input id='counterNote' class='form-control' placeholder='" + t("tr_note_ph") + "'><button class='btn btn-warning btn-sm' id='counterBtn'>" + t("tr_haggle") + "</button></div>";
+      if (x.priceHistory && x.priceHistory.length) h += "<div class='small text-muted mt-1'>" + t("tr_hist") + x.priceHistory.map(function (p) { return (p.by === "customer" ? t("tr_you") : t("tr_tech")) + p.price + " " + EG + (p.reason ? " (" + p.reason + ")" : ""); }).join(" ← ") + " ← <b>" + x.agreedPrice + " " + EG + " " + t("tr_current") + "</b></div>";
     } else if (x.priceStatus === "accepted") {
-      h += "<div class='alert alert-success small mt-2 mb-2'>تم الاتفاق: <b>" + x.agreedPrice + " ج.م</b> — للفني " + x.providerPayout + " + عمولة " + x.platformFee + "</div>";
+      h += "<div class='alert alert-success small mt-2 mb-2'>" + t("tr_agreed") + " <b>" + x.agreedPrice + " " + EG + "</b> " + t("tr_to_tech") + " " + x.providerPayout + " " + t("tr_comm") + " " + x.platformFee + "</div>";
       if (x.paymentMethod === "wallet") {
-        const ps = { unpaid: "بانتظار تحويلك", awaiting_confirm: "بانتظار تأكيد المنصة", held: "محجوز عند المنصة ✓", released: "تم تحويله للفني ✓", refunded: "تم استرداده لك" }[x.paymentStatus] || x.paymentStatus;
-        h += "<div class='small'>حالة المبلغ: <b>" + ps + "</b></div>";
-        if (x.paymentReceipt) h += "<div class='mt-1'><a target='_blank' href='" + Mnjz.imgUrl(x.paymentReceipt) + "'>عرض الإيصال 📷</a></div>";
-        else h += "<div class='small text-muted'>حول على محفظة المنصة <b dir='ltr'>01000000000</b> ثم ارفع سكرين شوت:</div>";
-        if (isCust && x.paymentStatus === "unpaid") h += "<div class='input-group mt-2'><input id='receiptIn' type='file' class='form-control' accept='image/*'><button class='btn btn-primary btn-sm' id='receiptBtn'>رفع الإيصال</button></div>";
+        const ps = { unpaid: t("tr_p_unpaid"), awaiting_confirm: t("tr_p_wait"), held: t("tr_p_held"), released: t("tr_p_rel"), refunded: t("tr_p_ref") }[x.paymentStatus] || x.paymentStatus;
+        h += "<div class='small'>" + t("tr_p_status") + "<b>" + ps + "</b></div>";
+        if (x.paymentReceipt) h += "<div class='mt-1'><a target='_blank' href='" + Mnjz.imgUrl(x.paymentReceipt) + "'>" + t("tr_show_receipt") + "</a></div>";
+        else h += "<div class='small text-muted'>" + t("tr_insp_how") + " <b dir='ltr'>01000000000</b> " + t("tr_pay_then") + "</div>";
+        if (isCust && x.paymentStatus === "unpaid") h += "<div class='input-group mt-2'><input id='receiptIn' type='file' class='form-control' accept='image/*'><button class='btn btn-primary btn-sm' id='receiptBtn'>" + t("tr_receipt_btn") + "</button></div>";
       }
     } else if (x.priceStatus === "rejected") {
-      h += "<div class='alert alert-danger small mt-2 mb-0'>رفضت السعر (" + x.agreedPrice + " ج.م)" + (x.priceRejectionReason ? " — " + x.priceRejectionReason : "") + "</div>";
+      h += "<div class='alert alert-danger small mt-2 mb-0'>" + t("tr_price_rej") + " (" + x.agreedPrice + " " + EG + ")" + (x.priceRejectionReason ? " — " + x.priceRejectionReason : "") + "</div>";
     }
     box.innerHTML = h;
     const acc = document.getElementById("payAccept");
-    if (acc) acc.onclick = async () => { try { await ApiService.respondPrice(x._id, true); toast("تمت الموافقة"); location.reload(); } catch (e) { toast(e.message, "error"); } };
+    if (acc) acc.onclick = async () => { try { await ApiService.respondPrice(x._id, true); toast(t("tr_agree_ok")); location.reload(); } catch (e) { toast(e.message, "error"); } };
     const rej = document.getElementById("payReject");
-    if (rej) rej.onclick = async () => { const r = prompt("سبب رفض السعر:") || ""; try { await ApiService.respondPrice(x._id, false, r); toast("تم الرفض"); location.reload(); } catch (e) { toast(e.message, "error"); } };
+    if (rej) rej.onclick = async () => { const r = prompt(t("tr_reject_p")) || ""; try { await ApiService.respondPrice(x._id, false, r); toast(t("tr_rej_ok")); location.reload(); } catch (e) { toast(e.message, "error"); } };
     const cb = document.getElementById("counterBtn");
     if (cb) cb.onclick = async () => {
       const v = document.getElementById("counterIn").value;
-      if (!v || Number(v) <= 0) return toast("ادخل سعر المساومة", "error");
+      if (!v || Number(v) <= 0) return toast(t("tr_enter_price"), "error");
       const n = (document.getElementById("counterNote") || {}).value || "";
-      try { await ApiService.counterPrice(x._id, v, n); toast("اتبعتت مساومتك للفني 🛒"); location.reload(); } catch (e) { toast(e.message, "error"); }
+      try { await ApiService.counterPrice(x._id, v, n); toast(t("tr_counter_ok")); location.reload(); } catch (e) { toast(e.message, "error"); }
     };
     const ib = document.getElementById("inspBtn");
     if (ib) ib.onclick = async () => {
       const f = document.getElementById("inspIn").files[0];
-      if (!f) return toast("اختر صورة إيصال الكشف", "error");
-      try { await ApiService.uploadInspectionReceipt(x._id, f); toast("تم إرسال إيصال الكشف"); location.reload(); } catch (e) { toast(e.message, "error"); }
+      if (!f) return toast(t("tr_enter_receipt"), "error");
+      try { await ApiService.uploadInspectionReceipt(x._id, f); toast(t("tr_sent")); location.reload(); } catch (e) { toast(e.message, "error"); }
     };
     const rb = document.getElementById("receiptBtn");
     if (rb) rb.onclick = async () => {
       const f = document.getElementById("receiptIn").files[0];
-      if (!f) return toast("اختر صورة الإيصال", "error");
-      try { await ApiService.uploadPaymentReceipt(x._id, f); toast("تم إرسال الإيصال"); location.reload(); } catch (e) { toast(e.message, "error"); }
+      if (!f) return toast(t("tr_enter_receipt"), "error");
+      try { await ApiService.uploadPaymentReceipt(x._id, f); toast(t("tr_sent")); location.reload(); } catch (e) { toast(e.message, "error"); }
     };
   }
   function renderMsgs(arr) {
@@ -174,10 +176,10 @@
     try {
       socket = io(CONFIG.SERVER_URL, { auth: { token: AuthManager.getToken() } });
       socket.emit("conversation:join", { conversationId }, function (res) {
-        document.getElementById("sockState").innerText = res && res.success ? "متصل بالمحادثة الفورية ✓" : "تعذر الاتصال الفوري";
+        document.getElementById("sockState").innerText = res && res.success ? t("tr_sock_on") : t("tr_sock_off");
       });
       socket.on("message:new", async function () { renderMsgs((await ApiService.getMessages(conversationId)).data.messages || []); });
-    } catch (e) { document.getElementById("sockState").innerText = "المحادثة عبر API فقط"; }
+    } catch (e) { document.getElementById("sockState").innerText = t("tr_sock_api"); }
   }
 })();
 </script>

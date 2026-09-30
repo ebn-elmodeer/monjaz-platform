@@ -17,6 +17,9 @@ const adminRoutes = require('./routes/admin.routes');
 
 const app = express();
 
+// خلف بروكسي الاستضافة (Render) — بدونه كل الزوار يتحسبوا IP واحد ويتبلّكوا مع بعض
+app.set('trust proxy', 1);
+
 // Security headers
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },

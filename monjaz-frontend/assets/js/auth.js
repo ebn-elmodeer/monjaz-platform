@@ -86,7 +86,7 @@ function statusBadge(status) {
     STARTED: "primary", COMPLETED: "success", RATED: "success",
     REJECTED: "danger", CANCELLED: "secondary",
   };
-  const label = (window.Mnjz && Mnjz.STATUS_AR[status]) || status;
+  const label = t("st_" + status);
   return '<span class="badge text-bg-' + (map[status] || "secondary") + '">' + label + "</span>";
 }
 
@@ -141,4 +141,308 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-logout]").forEach((b) =>
     b.addEventListener("click", () => AuthManager.logout(b.dataset.logout))
   );
+  try { applyI18n(); } catch (e) {}
 });
+
+/* ===== نظام اللغتين AR/EN — قاموس مركزي + زر تبديل تلقائي ===== */
+const I18N = {
+  ar: {
+    app_name: "مُنجَز",
+    nav_home: "الرئيسية", nav_services: "استعراض الخدمات", nav_requests: "طلباتي",
+    nav_login: "تسجيل الدخول", nav_register: "حساب جديد", nav_logout: "خروج",
+    nav_dashboard: "لوحتي", nav_tech_dash: "لوحة الفني", nav_admin: "الإدارة",
+    lang_btn: "EN", lang_title: "English",
+    st_PENDING: "في انتظار قبول مقدم الخدمة", st_ACCEPTED: "تم قبول الطلب",
+    st_ON_THE_WAY: "الفني في الطريق إليك", st_ARRIVED: "الفني وصل للموقع",
+    st_STARTED: "الخدمة بدأت", st_COMPLETED: "اكتملت الخدمة", st_RATED: "تم التقييم",
+    st_REJECTED: "مقدم الخدمة اعتذر عن قبول الطلب", st_CANCELLED: "تم إلغاء الطلب",
+    cm_loading: "جاري التحميل...", cm_no_results: "لا توجد نتائج.",
+    cm_load_err: "تعذر التحميل — تأكد من تشغيل السيرفر",
+    cm_back: "← رجوع", cm_send: "إرسال", cm_save: "حفظ", cm_cancel: "إلغاء", cm_close: "إغلاق",
+    cm_retry: "حاول مرة أخرى", cm_details: "التفاصيل", cm_search: "بحث",
+    // اللاندنج
+    ld_title: "مُنجَز — خدماتك المنزلية أسهل وأسرع وأكثر أمانًا",
+    ld_hero: "خدماتك المنزلية… أسهل، أسرع، وأكثر أمانًا",
+    ld_hero_sub: "سباكة • كهرباء • تكييف • نجارة — فنيون موثّقون ومفحوصون، دفع نقدي بعد المعاينة، وضمان 30 يومًا.",
+    ld_svc_ph: "اختر الخدمة...", ld_q_ph: "ابحث باسم الفني أو المنطقة...",
+    ld_search_btn: "ابحث عن فني", ld_techs: "فني معتمد", ld_resp: "دقيقة استجابة",
+    ld_rate: "متوسط التقييم", ld_avail: "فنيون متاحون الآن في منطقتك",
+    ld_checked: "فحص جنائي ومهني معتمد", ld_gold: "ضمان مُنجَز الذهبي 30 يومًا",
+    ld_emg: "عطل طارئ؟", ld_emg_txt: "تسريب أو ماس كهربائي — اطلب فنيًا فوريًا الآن",
+    ld_emg_btn: "طلب فوري ←", ld_emg_nav: "طلب طارئ فوري",
+    ld_browse: "تصفح خدمات الصيانة", ld_all_tech: "عرض كل الفنيين ←",
+    ld_how: "كيف تعمل منصة مُنجَز؟",
+    ld_s1: "اختر الخدمة", ld_s1d: "ابحث وقارن حتى 3 فنيين موثّقين",
+    ld_s2: "أرسل الطلب", ld_s2d: "وصف + صور + عنوان + موعد",
+    ld_s3: "تابع التنفيذ", ld_s3d: "تتبع حي ومحادثة مع الفني",
+    ld_s4: "ادفع نقدًا", ld_s4d: "كاش يدًا بيد بعد الاتفاق والمعاينة",
+    ld_why: "لماذا يثق فينا الآلاف؟",
+    ld_t1: "فنيون موثّقون", ld_t1d: "فحص هوية ومراجعة إدارية قبل التفعيل",
+    ld_t2: "أسعار شفافة", ld_t2d: "رسوم المعاينة معلنة والدفع كاش بعد الاتفاق",
+    ld_t3: "استجابة سريعة", ld_t3d: "متوسط الوصول خلال 30 دقيقة داخل التغطية",
+    ld_t4: "تواصل مباشر", ld_t4d: "محادثة فورية واتصال مع الفني لكل طلب",
+    ld_t5: "تقييمات حقيقية", ld_t5d: "تقييمات من عملاء نفذوا الخدمة فعلًا",
+    ld_t6: "ضمان ذهبي", ld_t6d: "30 يومًا ضد عيوب الصيانة",
+    ld_guarantee: "ضمان مُنجَز الذهبي — 30 يومًا",
+    ld_guarantee_d: 'فنيون خاضعون لفحص ومراجعة. لا تظهر أي مستندات حساسة للعملاء — فقط شارة "مقدم خدمة موثّق".',
+    ld_join: "هل أنت فني محترف؟ انضم لشبكة مُنجَز",
+    ld_join_d: "+4500 طلب شهريًا • رضا 98% • مراجعة طلبك خلال 24 ساعة",
+    ld_join_btn: "سجل كمقدم خدمة ←",
+    ld_faq: "الأسئلة الشائعة",
+    ld_faq1q: "كيف أدفع للفني؟", ld_faq1a: "الدفع نقدًا يدًا بيد بعد المعاينة والاتفاق على التكلفة. لا يوجد دفع إلكتروني في النسخة الحالية.",
+    ld_faq2q: "ماذا لو رفض الفني طلبي؟", ld_faq2a: "تُحفظ بيانات طلبك (الوصف والصور والعنوان) ويمكنك اختيار فني آخر بنقرة واحدة دون إعادة الإدخال.",
+    ld_faq3q: "هل الفنيون موثّقون؟", ld_faq3a: "نعم، كل فني يحمل شارة \"موثّق\" خضع لمراجعة إدارية. المستندات الحساسة لا تظهر للعملاء أبدًا.",
+    ld_hello: "مرحبًا، ", ld_my_dash: "لوحتي",
+    ld_f_services: "خدماتنا", ld_f_links: "روابط", ld_f_contact: "تواصل",
+    ld_f_about: "منصة الخدمات المنزلية الموثوقة في مصر — سباكة وكهرباء وتكييف والمزيد.",
+    ld_f_support: "الدعم: 19xxx", ld_f_pay: "الدفع نقدي مباشرة بين العميل والفني",
+    ld_rights: "مُنجَز © 2026 — جميع الحقوق محفوظة",
+    // الدخول
+    lg_title: "مرحبًا بعودتك — مُنجَز", lg_hello: "مرحبًا بعودتك 👋",
+    lg_sub: "سجّل الدخول برقم هاتفك — مثال: 01000000000",
+    lg_phone: "رقم الهاتف", lg_pass: "كلمة المرور", lg_remember: "تذكرني على هذا الجهاز",
+    lg_forgot: "نسيت كلمة المرور؟", lg_btn: "تسجيل الدخول ←",
+    lg_secure: "اتصال مشفر وآمن", lg_trusted: "منصة معتمدة",
+    lg_no_acc: "ليس لديك حساب؟", lg_new_acc: "إنشاء حساب جديد",
+    lg_city: "القاهرة والجيزة • دعم 19xxx", lg_welcome: "مرحبًا بعودتك",
+    // البحث عن الفنيين
+    pv_title: "نتائج البحث — مُنجَز", pv_crumb: "نتائج البحث",
+    pv_h: "الفنيون المعتمدون", pv_note: "كل المعروضين موثّقون ومفحوصون",
+    pv_filter: "تصفية النتائج", pv_svc: "الخدمة", pv_avail: "حالة التوفر",
+    pv_minrate: "التقييم الأدنى", pv_search: "بحث", pv_search_ph: "اسم / منطقة",
+    pv_sort: "الترتيب", pv_all: "الكل", pv_now: "متاح الآن", pv_busy: "مشغول",
+    pv_r45: "4.5 فأكثر", pv_r4: "4 فأكثر", pv_r3: "3 فأكثر",
+    pv_top: "الأعلى تقييمًا", pv_cheap: "الأقل سعر كشف", pv_exp: "الأكثر خبرة",
+    pv_apply: "تطبيق التصفية", pv_urgent: "بحاجة لفني عاجل؟", pv_refresh: "تحديث النتائج",
+    pv_comparing: "المقارنة", pv_loading: "جاري البحث عن مقدمي الخدمة...",
+    pv_empty: "لم نجد مقدمي خدمة مناسبين حاليًا — جرّب تعديل البحث.",
+    pv_count: "فني متاح", pv_verified: "موثّق ✓", pv_exp_y: "سنوات خبرة",
+    pv_fee: "الكشف:", pv_egp: "ج.م", pv_reviews: "تقييم",
+    pv_book: "حجز فوري ←", pv_profile: "الملف التعريفي", pv_compare: "+ مقارنة",
+    pv_avail_now: "متاح الآن", pv_err: "حدث خطأ أثناء تحميل مقدمي الخدمة: ",
+    cmp_max: "يمكن مقارنة 3 مقدمي خدمة كحد أقصى.", cmp_dup: "هذا الفني موجود بالفعل في المقارنة.", cmp_added: "تمت إضافة",
+    // التتبع
+    tr_title: "متابعة الطلب — مُنجَز", tr_my_reqs: "← قائمة طلباتي",
+    tr_loading: "جاري تحميل الطلب...", tr_active: "خدمة نشطة الآن",
+    tr_live: "تحديث مباشر لحالة الفني", tr_steps: "مراحل تنفيذ الطلب",
+    tr_cancel: "إلغاء الطلب", tr_rate: "قيّم الخدمة الآن ←",
+    tr_req: "طلب ", tr_progress: "التقدم: ", tr_rejected: "اعتذر مقدم الخدمة عن قبول الطلب.",
+    tr_reason: "السبب: ", tr_other: "البحث عن فني آخر — بيانات طلبك محفوظة", tr_history: "سجل طلباتي",
+    tr_svc: "الخدمة: ", tr_desc: "الوصف: ", tr_addr: "العنوان: ", tr_time: "الموعد: ",
+    tr_fee: "الكشف: ", tr_cash: "ج.م — نقدًا",
+    tr_chat: "المحادثة مع الفني", tr_msg_ph: "اكتب رسالة...", tr_send: "إرسال",
+    tr_sock_off: "غير متصل بالمحادثة الفورية", tr_sock_on: "متصل بالمحادثة الفورية ✓", tr_sock_api: "المحادثة عبر API فقط",
+    tr_support: "دعم مُنجَز 24/7 — كلمنا واتساب", tr_wa: "واتساب الدعم",
+    tr_details: "تفاصيل طلب الصيانة", tr_call: "اتصال",
+    tr_fresh_t: "تم إرسال طلبك بنجاح!", tr_fresh_d: "الفني بانتظار الاطلاع والموافقة — متوسط الرد 4-8 دقائق",
+    tr_no_id: "معرف الطلب مفقود", tr_chat_err: "تعذر فتح المحادثة: ",
+    tr_cancel_p: "سبب الإلغاء (اختياري):", tr_cancelled: "تم إلغاء الطلب",
+    tr_pay_t: "💰 السعر والدفع", tr_method: "طريقة الدفع: ",
+    tr_wallet: "📱 محفظة بضمان المنصة", tr_cash_m: "💵 كاش",
+    tr_insp_t: "🔍 رسوم الكشف", tr_insp_pre: "تُدفع للمنصة مقدمًا (بدون عمولة) — الحالة:",
+    tr_insp_unpaid: "لم يُدفع بعد", tr_insp_wait: "بانتظار تأكيد المنصة", tr_insp_held: "محجوز عند المنصة ✓",
+    tr_insp_rel: "اتحوّل للفني كاملًا بدون عمولة ✓", tr_insp_ref: "اترد لك",
+    tr_receipt: "الإيصال 📷", tr_insp_how: "حوّل الكشف على محفظة المنصة",
+    tr_insp_then: "ثم ارفع الإيصال (الفني مش هيقبل قبل كده):", tr_insp_btn: "رفع إيصال الكشف",
+    tr_price_none: "السعر النهائي يتحدد بعد المعاينة عند وصول الفني.",
+    tr_your_offer: "عرضك:", tr_waiting: "عند الفني بانتظار رده ⏳", tr_your_note: "ملاحظتك: ",
+    tr_offered: "الفني عرض:", tr_fee_of: "(عمولة المنصة", tr_change_r: "سبب التعديل:",
+    tr_accept: "موافق ✓", tr_reject: "رفض", tr_counter_ph: "فاصل بسعر... مثال: 800",
+    tr_note_ph: "ملاحظة (اختياري)", tr_haggle: "فاصل 🛒", tr_hist: "سجل الفصال: ",
+    tr_you: "🧑 أنت: ", tr_tech: "🧑‍🔧 الفني: ", tr_current: "(حالي)",
+    tr_agreed: "تم الاتفاق:", tr_to_tech: "— للفني", tr_comm: "+ عمولة",
+    tr_p_unpaid: "بانتظار تحويلك", tr_p_wait: "بانتظار تأكيد المنصة", tr_p_held: "محجوز عند المنصة ✓",
+    tr_p_rel: "تم تحويله للفني ✓", tr_p_ref: "تم استرداده لك", tr_p_status: "حالة المبلغ: ",
+    tr_show_receipt: "عرض الإيصال 📷", tr_pay_then: "ثم ارفع سكرين شوت:", tr_receipt_btn: "رفع الإيصال",
+    tr_price_rej: "رفضت السعر", tr_sent: "تم إرسال الإيصال", tr_agree_ok: "تمت الموافقة",
+    tr_rej_ok: "تم الرفض", tr_counter_ok: "اتبعتت مساومتك للفني 🛒",
+    tr_reject_p: "سبب رفض السعر:", tr_enter_price: "ادخل سعر المساومة", tr_enter_receipt: "اختر صورة الإيصال",
+    tr_wa_q: "عندي استفسار عن طلب ",
+    tr_step_names: "تأكيد الطلب|قبول الفني|في الطريق|وصل الموقع|جاري العمل|تم الإنجاز",
+    // لوحة العميل
+    hm_title: "الرئيسية — مُنجَز", hm_hello: "مرحبًا بك 👋", hm_sub: "ما هي الصيانة التي تحتاجها في منزلك اليوم؟",
+    hm_urgent: "طلب صيانة عاجل", hm_all_svc: "كل الخدمات", hm_search_btn: "بحث ←",
+    hm_live_req: "طلب جارٍ ", hm_live_btn: "متابعة حية ←",
+    hm_k_active: "طلبات نشطة", hm_k_done: "خدمات مكتملة", hm_k_notif: "تنبيهات غير مقروءة",
+    hm_quick: "وصول سريع", hm_find: "ابحث عن فني", hm_my_reqs: "سجل طلباتي",
+    hm_account: "حسابي وصورتي 📸", hm_account_d: "اضغط لتغيير صورتك الشخصية",
+    hm_chats: "محادثاتي", hm_notifs: "التنبيهات", hm_compare: "قارن الفنيين",
+    hm_cats: "تصنيفات الصيانة", hm_near: "الفنيون المتاحون بالقرب منك",
+    hm_trusted: "موثوقون ومفحوصون", hm_badge: "بطاقة قومية موثقة", hm_badge_d: "كل فني خضع لفحص ومراجعة إدارية",
+    hm_real: "تقييمات حقيقية", hm_real_d: "من عملاء نفذوا الخدمة فعلًا",
+    hm_price: "سعر محدد ودفع كاش", hm_price_d: "رسوم المعاينة معلنة مقدمًا",
+    hm_help: "تحتاج مساعدة؟", hm_help_d: "فريق الدعم متاح على مدار الساعة — كلمنا واتساب",
+    hm_wa: "واتساب الدعم", hm_wa_msg: "أحتاج مساعدة في منصة مُنجَز",
+    hm_no_near: "لا يوجد فنيون متاحون حاليًا.", hm_profile: "الملف", hm_inspect: "طلب فحص ←",
+    hm_techs: "الفنيون",
+  },
+  en: {
+    app_name: "Monjaz",
+    nav_home: "Home", nav_services: "Browse Services", nav_requests: "My Requests",
+    nav_login: "Login", nav_register: "Sign Up", nav_logout: "Logout",
+    nav_dashboard: "My Dashboard", nav_tech_dash: "Provider Dashboard", nav_admin: "Admin",
+    lang_btn: "عربي", lang_title: "العربية",
+    st_PENDING: "Waiting for provider acceptance", st_ACCEPTED: "Request accepted",
+    st_ON_THE_WAY: "Technician is on the way", st_ARRIVED: "Technician arrived",
+    st_STARTED: "Service started", st_COMPLETED: "Service completed", st_RATED: "Rated",
+    st_REJECTED: "Provider declined the request", st_CANCELLED: "Request cancelled",
+    cm_loading: "Loading...", cm_no_results: "No results.",
+    cm_load_err: "Failed to load — make sure the server is running",
+    cm_back: "← Back", cm_send: "Send", cm_save: "Save", cm_cancel: "Cancel", cm_close: "Close",
+    cm_retry: "Try again", cm_details: "Details", cm_search: "Search",
+    ld_title: "Monjaz — Easier, Faster, Safer Home Services",
+    ld_hero: "Home services… easier, faster, and safer",
+    ld_hero_sub: "Plumbing • Electrical • AC • Carpentry — verified technicians, cash after inspection, 30-day warranty.",
+    ld_svc_ph: "Choose a service...", ld_q_ph: "Search by technician or area...",
+    ld_search_btn: "Find a technician", ld_techs: "verified technicians", ld_resp: "min response",
+    ld_rate: "avg rating", ld_avail: "Technicians available now in your area",
+    ld_checked: "Verified background & professional check", ld_gold: "Monjaz 30-day gold warranty",
+    ld_emg: "Emergency?", ld_emg_txt: "Leak or power fault — request an instant technician now",
+    ld_emg_btn: "Instant request ←", ld_emg_nav: "Urgent request",
+    ld_browse: "Browse maintenance services", ld_all_tech: "View all technicians ←",
+    ld_how: "How does Monjaz work?",
+    ld_s1: "Pick a service", ld_s1d: "Search and compare up to 3 verified technicians",
+    ld_s2: "Send the request", ld_s2d: "Description + photos + address + time",
+    ld_s3: "Track progress", ld_s3d: "Live tracking and chat with the technician",
+    ld_s4: "Pay cash", ld_s4d: "Cash in hand after agreement and inspection",
+    ld_why: "Why do thousands trust us?",
+    ld_t1: "Verified technicians", ld_t1d: "ID check and admin review before activation",
+    ld_t2: "Transparent prices", ld_t2d: "Inspection fee published, cash after agreement",
+    ld_t3: "Fast response", ld_t3d: "Average arrival within 30 minutes in coverage",
+    ld_t4: "Direct contact", ld_t4d: "Instant chat and calls with the technician",
+    ld_t5: "Real reviews", ld_t5d: "Reviews from customers who actually got the service",
+    ld_t6: "Gold warranty", ld_t6d: "30 days against maintenance defects",
+    ld_guarantee: "Monjaz Gold Warranty — 30 days",
+    ld_guarantee_d: 'Technicians are screened and reviewed. No sensitive documents are shown to customers — only a "Verified provider" badge.',
+    ld_join: "Are you a pro technician? Join Monjaz",
+    ld_join_d: "+4500 monthly requests • 98% satisfaction • review within 24 hours",
+    ld_join_btn: "Register as a provider ←",
+    ld_faq: "FAQ",
+    ld_faq1q: "How do I pay the technician?", ld_faq1a: "Cash in hand after inspection and cost agreement. No online payment in the current version.",
+    ld_faq2q: "What if the technician rejects my request?", ld_faq2a: "Your request data (description, photos, address) is saved and you can pick another technician in one click.",
+    ld_faq3q: "Are technicians verified?", ld_faq3a: 'Yes, every technician carries a "Verified" badge after admin review. Sensitive documents are never shown to customers.',
+    ld_hello: "Hello, ", ld_my_dash: "My dashboard",
+    ld_f_services: "Our services", ld_f_links: "Links", ld_f_contact: "Contact",
+    ld_f_about: "Trusted home services platform in Egypt — plumbing, electrical, AC & more.",
+    ld_f_support: "Support: 19xxx", ld_f_pay: "Cash paid directly between customer and technician",
+    ld_rights: "Monjaz © 2026 — All rights reserved",
+    lg_title: "Welcome back — Monjaz", lg_hello: "Welcome back 👋",
+    lg_sub: "Login with your phone — e.g. 01000000000",
+    lg_phone: "Phone number", lg_pass: "Password", lg_remember: "Remember me on this device",
+    lg_forgot: "Forgot password?", lg_btn: "Login ←",
+    lg_secure: "Encrypted & secure", lg_trusted: "Verified platform",
+    lg_no_acc: "No account?", lg_new_acc: "Create new account",
+    lg_city: "Cairo & Giza • 19xxx support", lg_welcome: "Welcome back",
+    pv_title: "Search results — Monjaz", pv_crumb: "Search results",
+    pv_h: "Verified technicians", pv_note: "Everyone listed is verified and screened",
+    pv_filter: "Filter results", pv_svc: "Service", pv_avail: "Availability",
+    pv_minrate: "Minimum rating", pv_search: "Search", pv_search_ph: "Name / area",
+    pv_sort: "Sort by", pv_all: "All", pv_now: "Available now", pv_busy: "Busy",
+    pv_r45: "4.5 & up", pv_r4: "4 & up", pv_r3: "3 & up",
+    pv_top: "Top rated", pv_cheap: "Lowest inspection fee", pv_exp: "Most experienced",
+    pv_apply: "Apply filters", pv_urgent: "Need an urgent technician?", pv_refresh: "Refresh results",
+    pv_comparing: "Compare", pv_loading: "Searching for providers...",
+    pv_empty: "No matching providers right now — try adjusting your search.",
+    pv_count: "technicians available", pv_verified: "Verified ✓", pv_exp_y: "years experience",
+    pv_fee: "Inspection:", pv_egp: "EGP", pv_reviews: "reviews",
+    pv_book: "Book now ←", pv_profile: "Profile", pv_compare: "+ Compare",
+    pv_avail_now: "Available now", pv_err: "Failed to load providers: ",
+    cmp_max: "You can compare up to 3 providers.", cmp_dup: "This technician is already in comparison.", cmp_added: "Added",
+    tr_title: "Track request — Monjaz", tr_my_reqs: "← My requests",
+    tr_loading: "Loading request...", tr_active: "Active service now",
+    tr_live: "Live technician updates", tr_steps: "Request progress",
+    tr_cancel: "Cancel request", tr_rate: "Rate the service now ←",
+    tr_req: "Request ", tr_progress: "Progress: ", tr_rejected: "The provider declined your request.",
+    tr_reason: "Reason: ", tr_other: "Find another technician — your data is saved", tr_history: "My requests",
+    tr_svc: "Service: ", tr_desc: "Description: ", tr_addr: "Address: ", tr_time: "Time: ",
+    tr_fee: "Inspection: ", tr_cash: "EGP — cash",
+    tr_chat: "Chat with technician", tr_msg_ph: "Type a message...", tr_send: "Send",
+    tr_sock_off: "Not connected to live chat", tr_sock_on: "Connected to live chat ✓", tr_sock_api: "API chat only",
+    tr_support: "Monjaz 24/7 support — message us", tr_wa: "WhatsApp support",
+    tr_details: "Maintenance request details", tr_call: "Call",
+    tr_fresh_t: "Request sent successfully!", tr_fresh_d: "Waiting for the technician — avg response 4-8 minutes",
+    tr_no_id: "Missing request ID", tr_chat_err: "Could not open chat: ",
+    tr_cancel_p: "Cancel reason (optional):", tr_cancelled: "Request cancelled",
+    tr_pay_t: "💰 Price & payment", tr_method: "Payment method: ",
+    tr_wallet: "📱 Wallet with platform guarantee", tr_cash_m: "💵 Cash",
+    tr_insp_t: "🔍 Inspection fee", tr_insp_pre: "paid to the platform upfront (no fee) — status:",
+    tr_insp_unpaid: "Not paid yet", tr_insp_wait: "Awaiting platform confirmation", tr_insp_held: "Held by platform ✓",
+    tr_insp_rel: "Released to technician in full ✓", tr_insp_ref: "Refunded to you",
+    tr_receipt: "Receipt 📷", tr_insp_how: "Transfer the fee to the platform wallet",
+    tr_insp_then: "then upload the receipt (provider won't accept before):", tr_insp_btn: "Upload fee receipt",
+    tr_price_none: "Final price is set after inspection on arrival.",
+    tr_your_offer: "Your offer:", tr_waiting: "with technician awaiting reply ⏳", tr_your_note: "Your note: ",
+    tr_offered: "Technician offered:", tr_fee_of: "(platform fee", tr_change_r: "Change reason:",
+    tr_accept: "Accept ✓", tr_reject: "Reject", tr_counter_ph: "Haggle, e.g. 800",
+    tr_note_ph: "Note (optional)", tr_haggle: "Haggle 🛒", tr_hist: "Haggle history: ",
+    tr_you: "🧑 You: ", tr_tech: "🧑‍🔧 Technician: ", tr_current: "(current)",
+    tr_agreed: "Agreed:", tr_to_tech: "— to technician", tr_comm: "+ fee",
+    tr_p_unpaid: "Awaiting your transfer", tr_p_wait: "Awaiting confirmation", tr_p_held: "Held by platform ✓",
+    tr_p_rel: "Released to technician ✓", tr_p_ref: "Refunded to you", tr_p_status: "Amount status: ",
+    tr_show_receipt: "View receipt 📷", tr_pay_then: "then upload a screenshot:", tr_receipt_btn: "Upload receipt",
+    tr_price_rej: "You rejected the price", tr_sent: "Receipt sent", tr_agree_ok: "Price accepted",
+    tr_rej_ok: "Rejected", tr_counter_ok: "Your haggle was sent 🛒",
+    tr_reject_p: "Rejection reason:", tr_enter_price: "Enter a haggle price", tr_enter_receipt: "Choose a receipt image",
+    tr_wa_q: "I have a question about request ",
+    tr_step_names: "Request confirmed|Technician accepted|On the way|Arrived|Work started|Done",
+    hm_title: "Home — Monjaz", hm_hello: "Welcome 👋", hm_sub: "What maintenance does your home need today?",
+    hm_urgent: "Urgent maintenance request", hm_all_svc: "All services", hm_search_btn: "Search ←",
+    hm_live_req: "Ongoing request ", hm_live_btn: "Live tracking ←",
+    hm_k_active: "Active requests", hm_k_done: "Completed services", hm_k_notif: "Unread notifications",
+    hm_quick: "Quick access", hm_find: "Find a technician", hm_my_reqs: "My request history",
+    hm_account: "My account & photo 📸", hm_account_d: "Click to change your profile photo",
+    hm_chats: "My chats", hm_notifs: "Notifications", hm_compare: "Compare technicians",
+    hm_cats: "Maintenance categories", hm_near: "Available technicians near you",
+    hm_trusted: "Trusted & screened", hm_badge: "Verified national ID", hm_badge_d: "Every technician screened by admin review",
+    hm_real: "Real reviews", hm_real_d: "From customers who actually got the service",
+    hm_price: "Fixed price, cash payment", hm_price_d: "Inspection fee published upfront",
+    hm_help: "Need help?", hm_help_d: "Support is available 24/7 — message us",
+    hm_wa: "WhatsApp support", hm_wa_msg: "I need help with Monjaz platform",
+    hm_no_near: "No available technicians right now.", hm_profile: "Profile", hm_inspect: "Request inspection ←",
+    hm_techs: "Technicians",
+  }
+};
+
+let LANG = "ar";
+try { LANG = localStorage.getItem("monjaz_lang") || "ar"; } catch (e) {}
+if (LANG !== "ar" && LANG !== "en") LANG = "ar";
+
+function t(k) {
+  if (I18N[LANG] && I18N[LANG][k] !== undefined) return I18N[LANG][k];
+  if (I18N.ar[k] !== undefined) return I18N.ar[k];
+  return k;
+}
+function setLang(l) {
+  LANG = l === "en" ? "en" : "ar";
+  try { localStorage.setItem("monjaz_lang", LANG); } catch (e) {}
+  location.reload();
+}
+function applyI18n() {
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+  // Bootstrap: بدّل نسخة RTL/LTR حسب اللغة
+  document.querySelectorAll('link[href*="bootstrap"]').forEach(function (l) {
+    var h = l.getAttribute("href");
+    if (LANG === "en" && h.indexOf("bootstrap.rtl.min.css") >= 0) l.setAttribute("href", h.replace("bootstrap.rtl.min.css", "bootstrap.min.css"));
+    if (LANG === "ar" && /bootstrap\.min\.css/.test(h) && h.indexOf("rtl") < 0) l.setAttribute("href", h.replace("bootstrap.min.css", "bootstrap.rtl.min.css"));
+  });
+  document.querySelectorAll("[data-i18n]").forEach(function (el) {
+    el.innerHTML = t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+    el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+  });
+  // زر اللغة التلقائي في كل نافبار
+  try {
+    var nav = document.querySelector(".navbar .container, .navbar .container-fluid");
+    if (nav && !document.getElementById("langToggle")) {
+      var b = document.createElement("button");
+      b.id = "langToggle";
+      b.className = "btn btn-outline-secondary btn-sm";
+      b.title = t("lang_title");
+      b.innerHTML = '<i class="fa-solid fa-globe"></i> ' + t("lang_btn");
+      b.addEventListener("click", function () { setLang(LANG === "ar" ? "en" : "ar"); });
+      nav.appendChild(b);
+    }
+  } catch (e) {}
+}
