@@ -33,9 +33,9 @@
 <li class="nav-item"><a class="nav-link" href="pages/customer/request-history.html" data-i18n="nav_requests">طلباتي</a></li>
 </ul>
 <div class="d-flex gap-2 align-items-center" id="navAuth">
-<a href="pages/customer/providers.html" class="btn btn-emergency btn-sm"><i class="fa-solid fa-bolt"></i> <span data-i18n="ld_emg_nav">طلب طارئ فوري</span></a>
-<a href="pages/auth/login.html" class="btn btn-outline-primary btn-sm px-3" data-i18n="nav_login">تسجيل الدخول</a>
-<a href="pages/auth/register-customer.html" class="btn btn-primary btn-sm px-3" data-i18n="nav_register">حساب جديد</a>
+<a href="pages/auth/login.html" class="nav-login-link" data-i18n="nav_login">تسجيل الدخول</a>
+<a href="pages/auth/register-customer.html" class="btn btn-primary btn-sm" data-i18n="nav_register">حساب جديد</a>
+<a href="pages/customer/providers.html" class="btn btn-emergency btn-sm"><i class="fa-solid fa-bolt"></i> <span data-i18n="ld_emg_nav">طلب طارئ</span></a>
 </div></div></div></nav>
 
 <div class="container py-4">
@@ -44,7 +44,7 @@
 <div class="row align-items-center g-4">
 <div class="col-md-7">
 <h1 class="fw-bold display-6 mb-2" data-i18n="ld_hero">خدماتك المنزلية… أسهل، أسرع، وأكثر أمانًا</h1>
-<p class="mb-3 opacity-75" data-i18n="ld_hero_sub">سباكة • كهرباء • تكييف • نجارة — فنيون موثّقون ومفحوصون، دفع نقدي بعد المعاينة، وضمان 30 يومًا.</p>
+<p class="mb-3 opacity-75" data-i18n="ld_hero_sub">سباكة • كهرباء • تكييف • نجارة — فنيون موثّقون بالبطاقة والسيلفي، دفع نقدي بعد المعاينة، وضمان 30 يومًا.</p>
 <form id="heroSearch" class="hero-search row g-2 align-items-center">
 <div class="col-md-4"><select id="heroService" class="form-select"><option value="" data-i18n="ld_svc_ph">اختر الخدمة...</option></select></div>
 <div class="col-md-5"><input id="heroQ" class="form-control" data-i18n-ph="ld_q_ph" placeholder="ابحث باسم الفني أو المنطقة..."></div>
@@ -56,13 +56,17 @@
 <span><span id="statRating" class="stat-num text-white">-</span> <span data-i18n="ld_rate">متوسط التقييم</span></span>
 </div></div>
 <div class="col-md-5 d-none d-md-block"><div class="d-flex flex-column gap-2">
-<div class="float-badge align-self-start"><span class="avail-dot me-1"></span> <span data-i18n="ld_avail">فنيون متاحون الآن في منطقتك</span></div>
-<div class="float-badge align-self-end"><i class="fa-solid fa-shield-halved text-success"></i> <span data-i18n="ld_checked">فحص جنائي ومهني معتمد</span></div>
-<div class="float-badge align-self-start"><i class="fa-solid fa-award text-warning"></i> <span data-i18n="ld_gold">ضمان مُنجَز الذهبي 30 يومًا</span></div>
+<div class="float-badge align-self-start"><span class="avail-dot me-1"></span> <span data-i18n="ld_avail">توثيق بالبطاقة والسيلفي وصور الشغل</span></div>
+<div class="float-badge align-self-end"><i class="fa-solid fa-scale-balanced text-success"></i> <span data-i18n="ld_checked">قارن حتى 3 فنيين قبل ما تختار</span></div>
+<div class="float-badge align-self-start"><i class="fa-solid fa-star text-warning"></i> <span data-i18n="ld_gold">تقييمات من شغل حقيقي فقط</span></div>
 </div></div></div></div>
 <div class="emergency-strip p-3 mb-4 d-flex justify-content-between align-items-center">
 <div><i class="fa-solid fa-bolt"></i> <b data-i18n="ld_emg">عطل طارئ؟</b> <span data-i18n="ld_emg_txt">تسريب أو ماس كهربائي — اطلب فنيًا فوريًا الآن</span></div>
 <a href="pages/customer/providers.html" class="btn btn-light btn-sm fw-bold" data-i18n="ld_emg_btn">طلب فوري ←</a>
+</div>
+<div class="monjaz-card mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2" style="border-right:4px solid var(--secondary-2)">
+<div><b data-i18n="ld_app_t">حمّل تطبيق مُنجَز للأندرويد 📱</b><div class="small text-muted" data-i18n="ld_app_d">نفس الموقع كتطبيق — ثبّته مباشرة من غير متجر</div></div>
+<a href="downloads/monjaz.apk" class="btn btn-primary fw-bold px-4" download><i class="fa-brands fa-android"></i> <span data-i18n="ld_app_btn">تحميل الـ APK</span></a>
 </div>
 
 <!-- Services -->
