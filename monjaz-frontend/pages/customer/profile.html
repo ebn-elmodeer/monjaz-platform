@@ -22,10 +22,10 @@
 <div class="d-flex gap-2 align-items-center flex-wrap">
 <img id="photoPrev" class="rounded-circle border d-none" width="72" height="72" style="object-fit:cover" alt="">
 <input id="photoFile" type="file" class="form-control d-none" accept=".jpg,.jpeg,.png,.webp,.gif">
-<button id="photoBtn" class="btn btn-primary btn-sm">رفع الصورة</button>
+<span class="small text-muted">اختر صورة من جهازك — تُرفع تلقائيًا (JPEG/PNG/WebP حتى 5MB)</span>
+<button id="photoPick" class="btn btn-primary btn-sm">اختيار صورة</button>
 <button id="photoDel" class="btn btn-outline-danger btn-sm">مسح الصورة 🗑️</button>
 </div>
-<small class="text-muted">أو اضغط على صورتك بالأعلى مباشرة • JPEG/PNG/WebP حتى 5MB</small>
 <div id="photoMsg" class="mt-1"></div>
 </div>
 <div class="monjaz-card mb-3"><h6 class="fw-bold">نشاطي</h6><div id="myStats" class="small text-muted">—</div></div>
@@ -66,7 +66,7 @@
   }
   async function doUpload(file) {
     if (!file) { $("photoMsg").innerHTML = '<span class="text-danger small">اختر صورة أولًا</span>'; return; }
-    setLoading($("photoBtn"), true, "جاري الرفع...");
+    $("photoMsg").innerHTML = '<span class="text-muted small">جاري الرفع...</span>';
     try {
       await ApiService.uploadMyPhoto(file);
       $("photoMsg").innerHTML = '<span class="text-success small">تم تحديث صورتك ✓</span>';
@@ -75,8 +75,9 @@
       $("photoFile").value = "";
       refresh();
     } catch (e) { $("photoMsg").innerHTML = '<span class="text-danger small">' + e.message + "</span>"; }
-    finally { setLoading($("photoBtn"), false); }
   }
+  // الاختيار من المعرض يرفع تلقائيًا — لا زر إضافي
+  $("photoPick").addEventListener("click", () => $("photoFile").click());
   $("photoFile").addEventListener("change", function () {
     const f = this.files[0];
     if (f) {
@@ -86,7 +87,6 @@
       doUpload(f);
     }
   });
-  $("photoBtn").addEventListener("click", () => doUpload($("photoFile").files[0]));
   $("photoDel").addEventListener("click", async () => {
     if (!confirm("مسح صورتك الشخصية والعودة للحرف الافتراضي؟")) return;
     try {

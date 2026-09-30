@@ -123,6 +123,22 @@ router.patch(
   requestController.providerRespondPrice
 );
 
+// الفني ينهي مع صور إثبات (إجبارية)
+router.post(
+  '/:id/complete',
+  requireRole('provider'),
+  uploadRequestImages.array('photos', 3),
+  handleMulterError,
+  requestController.completeWithProof
+);
+
+// العميل يؤكد استلام الشغل بعد مراجعة صور الإثبات
+router.patch(
+  '/:id/confirm-receipt',
+  requireRole('customer'),
+  requestController.confirmReceipt
+);
+
 // العميل يرفع إيصال تحويل المحفظة
 router.post(
   '/:id/pay',

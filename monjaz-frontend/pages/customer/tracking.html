@@ -63,7 +63,14 @@
     document.getElementById("waSupport").href = CONFIG.waLink(t("tr_wa_q") + Mnjz.shortId(x._id));
     document.getElementById("statusLine").innerHTML = statusBadge(x.status);
     if (["PENDING", "ACCEPTED", "ON_THE_WAY"].includes(x.status)) document.getElementById("cancelBtn").classList.remove("d-none");
-    if (x.status === "COMPLETED") { const rb = document.getElementById("rateBtn"); rb.classList.remove("d-none"); rb.href = "rating-review.html?id=" + x._id; }
+    if (x.status === "COMPLETED" && x.customerConfirmed) { const rb = document.getElementById("rateBtn"); rb.classList.remove("d-none"); rb.href = "rating-review.html?id=" + x._id; }
+    if (x.status === "COMPLETED" && !x.customerConfirmed && me.role === "customer") {
+      document.getElementById("rejectBox").innerHTML = '<div class="alert alert-info mt-3"><b>📸 الفني أنهى الشغل ورفع صور الإثبات.</b> راجعها تحت ودوس تأكيد الاستلام عشان تقدر تقيّم.<br><button class="btn btn-sm btn-success mt-2" id="confirmBtn">تأكيد الاستلام ✓</button></div>';
+      document.getElementById("confirmBtn").onclick = async () => {
+        try { await ApiService.confirmReceipt(x._id); toast("تم تأكيد الاستلام — قيّم الفني"); location.reload(); }
+        catch (e) { toast(e.message, "error"); }
+      };
+    }
     if (x.status === "REJECTED") document.getElementById("rejectBox").innerHTML = '<div class="alert alert-warning mt-3">' + t("tr_rejected") + (x.rejectionReason ? "<br>" + t("tr_reason") + x.rejectionReason : "") + '<br><a class="btn btn-sm btn-primary mt-2" href="providers.html">' + t("tr_other") + '</a> <a class="btn btn-sm btn-outline-secondary mt-2" href="request-history.html">' + t("tr_history") + "</a></div>";
     const idx = STEPS.indexOf(x.status);
     const pct = idx >= 0 ? Math.round(((idx + 1) / STEPS.length) * 100) : 0;
@@ -97,7 +104,12 @@
     const box = document.getElementById("payBox");
     const isCust = me.role === "customer";
     const EG = t("pv_egp");
-    let h = "<h6 class='fw-bold'>" + t("tr_pay_t") + "</h6>";
+    let h = "";
+    // تنبيه صريح: الفني مش هيقبل قبل دفع الكشف
+    if (isCust && x.status === "PENDING" && x.inspectionPaymentStatus === "unpaid") {
+      h += "<div class='alert alert-warning fw-bold'>⚠️ خطوة إجبارية أولًا: ادفع رسوم الكشف " + x.inspectionFee + " " + EG + " على محفظة المنصة <b dir='ltr'>01000000000</b> وارفع الإيصال تحت — الفني لا يستطيع قبول طلبك قبل حجز الكشف.</div>";
+    }
+    h += "<h6 class='fw-bold'>" + t("tr_pay_t") + "</h6>";
     h += "<div class='small'>" + t("tr_method") + "<b>" + (x.paymentMethod === "wallet" ? t("tr_wallet") : t("tr_cash_m")) + "</b></div>";
     // الكشف إجباري محفظة للمنصة مقدمًا — لكل الطلبات
     {
@@ -129,6 +141,13 @@
       }
     } else if (x.priceStatus === "rejected") {
       h += "<div class='alert alert-danger small mt-2 mb-0'>" + t("tr_price_rej") + " (" + x.agreedPrice + " " + EG + ")" + (x.priceRejectionReason ? " — " + x.priceRejectionReason : "") + "</div>";
+    }
+    // صور إثبات الإنجاز + حالة تأكيد الاستلام
+    if ((x.completionPhotos && x.completionPhotos.length) || x.status === "COMPLETED" || x.status === "RATED") {
+      h += "<div class='alert alert-light border small mt-2 mb-0'>📸 <b>صور إثبات الإنجاز:</b><br>" +
+        ((x.completionPhotos || []).map(function (im) { return '<a target="_blank" href="' + Mnjz.imgUrl(im) + '"><img src="' + Mnjz.imgUrl(im) + '" width="80" height="80" class="rounded border m-1" style="object-fit:cover"></a>'; }).join("") || "—") +
+        (x.completionNote ? "<br>ملاحظة الفني: " + x.completionNote : "") +
+        "<br>الاستلام: <b>" + (x.customerConfirmed ? "مؤكد من العميل ✓" : "بانتظار تأكيد العميل") + "</b></div>";
     }
     box.innerHTML = h;
     const acc = document.getElementById("payAccept");

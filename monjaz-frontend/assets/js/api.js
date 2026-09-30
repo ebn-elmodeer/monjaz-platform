@@ -308,6 +308,19 @@
         method: "POST", headers: authHeaders(false), body: fd,
       }).then(parse);
     },
+    completeWithProof(id, files, note) {
+      const fd = new FormData();
+      (files || []).slice(0, 3).forEach((f) => fd.append("photos", f));
+      if (note) fd.append("note", note);
+      return fetch(base() + "/requests/" + id + "/complete", {
+        method: "POST", headers: authHeaders(false), body: fd,
+      }).then(parse);
+    },
+    confirmReceipt(id) {
+      return fetch(base() + "/requests/" + id + "/confirm-receipt", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
     adminConfirmInspection(id) {
       return fetch(base() + "/requests/" + id + "/inspection/confirm", {
         method: "PATCH", headers: authHeaders(),

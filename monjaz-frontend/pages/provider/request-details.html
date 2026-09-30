@@ -81,9 +81,8 @@
     if (req_.status === "COMPLETED") {
       const dc = document.getElementById("doneCard");
       dc.classList.remove("d-none");
-      dc.innerHTML = '<div class="fs-1 text-success"><i class="fa-solid fa-circle-check"></i></div><h5 class="fw-bold">تم إنهاء طلب الخدمة بنجاح 🎉</h5>' +
-        '<p class="small text-muted">تم سداد الحساب نقدًا يدًا بيد بعد المعاينة والاتفاق — دون أي عمولات</p>' +
-        '<div class="alert alert-light border small">تقييم العميل اختياري ولا يمنع إغلاق الطلب أو اعتباره مكتملًا — تابع مهامك بحرية</div>' +
+      dc.innerHTML = '<div class="fs-1 text-success"><i class="fa-solid fa-circle-check"></i></div><h5 class="fw-bold">تم إنهاء طلب الخدمة مع صور الإثبات 🎉</h5>' +
+        '<p class="small text-muted">العميل بيراجع الصور دلوقتي — أول ما يأكد الاستلام تقدر تستلم مستحقاتك</p>' +
         '<div class="d-flex gap-2 justify-content-center"><a href="dashboard.html" class="btn btn-primary btn-sm">العودة للوحة التحكم</a></div>';
     }
   }
@@ -162,6 +161,20 @@
         catch (e) { toast(e.message, "error"); }
       });
       add("رفض الطلب", "btn-outline-danger", () => new bootstrap.Modal(document.getElementById("rejModal")).show());
+    } else if (req_.status === "STARTED") {
+      box.innerHTML = '<div class="monjaz-card"><h6 class="fw-bold">📸 إنهاء الخدمة مع صور الإثبات</h6>' +
+        '<p class="small text-muted mb-2">صوّر الشغل بعد الإنجاز (حتى 3 صور) — العميل هيراجعها ويأكد الاستلام قبل التقييم.</p>' +
+        '<input id="proofFiles" type="file" class="form-control mb-2" accept="image/*" multiple>' +
+        '<input id="proofNote" class="form-control mb-2" placeholder="ملاحظة الإنجاز (اختياري)">' +
+        '<div class="d-flex gap-2" id="proofBtns"></div></div>';
+      const add2 = (label, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + cls; b.innerText = label; b.onclick = fn; document.getElementById("proofBtns").appendChild(b); };
+      add2("إنهاء مع صور الإثبات ✓", "btn-primary", async () => {
+        const files = [...(document.getElementById("proofFiles").files || [])];
+        if (!files.length) return toast("أرفق صورة إثبات واحدة على الأقل", "error");
+        const note = document.getElementById("proofNote").value.trim();
+        try { req_ = (await ApiService.completeWithProof(req_._id, files, note)).data; toast("تم الإنهاء — بانتظار تأكيد العميل"); location.reload(); }
+        catch (e) { toast(e.message, "error"); }
+      });
     } else if (NEXT[req_.status]) {
       const ns = NEXT[req_.status][0], label = NEXT[req_.status][1];
       add(label, "btn-primary", async () => {

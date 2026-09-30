@@ -122,7 +122,8 @@ function dummyReceipt(name) {
   await requestService.offerPrice(r2._id, P, 500);
   await requestService.respondPrice(r2._id, C, true);
   await requestService.updateRequestStatus(r2._id, P, 'STARTED');
-  await requestService.updateRequestStatus(r2._id, P, 'COMPLETED');
+  r2 = await requestService.completeWithProof(r2._id, P, [dummyReceipt('proof')], 'تم الإصلاح والتجربة');
+  await requestService.confirmReceipt(r2._id, C);
 
   await mongoose.disconnect();
   console.log('\n===== داتا العرض جاهزة =====');

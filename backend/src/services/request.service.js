@@ -270,6 +270,11 @@ const updateRequestStatus = async (requestId, providerId, newStatus) => {
     throw new Error(`لا يمكن الانتقال من ${request.status} إلى ${newStatus}. الانتقال المسموح: ${expectedNextStatus}`);
   }
 
+  // الإنجاز لا يتم إلا بصور إثبات عبر endpoint الإنهاء المخصص
+  if (newStatus === 'COMPLETED') {
+    throw new Error('أنهِ الخدمة من زر الإنهاء مع صور الإثبات — الإغلاق المباشر غير مسموح');
+  }
+
   // ضمان المنصة: لا بدء قبل قبول السعر (للكل) + حجز المبلغ (للمحفظة)
   // الكاش: السعر المتفق عليه أساس حساب العمولة اللاحقة في الدفتر
   if (newStatus === 'STARTED') {
@@ -408,6 +413,11 @@ const createRating = async (requestId, customerId, rating, comment) => {
   // Verify request is COMPLETED
   if (request.status !== 'COMPLETED') {
     throw new Error('لا يمكن تقييم طلب لم يكتمل');
+  }
+
+  // التقييم بعد تأكيد العميل استلام الشغل ومراجعة صور الإثبات
+  if (!request.customerConfirmed) {
+    throw new Error('أكد استلام الخدمة من صفحة التتبع أولًا ثم قيّم');
   }
   
   const providerId = request.providerId._id.toString();
@@ -684,6 +694,45 @@ const uploadInspectionReceipt = async (requestId, customerId, filename) => {
   return request;
 };
 
+// الفني ينهي الخدمة مع صور إثبات (قبل/بعد) — إجبارية
+const completeWithProof = async (requestId, providerId, filenames = [], note) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لإنهاء هذا الطلب');
+  if (request.status !== 'STARTED') throw new Error('الإنهاء يتم بعد بدء العمل فقط');
+  if (!filenames || !filenames.length) throw new Error('أرفق صورة إثبات واحدة على الأقل (قبل/بعد الشغل)');
+  request.completionPhotos = filenames.slice(0, 3).map(getFileUrl);
+  if (note) request.completionNote = String(note).slice(0, 500);
+  request.status = 'COMPLETED';
+  request.completedAt = new Date();
+  request.statusHistory.push({ status: 'COMPLETED', changedBy: providerId, changedAt: new Date() });
+  await request.save();
+  await Notification.create({
+    userId: request.customerId, type: 'WORK_COMPLETED', title: 'الفني أنهى الشغل 📸',
+    message: 'راجع صور الإثبات في صفحة التتبع ودوس تأكيد الاستلام — التقييم بعد التأكيد.',
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// العميل يؤكد استلام الشغل بعد مراجعة صور الإثبات
+const confirmReceipt = async (requestId, customerId) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.customerId.toString() !== customerId) throw new Error('ليس لديك صلاحية لتأكيد هذا الطلب');
+  if (request.status !== 'COMPLETED') throw new Error('التأكيد بعد اكتمال الخدمة فقط');
+  if (request.customerConfirmed) throw new Error('تم تأكيد الاستلام مسبقًا');
+  request.customerConfirmed = true;
+  request.confirmedAt = new Date();
+  await request.save();
+  await Notification.create({
+    userId: request.providerId, type: 'RECEIPT_CONFIRMED', title: 'العميل أكد الاستلام ✓',
+    message: 'أكد العميل استلام الشغل — مستحقاتك في طريقها إليك.',
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
 // الأدمن يؤكد حجز الكشف
 const confirmInspectionPayment = async (requestId) => {
   const request = await ServiceRequest.findById(requestId);
@@ -736,6 +785,8 @@ module.exports = {
   respondPrice,
   counterPrice,
   providerRespondPrice,
+  completeWithProof,
+  confirmReceipt,
   uploadInspectionReceipt,
   confirmInspectionPayment,
   releaseInspectionPayment,

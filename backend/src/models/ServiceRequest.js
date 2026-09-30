@@ -181,6 +181,22 @@ const serviceRequestSchema = new mongoose.Schema({
   paidAt: { type: Date },
   heldAt: { type: Date },
   releasedAt: { type: Date },
+  // --- إثبات الإنجاز: صور الفني + تأكيد استلام العميل ---
+  completionPhotos: [{
+    type: String,
+    trim: true
+  }],
+  completionNote: {
+    type: String,
+    trim: true,
+    maxlength: [500, 'ملاحظة الإنجاز لا تتجاوز 500 حرف'],
+    default: ''
+  },
+  customerConfirmed: {
+    type: Boolean,
+    default: false
+  },
+  confirmedAt: { type: Date },
   // --- رسوم الكشف للمنصة مقدمًا (بدون عمولة — ضد هروب الفني بالعميل) ---
   inspectionPaymentStatus: {
     type: String,

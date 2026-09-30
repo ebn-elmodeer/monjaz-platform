@@ -34,7 +34,6 @@
 <div class="row g-2 mb-4">
 <div class="col-6 col-md-4"><a href="providers.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-magnifying-glass text-primary fs-4"></i><b class="d-block mt-1" data-i18n="hm_find">ابحث عن فني</b></div></a></div>
 <div class="col-6 col-md-4"><a href="request-history.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-receipt text-primary fs-4"></i><b class="d-block mt-1" data-i18n="hm_my_reqs">سجل طلباتي</b></div></a></div>
-<div class="col-6 col-md-4"><a href="profile.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center" style="border:2px solid var(--emerald-border)"><span id="dashAvatar"></span><b class="d-block mt-1" data-i18n="hm_account">حسابي وصورتي 📸</b><span class="small text-muted" data-i18n="hm_account_d">اضغط لتغيير صورتك الشخصية</span></div></a></div>
 <div class="col-6 col-md-4"><a href="../chat.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-comments text-primary fs-4"></i><b class="d-block mt-1" data-i18n="hm_chats">محادثاتي</b></div></a></div>
 <div class="col-6 col-md-4"><a href="../notifications.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-bell text-primary fs-4"></i><b class="d-block mt-1" data-i18n="hm_notifs">التنبيهات</b></div></a></div>
 <div class="col-6 col-md-4"><a href="compare.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-code-compare text-primary fs-4"></i><b class="d-block mt-1" data-i18n="hm_compare">قارن الفنيين</b></div></a></div>
@@ -99,7 +98,8 @@
   }).catch(function () { document.getElementById("statNotif").innerText = "—"; });
   ApiService.getMe().then(function (r) {    var me = r.data.user;
     AuthManager.setUser(me);
-    document.getElementById("dashAvatar").innerHTML = avatarHtml(me.name, me.profileImage);
+    var da = document.getElementById("dashAvatar");
+    if (da) da.innerHTML = avatarHtml(me.name, me.profileImage);
     document.getElementById("navAvatar").innerHTML = avatarHtml(me.name, me.profileImage);
   }).catch(function () {});
   document.getElementById("s").addEventListener("submit", function (e) {

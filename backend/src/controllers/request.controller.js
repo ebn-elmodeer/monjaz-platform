@@ -157,6 +157,7 @@ const updateRequestStatus = async (req, res) => {
     if (error.message.includes('غير موجود') || 
         error.message.includes('صلاحية') ||
         error.message.includes('لا يمكن') ||
+        error.message.includes('الإثبات') ||
         error.message.includes('الانتقال')) {
       return res.status(error.message.includes('غير موجود') ? 404 : 409).json({
         success: false,
@@ -214,7 +215,8 @@ const createRating = async (req, res) => {
     if (error.message.includes('غير موجود') || 
         error.message.includes('صلاحية') ||
         error.message.includes('مسبقًا') ||
-        error.message.includes('لم يكتمل')) {
+        error.message.includes('لم يكتمل') ||
+        error.message.includes('أكد استلام')) {
       return res.status(error.message.includes('غير موجود') ? 404 : 409).json({
         success: false,
         message: error.message
@@ -365,6 +367,29 @@ const refundInspectionPayment = async (req, res) => {
   }
 };
 
+const completeWithProof = async (req, res) => {
+  try {
+    if (!req.files || !req.files.length) {
+      return res.status(422).json({ success: false, message: 'أرفق صورة إثبات واحدة على الأقل' });
+    }
+    const request = await requestService.completeWithProof(req.params.id, req.user.userId, req.files.map(f => f.filename), req.body.note);
+    res.json({ success: true, message: 'تم إنهاء الخدمة مع صور الإثبات', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const confirmReceipt = async (req, res) => {
+  try {
+    const request = await requestService.confirmReceipt(req.params.id, req.user.userId);
+    res.json({ success: true, message: 'تم تأكيد الاستلام — يمكنك التقييم الآن', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   createRequest,
   getMyRequests,
@@ -378,6 +403,8 @@ module.exports = {
   respondPrice,
   counterPrice,
   providerRespondPrice,
+  completeWithProof,
+  confirmReceipt,
   uploadInspectionReceipt,
   confirmInspectionPayment,
   releaseInspectionPayment,
