@@ -27,7 +27,8 @@
 * { letter-spacing: 0 !important; }
 body { font-family: "IBM Plex Sans Arabic", "Cairo", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.7; }
 /* زر اللغة والثيم في النافبار — ثابت وظاهر حتى على الشاشات الصغيرة */
-#langToggle, #themeToggle { flex-shrink: 0; white-space: nowrap; }
+.navbar .container, .navbar .container-fluid { gap: 8px; }
+#langToggle, #themeToggle { flex-shrink: 0; white-space: nowrap; margin-inline-start: 2px; }
 @media (max-width: 576px) {
   #langToggle { padding: 4px 8px; font-size: 12px; }
 }
