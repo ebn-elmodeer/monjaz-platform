@@ -156,7 +156,7 @@ document.getElementById("waFooter").href = "https://wa.me/201555972489?text=" + 
     document.getElementById("heroService").innerHTML = '<option value="">' + t("ld_svc_ph") + "</option>" +
       list.map(function (s) { return '<option value="' + s._id + '">' + Mnjz.svcName(s) + "</option>"; }).join("");
     document.getElementById("servicesGrid").innerHTML = list.map(function (s) {
-      return '<div class="col-6 col-md-4 col-lg-3"><a href="pages/customer/providers.html?serviceId=' + s._id + '" class="text-decoration-none">' +
+      return '<div class="col-12 col-md-4 col-lg-3"><a href="pages/customer/providers.html?serviceId=' + s._id + '" class="text-decoration-none">' +
       '<div class="monjaz-card hoverable text-center h-100"><div class="fs-2">' + (s.icon || "🔧") + "</div>" +
       '<div class="fw-bold">' + Mnjz.svcName(s) + '</div><div class="small text-muted">' + Mnjz.svcDesc(s) + "</div></div></a></div>";
     }).join("") || '<div class="alert alert-warning">' + t("cm_no_results") + '</div>';

@@ -10,6 +10,8 @@ const CONFIG = {
   COMPARE_KEY: "monjaz_compare_list",
   // رقم واتساب الدعم — كود الدولة بدون + ثم الرقم
   SUPPORT_WA: "201555972489",
+  // رقم محفظة المنصة (فودافون كاش) — يظهر في كل تعليمات الدفع
+  PLATFORM_WALLET: "01555972489",
   waLink: function (msg) {
     return "https://wa.me/" + this.SUPPORT_WA + (msg ? "?text=" + encodeURIComponent(msg) : "");
   },

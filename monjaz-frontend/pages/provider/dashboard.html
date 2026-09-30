@@ -83,7 +83,7 @@
   ApiService.getMyDebt().then(function (r) {
     var total = r.data.totalPending || 0;
     el("debtBox").innerHTML = total > 0
-      ? '<div class="alert alert-warning">📒 ' + t("pd_debt") + " <b>" + total + " " + t("pv_egp") + "</b> " + t("pd_debt_mid") + ' <b dir="ltr">01000000000</b> ' + t("pd_debt_end") + "</div>"
+      ? '<div class="alert alert-warning">📒 ' + t("pd_debt") + " <b>" + total + " " + t("pv_egp") + "</b> " + t("pd_debt_mid") + ' <b dir="ltr">' + CONFIG.PLATFORM_WALLET + "</b> " + t("pd_debt_end") + "</div>"
       : "";
   }).catch(function () {});
   ApiService.getMyAttendance().then(function (r) {

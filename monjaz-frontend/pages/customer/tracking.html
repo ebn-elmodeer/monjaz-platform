@@ -107,7 +107,7 @@
     let h = "";
     // تنبيه صريح: الفني مش هيقبل قبل دفع الكشف
     if (isCust && x.status === "PENDING" && x.inspectionPaymentStatus === "unpaid") {
-      h += "<div class='alert alert-warning fw-bold'>⚠️ خطوة إجبارية أولًا: ادفع رسوم الكشف " + x.inspectionFee + " " + EG + " على محفظة المنصة <b dir='ltr'>01000000000</b> وارفع الإيصال تحت — الفني لا يستطيع قبول طلبك قبل حجز الكشف.</div>";
+      h += "<div class='alert alert-warning fw-bold'>⚠️ خطوة إجبارية أولًا: ادفع رسوم الكشف " + x.inspectionFee + " " + EG + " على محفظة المنصة <b dir='ltr'>" + CONFIG.PLATFORM_WALLET + "</b> وارفع الإيصال تحت — الفني لا يستطيع قبول طلبك قبل حجز الكشف.</div>";
     }
     h += "<h6 class='fw-bold'>" + t("tr_pay_t") + "</h6>";
     h += "<div class='small'>" + t("tr_method") + "<b>" + (x.paymentMethod === "wallet" ? t("tr_wallet") : t("tr_cash_m")) + "</b></div>";
@@ -117,7 +117,7 @@
       h += "<div class='alert alert-light border small mt-2 mb-2'>💰 " + t("tr_insp_t") + " <b>" + x.inspectionFee + " " + EG + "</b> " + t("tr_insp_pre") + " <b>" + ist + "</b>" +
         (x.inspectionReceipt ? " <a target='_blank' href='" + Mnjz.imgUrl(x.inspectionReceipt) + "'>" + t("tr_receipt") + "</a>" : "") + "</div>";
       if (isCust && x.inspectionPaymentStatus === "unpaid" && ["PENDING", "ACCEPTED", "ON_THE_WAY"].includes(x.status)) {
-        h += "<div class='small text-muted'>" + t("tr_insp_how") + " <b dir='ltr'>01000000000</b> " + t("tr_insp_then") + "</div>" +
+        h += "<div class='small text-muted'>" + t("tr_insp_how") + " <b dir='ltr'>" + CONFIG.PLATFORM_WALLET + "</b> " + t("tr_insp_then") + "</div>" +
           "<div class='input-group mt-2 mb-2'><input id='inspIn' type='file' class='form-control' accept='image/*'><button class='btn btn-primary btn-sm' id='inspBtn'>" + t("tr_insp_btn") + "</button></div>";
       }
     }
@@ -136,7 +136,7 @@
         const ps = { unpaid: t("tr_p_unpaid"), awaiting_confirm: t("tr_p_wait"), held: t("tr_p_held"), released: t("tr_p_rel"), refunded: t("tr_p_ref") }[x.paymentStatus] || x.paymentStatus;
         h += "<div class='small'>" + t("tr_p_status") + "<b>" + ps + "</b></div>";
         if (x.paymentReceipt) h += "<div class='mt-1'><a target='_blank' href='" + Mnjz.imgUrl(x.paymentReceipt) + "'>" + t("tr_show_receipt") + "</a></div>";
-        else h += "<div class='small text-muted'>" + t("tr_insp_how") + " <b dir='ltr'>01000000000</b> " + t("tr_pay_then") + "</div>";
+        else h += "<div class='small text-muted'>" + t("tr_insp_how") + " <b dir='ltr'>" + CONFIG.PLATFORM_WALLET + "</b> " + t("tr_pay_then") + "</div>";
         if (isCust && x.paymentStatus === "unpaid") h += "<div class='input-group mt-2'><input id='receiptIn' type='file' class='form-control' accept='image/*'><button class='btn btn-primary btn-sm' id='receiptBtn'>" + t("tr_receipt_btn") + "</button></div>";
       }
     } else if (x.priceStatus === "rejected") {

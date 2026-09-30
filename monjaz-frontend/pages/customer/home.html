@@ -67,7 +67,7 @@
     var list = r.data || [];
     document.getElementById("svc").innerHTML = '<option value="">' + t("hm_all_svc") + '</option>' + list.map(function (s) { return '<option value="' + s._id + '">' + Mnjz.svcName(s) + "</option>"; }).join("");
     document.getElementById("grid").innerHTML = list.map(function (s) {
-      return '<div class="col-6 col-md-3"><a class="text-decoration-none text-body" href="providers.html?serviceId=' + s._id + '"><div class="monjaz-card hoverable text-center h-100"><div class="fs-2">' + (s.icon || "🔧") + "</div><b>" + Mnjz.svcName(s) + "</b><div class='small text-muted'>" + Mnjz.svcDesc(s) + "</div></div></a></div>";
+      return '<div class="col-12 col-md-3"><a class="text-decoration-none text-body" href="providers.html?serviceId=' + s._id + '"><div class="monjaz-card hoverable text-center h-100"><div class="fs-2">' + (s.icon || "🔧") + "</div><b>" + Mnjz.svcName(s) + "</b><div class='small text-muted'>" + Mnjz.svcDesc(s) + "</div></div></a></div>";
     }).join("");
   }).catch(function (e) { document.getElementById("grid").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; });
   ApiService.searchProviders({ limit: 3, availability: "available", sort: "rating" }).then(function (r) {

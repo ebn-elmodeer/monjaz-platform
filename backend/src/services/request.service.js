@@ -177,6 +177,14 @@ const acceptRequest = async (requestId, providerId) => {
   if (request.inspectionPaymentStatus !== 'held') {
     throw new Error('لا يمكن القبول قبل دفع العميل رسوم الكشف لمنصة مُنجَز');
   }
+
+  // الحضور اليومي إجباري: سجل سيلفي النهاردة قبل استلام شغل جديد
+  const Attendance = require('../models/Attendance');
+  const today = new Date().toISOString().slice(0, 10);
+  const present = await Attendance.findOne({ providerId, day: today }).lean();
+  if (!present) {
+    throw new Error('سجل حضورك بسيلفي النهاردة أولًا من لوحتك قبل قبول الطلبات');
+  }
   
   // Update status to ACCEPTED
   request.status = 'ACCEPTED';

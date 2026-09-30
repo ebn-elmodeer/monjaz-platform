@@ -17,10 +17,10 @@
 <div class="d-flex gap-2 align-items-center flex-wrap">
 <img id="photoPrev" class="rounded-circle border d-none" width="72" height="72" style="object-fit:cover" alt="">
 <input id="photoFile" type="file" class="form-control d-none" accept=".jpg,.jpeg,.png,.webp,.gif">
-<button id="photoBtn" class="btn btn-primary btn-sm">رفع الصورة</button>
+<button id="photoPick" class="btn btn-primary btn-sm">اختيار صورة</button>
 <button id="photoDel" class="btn btn-outline-danger btn-sm">مسح الصورة 🗑️</button>
 </div>
-<small class="text-muted">أو اضغط على صورتك بالأعلى مباشرة • JPEG/PNG/WebP حتى 5MB</small>
+<small class="text-muted">الاختيار يرفع تلقائيًا (JPEG/PNG/WebP حتى 5MB) — والصورة شرط للاعتماد</small>
 <div id="photoMsg" class="mt-1"></div>
 </div></div>
 <div class="monjaz-card">
@@ -78,7 +78,7 @@
   });
   async function doUpload(f) {
     const msg = $("photoMsg");
-    setLoading($("photoBtn"), true, "جاري الرفع...");
+    msg.innerHTML = '<span class="text-muted small">جاري الرفع...</span>';
     try {
       const r = await ApiService.uploadProviderPhoto(f);
       renderAvatarAfter(r.data.profileImage);
@@ -87,13 +87,8 @@
       msg.innerHTML = '<span class="text-success small">تم تحديث صورتك — تظهر الآن للعملاء ✓</span>';
       toast("تم تحديث الصورة الشخصية");
     } catch (e) { msg.innerHTML = '<span class="text-danger small">' + e.message + "</span>"; }
-    finally { setLoading($("photoBtn"), false); }
   }
-  $("photoBtn").addEventListener("click", async () => {
-    const f = $("photoFile").files[0];
-    if (!f) { $("photoMsg").innerHTML = '<span class="text-danger small">اختر صورة أولًا (أو اضغط على صورتك بالأعلى)</span>'; return; }
-    doUpload(f);
-  });
+  $("photoPick").addEventListener("click", () => $("photoFile").click());
   $("photoDel").addEventListener("click", async () => {
     if (!confirm("مسح صورتك والعودة للحرف الافتراضي؟")) return;
     try {

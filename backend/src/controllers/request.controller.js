@@ -100,7 +100,8 @@ const acceptRequest = async (req, res) => {
     if (error.message.includes('غير موجود') || 
         error.message.includes('صلاحية') ||
         error.message.includes('ليس في حالة انتظار') ||
-        error.message.includes('رسوم الكشف')) {
+        error.message.includes('رسوم الكشف') ||
+        error.message.includes('حضورك')) {
       return res.status(error.message.includes('غير موجود') ? 404 : 409).json({
         success: false,
         message: error.message
