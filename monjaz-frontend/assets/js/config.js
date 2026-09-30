@@ -1,6 +1,8 @@
 const __PROD_API = "https://monjaz-platform.onrender.com/api";
 const __PROD_SRV = "https://monjaz-platform.onrender.com";
-const __LOCAL = typeof location !== "undefined" && (location.hostname === "localhost" || location.hostname === "127.0.0.1");
+// داخل التطبيق (Capacitor) نستخدم السحابة دائمًا — اللوكال للابتوب فقط عبر http
+const __INAPP = typeof location !== "undefined" && (location.protocol === "capacitor:" || location.protocol === "ionic:");
+const __LOCAL = !__INAPP && typeof location !== "undefined" && (location.hostname === "localhost" || location.hostname === "127.0.0.1");
 const CONFIG = {
   // تلقائي: محليًا يكلم سيرفر اللابتوب، ومنشورًا يكلم Render — من غير تبديل يدوي
   API_BASE_URL: __LOCAL ? "http://localhost:5000/api" : __PROD_API,
