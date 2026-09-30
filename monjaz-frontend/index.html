@@ -44,9 +44,9 @@
 <div class="col-md-3"><button class="btn btn-primary w-100" type="submit"><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="ld_search_btn">ابحث عن فني</span></button></div>
 </form>
 <div class="d-flex gap-3 mt-3 small fw-bold">
-<span><span class="stat-num text-white">+1500</span> <span data-i18n="ld_techs">فني معتمد</span></span>
-<span><span class="stat-num text-white">30</span> <span data-i18n="ld_resp">دقيقة استجابة</span></span>
-<span><span class="stat-num text-white">4.9</span> <span data-i18n="ld_rate">متوسط التقييم</span></span>
+<span><span id="statProviders" class="stat-num text-white">0</span> <span data-i18n="ld_techs">فني معتمد</span></span>
+<span><span id="statServices" class="stat-num text-white">0</span> <span data-i18n="ld_svcs">خدمة متاحة</span></span>
+<span><span id="statRating" class="stat-num text-white">-</span> <span data-i18n="ld_rate">متوسط التقييم</span></span>
 </div></div>
 <div class="col-md-5 d-none d-md-block"><div class="d-flex flex-column gap-2">
 <div class="float-badge align-self-start"><span class="avail-dot me-1"></span> <span data-i18n="ld_avail">فنيون متاحون الآن في منطقتك</span></div>
@@ -142,6 +142,7 @@ document.getElementById("waFooter").href = "https://wa.me/201555972489?text=" + 
   } catch (e) {}
   ApiService.getServices().then(function (r) {
     var list = r.data || [];
+    try { document.getElementById("statServices").textContent = list.filter(function(s){ return s.isActive !== false; }).length; } catch (e) {}
     document.getElementById("heroService").innerHTML = '<option value="">' + t("ld_svc_ph") + "</option>" +
       list.map(function (s) { return '<option value="' + s._id + '">' + Mnjz.svcName(s) + "</option>"; }).join("");
     document.getElementById("servicesGrid").innerHTML = list.map(function (s) {
@@ -151,6 +152,21 @@ document.getElementById("waFooter").href = "https://wa.me/201555972489?text=" + 
     }).join("") || '<div class="alert alert-warning">' + t("cm_no_results") + '</div>';
   }).catch(function () {
     document.getElementById("servicesGrid").innerHTML = '<div class="alert alert-danger">' + t("cm_load_err") + ' — http://localhost:5000</div>';
+  });
+  // إحصائيات حقيقية من الداتا (تتصفّر لو مفيش داتا)
+  ApiService.searchProviders({ limit: 50 }).then(function (r) {
+    var payload = r.data || {};
+    var arr = payload.providers || [];
+    var total = (payload.pagination && payload.pagination.total) || arr.length;
+    try { document.getElementById("statProviders").textContent = total; } catch (e) {}
+    var rated = arr.filter(function (p) { return (p.averageRating || 0) > 0; });
+    try {
+      document.getElementById("statRating").textContent = rated.length ?
+        (rated.reduce(function (a, p) { return a + (p.averageRating || 0); }, 0) / rated.length).toFixed(1) : "-";
+    } catch (e) {}
+  }).catch(function () {
+    try { document.getElementById("statProviders").textContent = "0"; } catch (e) {}
+    try { document.getElementById("statRating").textContent = "-"; } catch (e) {}
   });
   document.getElementById("heroSearch").addEventListener("submit", function (e) {
     e.preventDefault();

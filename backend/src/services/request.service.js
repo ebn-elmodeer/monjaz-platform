@@ -300,27 +300,6 @@ const updateRequestStatus = async (requestId, providerId, newStatus) => {
   }
 
   await request.save();
-
-  // دفتر المديونية: طلب الكاش يُسجل عمولته دينًا على الفني (المحفظة مخصومة مقدمًا)
-  if (newStatus === 'COMPLETED' && request.paymentMethod === 'cash' && request.priceStatus === 'accepted' && (request.agreedPrice || 0) > 0) {
-    const ProviderLedger = require('../models/ProviderLedger');
-    const exists = await ProviderLedger.findOne({ requestId: request._id, kind: 'commission_debt' });
-    if (!exists && (request.platformFee || 0) > 0) {
-      await ProviderLedger.create({
-        providerId: request.providerId,
-        requestId: request._id,
-        kind: 'commission_debt',
-        amount: request.platformFee,
-        status: 'pending',
-        notes: `عمولة طلب كاش ${request.agreedPrice} ج.م`
-      });
-      await Notification.create({
-        userId: request.providerId, type: 'COMMISSION_DEBT', title: 'اتسجل عليك عمولة للمنصة',
-        message: `طلب كاش بمبلغ ${request.agreedPrice} ج.م — عليك ${request.platformFee} ج.م سددها لمحفظة المنصة.`,
-        relatedRequestId: request._id
-      });
-    }
-  }
   
   // Create notification for customer
   const statusMessages = {
@@ -707,6 +686,26 @@ const completeWithProof = async (requestId, providerId, filenames = [], note) =>
   request.completedAt = new Date();
   request.statusHistory.push({ status: 'COMPLETED', changedBy: providerId, changedAt: new Date() });
   await request.save();
+  // دفتر المديونية: طلب الكاش يُسجل عمولته دينًا على الفني (المحفظة مخصومة مقدمًا)
+  if (request.paymentMethod === 'cash' && request.priceStatus === 'accepted' && (request.agreedPrice || 0) > 0 && (request.platformFee || 0) > 0) {
+    const ProviderLedger = require('../models/ProviderLedger');
+    const exists = await ProviderLedger.findOne({ requestId: request._id, kind: 'commission_debt' });
+    if (!exists) {
+      await ProviderLedger.create({
+        providerId: request.providerId,
+        requestId: request._id,
+        kind: 'commission_debt',
+        amount: request.platformFee,
+        status: 'pending',
+        notes: `عمولة طلب كاش ${request.agreedPrice} ج.م`
+      });
+      await Notification.create({
+        userId: request.providerId, type: 'COMMISSION_DEBT', title: 'اتسجل عليك عمولة للمنصة',
+        message: `طلب كاش بمبلغ ${request.agreedPrice} ج.م — عليك ${request.platformFee} ج.م سددها لمحفظة المنصة.`,
+        relatedRequestId: request._id
+      });
+    }
+  }
   await Notification.create({
     userId: request.customerId, type: 'WORK_COMPLETED', title: 'الفني أنهى الشغل 📸',
     message: 'راجع صور الإثبات في صفحة التتبع ودوس تأكيد الاستلام — التقييم بعد التأكيد.',
