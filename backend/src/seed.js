@@ -51,17 +51,22 @@ function dummyReceipt(name) {
 
   // 3. خدمات أساسية (تُبنى تلقائيًا لو الداتا فاضية — مهم لأول نشر سحابي)
   const baseServices = [
-    { name: 'سباكة', description: 'إصلاح التسريبات والأحواض والمحابس والمواسير', icon: '🔧' },
-    { name: 'كهرباء', description: 'إصلاح الأعطال الكهربائية والتركيبات والإضاءة', icon: '⚡' },
-    { name: 'تكييف', description: 'تركيب وصيانة وشحن أجهزة التكييف', icon: '❄️' },
-    { name: 'نجارة', description: 'إصلاح الأبواب والشبابيك والأثاث', icon: '🪚' },
-    { name: 'تنظيف', description: 'تنظيف الشقق والمفروشات', icon: '🧹' },
-    { name: 'دهانات', description: 'دهانات ونقاشة الشقق والتشطيبات', icon: '🎨' },
-    { name: 'أجهزة منزلية', description: 'إصلاح الغسالات والثلاجات والبوتاجازات', icon: '🔌' },
-    { name: 'صيانة عامة', description: 'صيانة عامة وإصلاحات متنوعة بالمنزل', icon: '🛠️' },
+    { name: 'سباكة', description: 'إصلاح التسريبات والأحواض والمحابس والمواسير', icon: '🔧', nameEn: 'Plumbing', descriptionEn: 'Leaks, sinks, faucets and pipes repair' },
+    { name: 'كهرباء', description: 'إصلاح الأعطال الكهربائية والتركيبات والإضاءة', icon: '⚡', nameEn: 'Electrical', descriptionEn: 'Electrical faults, installations and lighting' },
+    { name: 'تكييف', description: 'تركيب وصيانة وشحن أجهزة التكييف', icon: '❄️', nameEn: 'AC', descriptionEn: 'AC installation, maintenance and recharge' },
+    { name: 'نجارة', description: 'إصلاح الأبواب والشبابيك والأثاث', icon: '🪚', nameEn: 'Carpentry', descriptionEn: 'Doors, windows and furniture repair' },
+    { name: 'تنظيف', description: 'تنظيف الشقق والمفروشات', icon: '🧹', nameEn: 'Cleaning', descriptionEn: 'Apartments and upholstery cleaning' },
+    { name: 'دهانات', description: 'دهانات ونقاشة الشقق والتشطيبات', icon: '🎨', nameEn: 'Painting', descriptionEn: 'Apartment painting and finishing' },
+    { name: 'أجهزة منزلية', description: 'إصلاح الغسالات والثلاجات والبوتاجازات', icon: '🔌', nameEn: 'Home Appliances', descriptionEn: 'Washing machines, fridges and cookers repair' },
+    { name: 'صيانة عامة', description: 'صيانة عامة وإصلاحات متنوعة بالمنزل', icon: '🛠️', nameEn: 'General Maintenance', descriptionEn: 'General home repairs' },
   ];
   for (const s of baseServices) {
-    await Service.updateOne({ name: s.name }, { $setOnInsert: { ...s, isActive: true } }, { upsert: true });
+    const { nameEn, descriptionEn, ...rest } = s;
+    await Service.updateOne(
+      { name: s.name },
+      { $setOnInsert: { ...rest, isActive: true }, $set: { nameEn, descriptionEn } },
+      { upsert: true }
+    );
   }
   const svc = await Service.findOne({ isActive: true });
   if (!svc) throw new Error('مفيش خدمات مفعلة — ضيف خدمة من لوحة الأدمن الأول');

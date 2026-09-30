@@ -13,13 +13,25 @@ const createServiceValidation = [
     .trim()
     .isLength({ max: 500 })
     .withMessage('الوصف لا يمكن أن يتجاوز 500 حرف'),
-  
+
+  body('nameEn')
+    .optional()
+    .trim()
+    .isLength({ max: 100 })
+    .withMessage('الاسم الإنجليزي لا يمكن أن يتجاوز 100 حرف'),
+
+  body('descriptionEn')
+    .optional()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('الوصف الإنجليزي لا يمكن أن يتجاوز 500 حرف'),
+
   body('icon')
     .optional()
     .trim()
     .isString()
     .withMessage('الأيقونة يجب أن تكون نصًا'),
-  
+
   body('isActive')
     .optional()
     .isBoolean()
@@ -42,7 +54,19 @@ const updateServiceValidation = [
     .trim()
     .isLength({ max: 500 })
     .withMessage('الوصف لا يمكن أن يتجاوز 500 حرف'),
-  
+
+  body('nameEn')
+    .optional()
+    .trim()
+    .isLength({ max: 100 })
+    .withMessage('الاسم الإنجليزي لا يمكن أن يتجاوز 100 حرف'),
+
+  body('descriptionEn')
+    .optional()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('الوصف الإنجليزي لا يمكن أن يتجاوز 500 حرف'),
+
   body('icon')
     .optional()
     .trim()

@@ -16,6 +16,19 @@ const serviceSchema = new mongoose.Schema({
   icon: {
     type: String
   },
+  // الاسم والوصف بالإنجليزية — تُعرض عند تفعيل EN مع fallback للعربي
+  nameEn: {
+    type: String,
+    trim: true,
+    maxlength: [100, 'English name cannot exceed 100 characters'],
+    default: ''
+  },
+  descriptionEn: {
+    type: String,
+    trim: true,
+    maxlength: [500, 'English description cannot exceed 500 characters'],
+    default: ''
+  },
   isActive: {
     type: Boolean,
     default: true

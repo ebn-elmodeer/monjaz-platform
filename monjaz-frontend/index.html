@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="ld_title">مُنجَز — خدماتك المنزلية أسهل وأسرع وأكثر أمانًا</title>
+<meta name="description" content="منجز — منصة الخدمات المنزلية الموثوقة في مصر: سباكة وكهرباء وتكييف ونجارة. فنيون موثقون، أسعار شفافة، دفع بضمان، وضمان ذهبي 30 يومًا.">
+<meta name="keywords" content="منجز, منجَز, صنايعي, فني, سباكة, كهرباء, تكييف, نجارة, خدمات منزلية, صيانة, مصر">
+<meta property="og:title" content="مُنجَز — خدماتك المنزلية أسهل وأسرع">
+<meta property="og:description" content="فنيون موثقون بالبطاقة • دفع بضمان المنصة • فصال في السعر • ضمان 30 يومًا">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
@@ -106,15 +112,15 @@
 </div><hr class="border-secondary"><p class="text-center small mb-0" data-i18n="ld_rights">مُنجَز © 2026 — جميع الحقوق محفوظة</p></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="assets/js/config.js"></script>
-<script src="assets/js/api.js"></script>
-<script src="assets/js/auth.js"></script>
+<script src="assets/js/config.js?v=2"></script>
+<script src="assets/js/api.js?v=2"></script>
+<script src="assets/js/auth.js?v=2"></script>
 <script>
 (function(){
   var missing = [];
   if (typeof CONFIG === "undefined") missing.push("assets/js/config.js");
-  if (typeof ApiService === "undefined") missing.push("assets/js/api.js");
-  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js");
+  if (typeof ApiService === "undefined") missing.push("assets/js/api.js?v=2");
+  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js?v=2");
   if (missing.length) {
     document.getElementById("servicesGrid").innerHTML = '<div class="alert alert-danger">تعذر تحميل ملفات النظام (' + missing.join("، ") + '). افتح الفرونت من المسار الصحيح عبر Live Server ثم اعمل <b>Ctrl+F5</b>.</div>';
     return;
@@ -134,11 +140,11 @@
   ApiService.getServices().then(function (r) {
     var list = r.data || [];
     document.getElementById("heroService").innerHTML = '<option value="">' + t("ld_svc_ph") + "</option>" +
-      list.map(function (s) { return '<option value="' + s._id + '">' + s.name + "</option>"; }).join("");
+      list.map(function (s) { return '<option value="' + s._id + '">' + Mnjz.svcName(s) + "</option>"; }).join("");
     document.getElementById("servicesGrid").innerHTML = list.map(function (s) {
       return '<div class="col-6 col-md-4 col-lg-3"><a href="pages/customer/providers.html?serviceId=' + s._id + '" class="text-decoration-none">' +
       '<div class="monjaz-card hoverable text-center h-100"><div class="fs-2">' + (s.icon || "🔧") + "</div>" +
-      '<div class="fw-bold">' + s.name + '</div><div class="small text-muted">' + (s.description || "") + "</div></div></a></div>";
+      '<div class="fw-bold">' + Mnjz.svcName(s) + '</div><div class="small text-muted">' + Mnjz.svcDesc(s) + "</div></div></a></div>";
     }).join("") || '<div class="alert alert-warning">' + t("cm_no_results") + '</div>';
   }).catch(function () {
     document.getElementById("servicesGrid").innerHTML = '<div class="alert alert-danger">' + t("cm_load_err") + ' — http://localhost:5000</div>';

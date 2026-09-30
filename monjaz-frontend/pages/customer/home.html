@@ -50,11 +50,11 @@
 </div>
 <div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary fs-3"></i><b class="d-block mt-1" data-i18n="hm_help">تحتاج مساعدة؟</b><p class="text-muted small mb-2" data-i18n="hm_help_d">فريق الدعم متاح على مدار الساعة — كلمنا واتساب</p><a id="waHome" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span data-i18n="hm_wa">واتساب الدعم</span></a></div>
 </div>
-<script src="../../assets/js/config.js"></script>
-<script src="../../assets/js/api.js"></script>
-<script src="../../assets/js/auth.js"></script>
+<script src="../../assets/js/config.js?v=2"></script>
+<script src="../../assets/js/api.js?v=2"></script>
+<script src="../../assets/js/auth.js?v=2"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js"></script>
+<script src="../../assets/js/realtime.js?v=2"></script>
 <script>
 (function () {
   var u = AuthManager.requireAuth(["customer"]);
@@ -66,9 +66,9 @@
   }
   ApiService.getServices().then(function (r) {
     var list = r.data || [];
-    document.getElementById("svc").innerHTML = '<option value="">كل الخدمات</option>' + list.map(function (s) { return '<option value="' + s._id + '">' + s.name + "</option>"; }).join("");
+    document.getElementById("svc").innerHTML = '<option value="">' + t("hm_all_svc") + '</option>' + list.map(function (s) { return '<option value="' + s._id + '">' + Mnjz.svcName(s) + "</option>"; }).join("");
     document.getElementById("grid").innerHTML = list.map(function (s) {
-      return '<div class="col-6 col-md-3"><a class="text-decoration-none text-body" href="providers.html?serviceId=' + s._id + '"><div class="monjaz-card hoverable text-center h-100"><div class="fs-2">' + (s.icon || "🔧") + "</div><b>" + s.name + "</b><div class='small text-muted'>" + (s.description || "") + "</div></div></a></div>";
+      return '<div class="col-6 col-md-3"><a class="text-decoration-none text-body" href="providers.html?serviceId=' + s._id + '"><div class="monjaz-card hoverable text-center h-100"><div class="fs-2">' + (s.icon || "🔧") + "</div><b>" + Mnjz.svcName(s) + "</b><div class='small text-muted'>" + Mnjz.svcDesc(s) + "</div></div></a></div>";
     }).join("");
   }).catch(function (e) { document.getElementById("grid").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; });
   ApiService.searchProviders({ limit: 3, availability: "available", sort: "rating" }).then(function (r) {

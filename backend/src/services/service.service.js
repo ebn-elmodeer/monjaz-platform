@@ -23,7 +23,7 @@ const getServiceById = async (id) => {
 };
 
 const createService = async (data) => {
-  const { name, description, icon, isActive } = data;
+  const { name, description, icon, isActive, nameEn, descriptionEn } = data;
   
   const existingService = await Service.findOne({ name });
   if (existingService) {
@@ -34,12 +34,14 @@ const createService = async (data) => {
     name,
     description,
     icon,
+    nameEn: nameEn || '',
+    descriptionEn: descriptionEn || '',
     isActive: isActive !== undefined ? isActive : true
   });
 };
 
 const updateService = async (id, data) => {
-  const { name, description, icon, isActive } = data;
+  const { name, description, icon, isActive, nameEn, descriptionEn } = data;
   
   const service = await Service.findById(id);
   if (!service) {
@@ -56,6 +58,8 @@ const updateService = async (id, data) => {
   
   if (description !== undefined) service.description = description;
   if (icon !== undefined) service.icon = icon;
+  if (nameEn !== undefined) service.nameEn = nameEn;
+  if (descriptionEn !== undefined) service.descriptionEn = descriptionEn;
   if (isActive !== undefined) service.isActive = isActive;
   
   return await service.save();

@@ -138,7 +138,7 @@ const getRequestById = async (requestId, userId, userRole) => {
   const request = await ServiceRequest.findById(requestId)
     .populate('customerId', 'name phone email')
     .populate('providerId', 'name phone email')
-    .populate('serviceId', 'name description icon isActive');
+    .populate('serviceId', 'name nameEn description descriptionEn icon isActive');
   
   if (!request) {
     throw new Error('الطلب غير موجود');

@@ -37,17 +37,17 @@
 <div id="empty" class="alert alert-warning text-center d-none" data-i18n="pv_empty">لم نجد مقدمي خدمة مناسبين حاليًا — جرّب تعديل البحث.</div>
 <div id="err" class="alert alert-danger text-center d-none"></div>
 </div></div></div>
-<script src="../../assets/js/config.js"></script>
-<script src="../../assets/js/api.js"></script>
-<script src="../../assets/js/auth.js"></script>
-<script src="../../assets/js/compare.js"></script>
+<script src="../../assets/js/config.js?v=2"></script>
+<script src="../../assets/js/api.js?v=2"></script>
+<script src="../../assets/js/auth.js?v=2"></script>
+<script src="../../assets/js/compare.js?v=2"></script>
 <script>
 (function(){
   var params = new URLSearchParams(location.search);
   document.getElementById("compareCount").innerText = CompareManager.getSelectedProviders().length;
   ApiService.getServices().then(function (r) {
     document.getElementById("fService").innerHTML = '<option value="">' + t("pv_all") + '</option>' + (r.data || []).map(function (s) {
-      return '<option value="' + s._id + '"' + (params.get("serviceId") === s._id ? " selected" : "") + ">" + s.name + "</option>";
+      return '<option value="' + s._id + '"' + (params.get("serviceId") === s._id ? " selected" : "") + ">" + Mnjz.svcName(s) + "</option>";
     }).join("");
     var pre = params.get("serviceId");
     if (pre) {
@@ -78,7 +78,7 @@
         (p.verificationStatus === "approved" ? '<span class="verified-pill ms-auto">' + t("pv_verified") + "</span>" : "") + "</div>" +
         '<div class="mb-1"><span class="chip-toggle" style="cursor:default">' + (p.experienceYears || 0) + " " + t("pv_exp_y") + "</span> " +
         '<span class="chip-toggle" style="cursor:default">' + t("pv_fee") + " " + p.inspectionFee + " " + t("pv_egp") + "</span></div>" +
-        '<div class="small text-muted mb-1">' + ((p.services || []).map(function (s) { return s.name || s; })).join(" • ") + "</div>" +
+        '<div class="small text-muted mb-1">' + ((p.services || []).map(function (s) { return (typeof s === "object" ? Mnjz.svcName(s) : s); })).join(" • ") + "</div>" +
         '<div class="small text-muted mb-3"><i class="fa-solid fa-location-dot"></i> ' + (p.serviceAreas || []).join("، ") +
         (p.availability === "available" ? ' • <span class="avail-dot"></span> ' + t("pv_avail_now") : "") + "</div></div>" +
         '<div class="d-flex gap-2"><a href="request-service.html?providerId=' + pid + '" class="btn btn-primary btn-sm flex-fill">' + t("pv_book") + "</a>" +

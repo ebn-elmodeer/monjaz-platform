@@ -83,6 +83,7 @@
       } else if (tab === "services") {
         const arr = (await ApiService.getServices()).data || [];
         c.innerHTML = '<h5 class="fw-bold mb-3">الخدمات والتسعير</h5><div class="monjaz-card mb-2"><div class="row g-2"><div class="col-md-3"><input id="ns" class="form-control" placeholder="اسم الخدمة"></div><div class="col-md-4"><input id="nd" class="form-control" placeholder="الوصف"></div>' +
+          '<div class="col-md-3"><input id="nse" class="form-control" dir="ltr" placeholder="English name"></div><div class="col-md-4"><input id="nde" class="form-control" dir="ltr" placeholder="English description"></div>' +
           '<div class="col-md-2"><div class="d-flex gap-1 align-items-center"><button type="button" id="niBtn" class="btn btn-outline-secondary" style="font-size:22px;min-width:52px" onclick="toggleIconPicker()">🔧</button><input id="ni" type="hidden" value="🔧"><small class="text-muted">الأيقونة</small></div></div>' +
           '<div class="col-md-3"><button class="btn btn-primary w-100" onclick="addSvc()">+ إضافة خدمة</button></div></div>' +
           '<div id="iconPicker" class="d-none mt-2 p-2 border rounded" style="border-radius:12px;background:var(--bg-soft)">' +
@@ -197,7 +198,7 @@
     catch (e) { toast(e.message, "error"); }
   };
   window.addSvc = async function () {
-    try { await ApiService.adminCreateService({ name: document.getElementById("ns").value.trim(), description: document.getElementById("nd").value.trim(), icon: document.getElementById("ni").value.trim() }); toast("تمت الإضافة"); load(); }
+    try { await ApiService.adminCreateService({ name: document.getElementById("ns").value.trim(), description: document.getElementById("nd").value.trim(), icon: document.getElementById("ni").value.trim(), nameEn: (document.getElementById("nse") || {}).value || "", descriptionEn: (document.getElementById("nde") || {}).value || "" }); toast("تمت الإضافة"); load(); }
     catch (e) { toast(e.message, "error"); }
   };
   window.delSvc = async function (id) {

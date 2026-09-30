@@ -38,10 +38,10 @@
 <div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary"></i><div class="small mb-2" data-i18n="tr_support">دعم مُنجَز 24/7 — كلمنا واتساب</div><a id="waSupport" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span data-i18n="tr_wa">واتساب الدعم</span></a></div>
 </div></div>
 </div></div>
-<script src="../../assets/js/config.js"></script>
-<script src="../../assets/js/api.js"></script>
-<script src="../../assets/js/auth.js"></script>
-<script src="../../assets/js/realtime.js"></script>
+<script src="../../assets/js/config.js?v=2"></script>
+<script src="../../assets/js/api.js?v=2"></script>
+<script src="../../assets/js/auth.js?v=2"></script>
+<script src="../../assets/js/realtime.js?v=2"></script>
 <script>
 (function () {
   const me = AuthManager.requireAuth(["customer", "provider", "admin"]);
@@ -75,7 +75,7 @@
     document.getElementById("techCard").innerHTML = '<div class="d-flex gap-2 align-items-center">' + avatarHtml(prov.name, null) +
       "<div><b>" + (prov.name || "") + '</b><br><span class="small text-muted" dir="ltr">' + (prov.phone || "") + "</span></div>" +
       (prov.phone ? '<a class="btn btn-sm btn-outline-primary ms-auto" href="tel:' + prov.phone + '"><i class="fa-solid fa-phone"></i> ' + t("tr_call") + "</a>" : "") + "</div>";
-    document.getElementById("details").innerHTML = t("tr_svc") + "<b>" + ((x.serviceId && x.serviceId.name) || "") + "</b><br>" + t("tr_desc") + x.description +
+    document.getElementById("details").innerHTML = t("tr_svc") + "<b>" + Mnjz.svcName(x.serviceId) + "</b><br>" + t("tr_desc") + x.description +
       "<br>" + t("tr_addr") + [x.address.governorate, x.address.city, x.address.area, x.address.street, x.address.building].filter(Boolean).join(" - ") +
       "<br>" + t("tr_time") + new Date(x.preferredTime.date).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US") + " (" + x.preferredTime.timeFrom + "-" + x.preferredTime.timeTo + ")" +
       "<br>" + t("tr_fee") + "<b>" + x.inspectionFee + " " + t("tr_cash") + "</b>" +

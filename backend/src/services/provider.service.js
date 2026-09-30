@@ -5,7 +5,7 @@ const Review = require('../models/Review');
 
 const getProviderById = async (id) => {
   const providerProfile = await ProviderProfile.findOne({ userId: id })
-    .populate('serviceIds', 'name description icon isActive')
+    .populate('serviceIds', 'name nameEn description descriptionEn icon isActive')
     .lean();
   
   if (!providerProfile) {
@@ -44,7 +44,7 @@ const getProviderById = async (id) => {
 
 const getMyProfile = async (providerId) => {
   const providerProfile = await ProviderProfile.findOne({ userId: providerId })
-    .populate('serviceIds', 'name description icon isActive')
+    .populate('serviceIds', 'name nameEn description descriptionEn icon isActive')
     .lean();
   
   if (!providerProfile) {
@@ -131,7 +131,7 @@ const submitVerificationDocs = async (providerId, textFields = {}, files = {}) =
     { userId: providerId },
     { $set: update },
     { new: true, runValidators: true }
-  ).populate('serviceIds', 'name description icon isActive');
+  ).populate('serviceIds', 'name nameEn description descriptionEn icon isActive');
 
   return updated;
 };
@@ -159,7 +159,7 @@ const updateProfile = async (providerId, updateData) => {
     { userId: providerId },
     { $set: update },
     { new: true, runValidators: true }
-  ).populate('serviceIds', 'name description icon isActive');
+  ).populate('serviceIds', 'name nameEn description descriptionEn icon isActive');
   
   if (!providerProfile) {
     throw new Error('ملف مقدم الخدمة غير موجود');
@@ -195,7 +195,7 @@ const updateAvailability = async (providerId, availability) => {
     { userId: providerId },
     { $set: { availability } },
     { new: true, runValidators: true }
-  ).populate('serviceIds', 'name description icon isActive');
+  ).populate('serviceIds', 'name nameEn description descriptionEn icon isActive');
   
   if (!providerProfile) {
     throw new Error('ملف مقدم الخدمة غير موجود');
@@ -279,7 +279,7 @@ const getIncomingRequests = async (providerId, query = {}) => {
       status: 'PENDING' 
     })
       .populate('customerId', 'name phone')
-      .populate('serviceId', 'name icon')
+      .populate('serviceId', 'name nameEn icon')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(parseInt(limit)),
@@ -307,7 +307,7 @@ const getActiveRequests = async (providerId, query = {}) => {
       status: { $in: ['ACCEPTED', 'ON_THE_WAY', 'ARRIVED', 'STARTED'] }
     })
       .populate('customerId', 'name phone')
-      .populate('serviceId', 'name icon')
+      .populate('serviceId', 'name nameEn icon')
       .sort({ updatedAt: -1 })
       .skip(skip)
       .limit(parseInt(limit)),
@@ -338,7 +338,7 @@ const getCompletedRequests = async (providerId, query = {}) => {
       status: { $in: ['COMPLETED', 'RATED'] }
     })
       .populate('customerId', 'name phone')
-      .populate('serviceId', 'name icon')
+      .populate('serviceId', 'name nameEn icon')
       .sort({ completedAt: -1 })
       .skip(skip)
       .limit(parseInt(limit)),
@@ -410,7 +410,7 @@ const searchProviders = async (query = {}) => {
 
   let profiles = await ProviderProfile.find(profileFilter)
     .populate({ path: 'userId', select: 'name phone email role status createdAt' })
-    .populate('serviceIds', 'name description icon isActive')
+    .populate('serviceIds', 'name nameEn description descriptionEn icon isActive')
     .sort(sortObj)
     .lean();
 

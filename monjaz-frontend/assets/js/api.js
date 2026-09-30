@@ -424,5 +424,20 @@
 
   window.ApiService = ApiService;
   window.API = ApiService;
-  window.Mnjz = { imgUrl, shortId, STATUS_AR };
+  // اسم/وصف الخدمة حسب لغة الواجهة — إنجليزي إن وجد وإلا العربي
+  function svcName(s) {
+    if (!s) return "";
+    try {
+      if (typeof LANG !== "undefined" && LANG === "en" && s.nameEn) return s.nameEn;
+    } catch (e) {}
+    return s.name || s;
+  }
+  function svcDesc(s) {
+    if (!s || typeof s !== "object") return "";
+    try {
+      if (typeof LANG !== "undefined" && LANG === "en" && s.descriptionEn) return s.descriptionEn;
+    } catch (e) {}
+    return s.description || "";
+  }
+  window.Mnjz = { imgUrl, shortId, STATUS_AR, svcName, svcDesc };
 })();

@@ -26,6 +26,11 @@
 }
 * { letter-spacing: 0 !important; }
 body { font-family: "IBM Plex Sans Arabic", "Cairo", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.7; }
+/* زر اللغة والثيم في النافبار — ثابت وظاهر حتى على الشاشات الصغيرة */
+#langToggle, #themeToggle { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 576px) {
+  #langToggle { padding: 4px 8px; font-size: 12px; }
+}
 
 /* ===== Logo (مطابق _5) ===== */
 .logo-mark { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: var(--teal-bright); color: #fff; font-weight: 800; font-size: 20px; }

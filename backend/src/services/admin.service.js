@@ -132,7 +132,7 @@ const getProviders = async (query = {}) => {
   const [providers, total] = await Promise.all([
     ProviderProfile.find(filter)
       .populate('userId', 'name phone email status role')
-      .populate('serviceIds', 'name icon isActive')
+      .populate('serviceIds', 'name nameEn icon isActive')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limitNum),
@@ -156,7 +156,7 @@ const getProviders = async (query = {}) => {
 const getProviderById = async (id) => {
   const providerProfile = await ProviderProfile.findOne({ userId: id })
     .populate('userId', 'name phone email status role')
-    .populate('serviceIds', 'name description icon isActive');
+    .populate('serviceIds', 'name nameEn description descriptionEn icon isActive');
 
   if (!providerProfile) return null;
 
@@ -183,7 +183,7 @@ const updateProviderVerification = async (id, verificationStatus, extra = {}) =>
     { userId: id },
     { $set: update },
     { new: true, runValidators: true }
-  ).populate('serviceIds', 'name icon isActive');
+  ).populate('serviceIds', 'name nameEn icon isActive');
 
   if (!providerProfile) return null;
 
