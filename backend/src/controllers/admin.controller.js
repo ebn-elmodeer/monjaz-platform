@@ -86,6 +86,9 @@ const updateProviderVerification = async (req, res) => {
     if (error.name === 'ValidationError') {
       return res.status(422).json({ success: false, message: 'بيانات غير صحيحة', errors: Object.values(error.errors).map(e => e.message) });
     }
+    if (error.message.includes('بدون صورة')) {
+      return res.status(409).json({ success: false, message: error.message });
+    }
     console.error('Update provider verification error:', error);
     res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
   }
@@ -97,6 +100,16 @@ const getLedger = async (req, res) => {
     res.json({ success: true, data: result });
   } catch (error) {
     console.error('Get ledger error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+const getAttendance = async (req, res) => {
+  try {
+    const result = await adminService.getAttendance(req.query);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    console.error('Get attendance error:', error);
     res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
   }
 };
@@ -126,5 +139,6 @@ module.exports = {
   getProviderById,
   updateProviderVerification,
   getLedger,
+  getAttendance,
   settleDebt
 };

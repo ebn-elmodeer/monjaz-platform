@@ -458,10 +458,9 @@ const offerPrice = async (requestId, providerId, agreedPrice, reason) => {
   const price = Number(agreedPrice);
   if (!Number.isFinite(price) || price <= 0) throw new Error('السعر يجب أن يكون رقمًا أكبر من صفر');
 
-  // تعديل السعر بعد عرض سابق = لازم سبب + يتوثق في السجل
+  // تعديل السعر بعد عرض سابق = يتوثق في السجل (السبب اختياري)
   const isChange = request.agreedPrice != null && Number(request.agreedPrice) !== price;
   const cleanReason = String(reason || '').trim().slice(0, 500);
-  if (isChange && !cleanReason) throw new Error('اذكر سبب تعديل السعر (مثال: اكتشفت عطل إضافي بعد الفك)');
   if (isChange) {
     request.priceHistory = request.priceHistory || [];
     request.priceHistory.push({ price: request.agreedPrice, by: request.lastOfferBy || 'provider', reason: request.priceChangeReason || '', changedAt: request.priceOfferedAt || new Date() });

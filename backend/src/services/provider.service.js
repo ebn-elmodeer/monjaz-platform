@@ -491,11 +491,51 @@ const getMyDebt = async (providerId) => {
   return { totalPending: (agg[0] && agg[0].total) || 0, entries };
 };
 
+const todayStr = () => new Date().toISOString().slice(0, 10);
+
+// تسجيل حضور يومي بسيلفي جديد — مرفوض: نفس اليوم مرة تانية / نفس الصورة
+const checkIn = async (providerId, filename, fileHash) => {
+  const Attendance = require('../models/Attendance');
+  const { getFileUrl } = require('../middleware/upload.middleware');
+  const day = todayStr();
+  const already = await Attendance.findOne({ providerId, day }).lean();
+  if (already) throw new Error('سجلت حضورك النهاردة خلاص ✓');
+  const recent = await Attendance.find({ providerId }).sort({ createdAt: -1 }).limit(5).select('fileHash').lean();
+  if (recent.some((a) => a.fileHash === fileHash)) {
+    throw new Error('الصورة دي اترفعت قبل كده — خد سيلفي جديد');
+  }
+  try {
+    return await Attendance.create({ providerId, day, selfieImage: getFileUrl(filename), fileHash });
+  } catch (e) {
+    if (e && e.code === 11000) throw new Error('سجلت حضورك النهاردة خلاص ✓');
+    throw e;
+  }
+};
+
+// حالة حضوري + سلسلة الأيام المتتالية + آخر 7
+const getMyAttendance = async (providerId) => {
+  const Attendance = require('../models/Attendance');
+  const day = todayStr();
+  const [today, last] = await Promise.all([
+    Attendance.findOne({ providerId, day }).lean(),
+    Attendance.find({ providerId }).sort({ day: -1 }).limit(30).select('day').lean()
+  ]);
+  let streak = 0;
+  const d = new Date(day + 'T00:00:00Z');
+  if (!today) d.setUTCDate(d.getUTCDate() - 1); // الاستمرارية تتحسب من امبارح لو لسه مسجلش النهاردة
+  const days = new Set(last.map((a) => a.day));
+  while (days.has(d.toISOString().slice(0, 10))) { streak += 1; d.setUTCDate(d.getUTCDate() - 1); }
+  const history = await Attendance.find({ providerId }).sort({ day: -1 }).limit(7).lean();
+  return { today: !!today, todayRecord: today, streak, history };
+};
+
 module.exports = {
   getProviderById,
   getMyProfile,
   submitVerificationDocs,
   getMyDebt,
+  checkIn,
+  getMyAttendance,
   updateProfile,
   updateAvailability,
   getDashboardStats,

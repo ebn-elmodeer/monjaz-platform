@@ -273,6 +273,36 @@ const getMyDebt = async (req, res) => {
   }
 };
 
+const checkIn = async (req, res) => {
+  const { deleteFile } = require('../middleware/upload.middleware');
+  try {
+    if (!req.file) {
+      return res.status(422).json({ success: false, message: 'خد سيلفي جديد وارفعه' });
+    }
+    const crypto = require('crypto');
+    const fs = require('fs');
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(req.file.path)).digest('hex');
+    const record = await providerService.checkIn(req.user.userId, req.file.filename, hash);
+    res.status(201).json({ success: true, message: 'تم تسجيل حضورك النهاردة ✓', data: record });
+  } catch (error) {
+    if (req.file) {
+      try { deleteFile(req.file.filename); } catch (e) {}
+    }
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const getMyAttendance = async (req, res) => {
+  try {
+    const result = await providerService.getMyAttendance(req.user.userId);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    console.error('Get my attendance error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
 const uploadVerificationDocs = async (req, res) => {
   try {
     const hasFiles = req.files && Object.keys(req.files).length > 0;
@@ -313,5 +343,7 @@ module.exports = {
   updateMyPhoto,
   deleteMyPhoto,
   getMyDebt,
+  checkIn,
+  getMyAttendance,
   uploadVerificationDocs
 };

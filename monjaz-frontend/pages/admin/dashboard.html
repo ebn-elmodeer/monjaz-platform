@@ -22,6 +22,7 @@
 <a class="sidebar-link" data-t="services" href="#"><i class="fa-solid fa-tags"></i> الخدمات والتسعير</a>
 <a class="sidebar-link" data-t="payments" href="#"><i class="fa-solid fa-wallet"></i> مدفوعات المحافظ</a>
 <a class="sidebar-link" data-t="ledger" href="#"><i class="fa-solid fa-book"></i> دفتر المديونية</a>
+<a class="sidebar-link" data-t="attendance" href="#"><i class="fa-solid fa-camera"></i> حضور الفنيين</a>
 <a class="sidebar-link" data-t="requests" href="#"><i class="fa-solid fa-truck-fast"></i> الميدانية الحية</a>
 </div></div>
 <div class="col-md-10"><div id="content"><div class="text-center"><div class="spinner-border text-primary"></div></div></div></div>
@@ -132,6 +133,15 @@
               '<div class="small">عمولة: <b>' + e.amount + ' ج.م</b> • الحالة: <b>' + (e.status === "paid" ? "مسددة ✓" : "مستحقة") + "</b> • " + new Date(e.createdAt).toLocaleDateString("ar-EG") + (e.notes ? "<br>" + e.notes : "") + "</div></div>" +
               (e.status === "pending" ? '<div class="align-self-center"><button class="btn btn-sm btn-success" onclick="settleDebt(\'' + e._id + "')\">تسجيل السداد ✓</button></div>" : "") + "</div>";
           }).join("") : '<div class="alert alert-success">لا توجد مديونيات — كل الفنيين مسددين. 🎉</div>');
+      } else if (tab === "attendance") {
+        const att = (await ApiService.adminGetAttendance({ limit: 30 })).data;
+        const recs = att.records || [];
+        c.innerHTML = '<h5 class="fw-bold mb-3">📸 حضور الفنيين — حاضر النهاردة: <b>' + att.presentToday + "</b></h5>" +
+          (recs.length ? recs.map(function (a) {
+            return '<div class="monjaz-card mb-2 d-flex gap-2 align-items-center"><a target="_blank" href="' + Mnjz.imgUrl(a.selfieImage) + '"><img src="' + Mnjz.imgUrl(a.selfieImage) + '" width="56" height="56" class="rounded-circle border" style="object-fit:cover"></a>' +
+              "<div><b>" + ((a.providerId && a.providerId.name) || "") + '</b> <span class="small text-muted" dir="ltr">' + ((a.providerId && a.providerId.phone) || "") + "</span>" +
+              '<div class="small text-muted">' + a.day + " • " + new Date(a.createdAt).toLocaleTimeString("ar-EG") + "</div></div></div>";
+          }).join("") : '<div class="alert alert-light border text-center">لا توجد تسجيلات حضور بعد.</div>');
       } else if (tab === "requests") {
         const arr = (await ApiService.getMyRequests({ limit: 30 })).data.requests || [];
         c.innerHTML = '<h5 class="fw-bold mb-3">الإرسال الميداني الحي (Live Dispatch)</h5><div class="table-responsive"><table class="table table-hover bg-white rounded"><thead><tr><th>الرقم</th><th>الوصف</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody>' +

@@ -52,4 +52,7 @@ router.patch('/providers/:id/verification', updateProviderVerificationValidation
 router.get('/ledger', paginationValidation, handleValidationErrors, adminController.getLedger);
 router.patch('/ledger/:id/settle', settleDebtValidation, handleValidationErrors, adminController.settleDebt);
 
+// سجل حضور الفنيين
+router.get('/attendance', paginationValidation, handleValidationErrors, adminController.getAttendance);
+
 module.exports = router;

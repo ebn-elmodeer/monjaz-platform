@@ -189,7 +189,13 @@ const I18N = {
     ld_join_d: "+4500 طلب شهريًا • رضا 98% • مراجعة طلبك خلال 24 ساعة",
     ld_join_btn: "سجل كمقدم خدمة ←",
     ld_faq: "الأسئلة الشائعة",
-    ld_faq1q: "كيف أدفع للفني؟", ld_faq1a: "عندك اختيارين: كاش يدًا بيد بعد المعاينة والاتفاق، أو محفظة (فودافون كاش/انستا باي) بضمان المنصة — رسوم الكشف تُدفع للمنصة مقدمًا، وأجر الشغل يُحجز عندنا ويتحوَّل للفني بعد الإتمام مخصومًا منه عمولة 10%.",
+    ts_title: "الناس بتقول إيه عن مُنجَز؟", ts_sub: "تقييمات حقيقية من مستخدمين بأرقام تليفونات موثقة",
+    ts_yours: "قيّم المنصة", ts_ph: "احكيلنا تجربتك مع مُنجَز...",
+    ts_send: "نشر رأيي", ts_login: "سجل الدخول عشان تقيّم المنصة",
+    ts_thanks: "شكرًا! رأيك اتنشر", ts_need_login: "لازم تسجل الدخول الأول",
+    at_done: "📸 حضورك متسجل النهاردة ✓", at_streak: "سلسلة", at_title: "📸 تسجيل حضور اليوم",
+    at_sub: "ارفع سيلفي جديد — الصور المكررة مرفوضة", at_btn: "تسجيل الحضور",
+    at_pick: "اختار صورة السيلفي الأول", at_ok: "تم تسجيل حضورك ✓",    ld_faq1q: "كيف أدفع للفني؟", ld_faq1a: "عندك اختيارين: كاش يدًا بيد بعد المعاينة والاتفاق، أو محفظة (فودافون كاش/انستا باي) بضمان المنصة — رسوم الكشف تُدفع للمنصة مقدمًا، وأجر الشغل يُحجز عندنا ويتحوَّل للفني بعد الإتمام مخصومًا منه عمولة 10%.",
     ld_faq2q: "ماذا لو رفض الفني طلبي؟", ld_faq2a: "تُحفظ بيانات طلبك (الوصف والصور والعنوان) ويمكنك اختيار فني آخر بنقرة واحدة دون إعادة الإدخال.",
     ld_faq3q: "هل الفنيون موثّقون؟", ld_faq3a: "نعم، كل فني يحمل شارة \"موثّق\" خضع لمراجعة إدارية. المستندات الحساسة لا تظهر للعملاء أبدًا.",
     ld_hello: "مرحبًا، ", ld_my_dash: "لوحتي",
@@ -275,6 +281,21 @@ const I18N = {
     hm_wa: "واتساب الدعم", hm_wa_msg: "أحتاج مساعدة في منصة مُنجَز",
     hm_no_near: "لا يوجد فنيون متاحون حاليًا.", hm_profile: "الملف", hm_inspect: "طلب فحص ←",
     hm_techs: "الفنيون",
+    // لوحة الفني
+    pd_title: "لوحة الفني — مُنجَز", pd_portal: "بوابة مقدم الخدمة",
+    pd_avail_pill: "متاح للعمل", pd_profile: "ملفي المهني",
+    pd_hello: "أهلًا بك يا ", pd_verified: "فني معتمد",
+    pd_avail_label: "متاح للطلبات الفورية", pd_avail_now: "متاح الآن", pd_avail_busy: "مشغول", pd_avail_off: "غير متاح",
+    pd_avail_state: "حالة التوفر:", pd_avail_hint: "تغييرها يحدث حالتك للعملاء فورًا",
+    pd_updated: "تم تحديث التوفر",
+    pd_k_incoming: "طلبات واردة", pd_k_active: "عمل جارٍ", pd_k_done: "مهام مكتملة",
+    pd_k_rating: "التقييم",
+    pd_t_incoming: "الطلبات الجديدة", pd_t_active: "عمل جارٍ", pd_t_done: "مكتملة", pd_t_reviews: "تقييماتي والتوثيق",
+    pd_no_reqs: "لا توجد طلبات في هذا القسم.", pd_open: "معاينة الطلب وقبوله ←",
+    pd_fee: "الكشف:", pd_no_rev: "لا توجد تقييمات بعد.",
+    pd_debt: "عليك عمولة مستحقة للمنصة:", pd_debt_mid: "(من طلبات الكاش) — سددها لمحفظة المنصة",
+    pd_debt_end: "وبلغ الإدارة.",
+    pd_stats_err: "تعذر تحميل الإحصائيات: ", pd_list_err: "تعذر تحميل الطلبات: ",
   },
   en: {
     app_name: "Monjaz",
@@ -318,6 +339,13 @@ const I18N = {
     ld_join_d: "+4500 monthly requests • 98% satisfaction • review within 24 hours",
     ld_join_btn: "Register as a provider ←",
     ld_faq: "FAQ",
+    ts_title: "What do people say about Monjaz?", ts_sub: "Real reviews from verified phone users",
+    ts_yours: "Rate the platform", ts_ph: "Tell us about your Monjaz experience...",
+    ts_send: "Post my review", ts_login: "Login to rate the platform",
+    ts_thanks: "Thanks! Your review is live", ts_need_login: "Please login first",
+    at_done: "📸 Attendance recorded today ✓", at_streak: "streak", at_title: "📸 Daily check-in",
+    at_sub: "Upload a fresh selfie — duplicates rejected", at_btn: "Check in",
+    at_pick: "Choose your selfie first", at_ok: "Checked in ✓",
     ld_faq1q: "How do I pay the technician?", ld_faq1a: "Two options: cash in hand after inspection and agreement, or wallet (Vodafone Cash/InstaPay) with platform guarantee — inspection fee is paid to the platform upfront, and the job amount is held and released to the technician after completion minus a 10% fee.",
     ld_faq2q: "What if the technician rejects my request?", ld_faq2a: "Your request data (description, photos, address) is saved and you can pick another technician in one click.",
     ld_faq3q: "Are technicians verified?", ld_faq3a: 'Yes, every technician carries a "Verified" badge after admin review. Sensitive documents are never shown to customers.',
@@ -400,6 +428,20 @@ const I18N = {
     hm_wa: "WhatsApp support", hm_wa_msg: "I need help with Monjaz platform",
     hm_no_near: "No available technicians right now.", hm_profile: "Profile", hm_inspect: "Request inspection ←",
     hm_techs: "Technicians",
+    pd_title: "Provider dashboard — Monjaz", pd_portal: "Provider portal",
+    pd_avail_pill: "Available for work", pd_profile: "My profile",
+    pd_hello: "Welcome ", pd_verified: "Verified provider",
+    pd_avail_label: "Available for instant requests", pd_avail_now: "Available now", pd_avail_busy: "Busy", pd_avail_off: "Unavailable",
+    pd_avail_state: "Availability:", pd_avail_hint: "Changing it updates your status for customers instantly",
+    pd_updated: "Availability updated",
+    pd_k_incoming: "Incoming requests", pd_k_active: "Ongoing work", pd_k_done: "Completed tasks",
+    pd_k_rating: "Rating",
+    pd_t_incoming: "New requests", pd_t_active: "Ongoing", pd_t_done: "Completed", pd_t_reviews: "My reviews & verification",
+    pd_no_reqs: "No requests in this section.", pd_open: "View & accept request ←",
+    pd_fee: "Inspection:", pd_no_rev: "No reviews yet.",
+    pd_debt: "You owe the platform:", pd_debt_mid: "(from cash requests) — pay it to the platform wallet",
+    pd_debt_end: "and notify admin.",
+    pd_stats_err: "Failed to load stats: ", pd_list_err: "Failed to load requests: ",
   }
 };
 
@@ -444,5 +486,11 @@ function applyI18n() {
       b.addEventListener("click", function () { setLang(LANG === "ar" ? "en" : "ar"); });
       nav.appendChild(b);
     }
+  } catch (e) {}
+  // أزرار الخروج موحدة النص حسب اللغة
+  try {
+    document.querySelectorAll("[data-logout]").forEach(function (b) {
+      if (!b.querySelector("img") && !b.querySelector("svg")) b.textContent = t("nav_logout");
+    });
   } catch (e) {}
 }

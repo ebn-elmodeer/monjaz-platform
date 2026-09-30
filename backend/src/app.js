@@ -14,6 +14,7 @@ const requestRoutes = require('./routes/request.routes');
 const notificationRoutes = require('./routes/notification.routes');
 const chatRoutes = require('./routes/chat.routes');
 const adminRoutes = require('./routes/admin.routes');
+const siteReviewRoutes = require('./routes/siteReview.routes');
 
 const app = express();
 
@@ -69,6 +70,7 @@ app.use('/api/requests', requestRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/conversations', chatRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/site-reviews', siteReviewRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({

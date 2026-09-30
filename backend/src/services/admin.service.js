@@ -170,6 +170,13 @@ const getProviderById = async (id) => {
 };
 
 const updateProviderVerification = async (id, verificationStatus, extra = {}) => {
+  // الاعتماد يشترط صورة شخصية للفني — ممنوع بروفايل باسم بس
+  if (verificationStatus === 'approved') {
+    const prof = await ProviderProfile.findOne({ userId: id }).select('profileImage').lean();
+    if (!prof || !prof.profileImage) {
+      throw new Error('لا يمكن الاعتماد بدون صورة شخصية للفني — اطلب منه رفع صورته أولًا');
+    }
+  }
   const update = { verificationStatus };
   if (extra.verificationNotes !== undefined) update.verificationNotes = String(extra.verificationNotes || '').slice(0, 500);
   if (verificationStatus === 'rejected') {
@@ -202,9 +209,32 @@ const updateProviderVerification = async (id, verificationStatus, extra = {}) =>
   };
 };
 
+// سجل حضور الفنيين — فلترة باليوم اختياري (YYYY-MM-DD)
+const getAttendance = async (query = {}) => {
+  const Attendance = require('../models/Attendance');
+  const { page = 1, limit = 20, day } = query;
+  const filter = {};
+  if (day && /^\d{4}-\d{2}-\d{2}$/.test(day)) filter.day = day;
+  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const [records, total, presentToday] = await Promise.all([
+    Attendance.find(filter)
+      .populate('providerId', 'name phone')
+      .sort({ day: -1, createdAt: -1 })
+      .skip(skip)
+      .limit(parseInt(limit))
+      .lean(),
+    Attendance.countDocuments(filter),
+    Attendance.countDocuments({ day: new Date().toISOString().slice(0, 10) })
+  ]);
+  return {
+    records,
+    presentToday,
+    pagination: { page: parseInt(page), limit: parseInt(limit), total, pages: Math.ceil(total / parseInt(limit)) || 1 }
+  };
+};
+
 // دفتر المديونية: عمولات الكاش المستحقة على الفنيين
-const getLedger = async (query = {}) => {
-  const ProviderLedger = require('../models/ProviderLedger');
+const getLedger = async (query = {}) => {  const ProviderLedger = require('../models/ProviderLedger');
   const { page = 1, limit = 20, providerId, status } = query;
   const filter = {};
   if (providerId) filter.providerId = providerId;
@@ -257,6 +287,7 @@ module.exports = {
   getProviders,
   getProviderById,
   updateProviderVerification,
+  getAttendance,
   getLedger,
   settleDebt
 };

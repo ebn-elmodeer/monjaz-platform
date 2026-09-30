@@ -130,8 +130,6 @@
       if (!v || Number(v) <= 0) return toast("ادخل سعرًا صحيحًا", "error");
       const reasonEl = document.getElementById("priceReason");
       const reason = reasonEl ? reasonEl.value.trim() : "";
-      const isChange = req_.agreedPrice != null && Number(v) !== Number(req_.agreedPrice);
-      if (isChange && !reason) return toast("اذكر سبب تعديل السعر — بيظهر للعميل", "error");
       try { req_ = (await ApiService.offerPrice(req_._id, v, reason)).data; toast("تم إرسال العرض"); location.reload(); }
       catch (e) { toast(e.message, "error"); }
     };

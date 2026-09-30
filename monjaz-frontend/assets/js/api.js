@@ -412,6 +412,27 @@
     getMyDebt() {
       return fetch(base() + "/providers/me/debt", { headers: authHeaders(false) }).then(parse);
     },
+    checkIn(file) {
+      const fd = new FormData();
+      fd.append("selfie", file);
+      return fetch(base() + "/providers/me/attendance", {
+        method: "POST", headers: authHeaders(false), body: fd,
+      }).then(parse);
+    },
+    getMyAttendance() {
+      return fetch(base() + "/providers/me/attendance", { headers: authHeaders(false) }).then(parse);
+    },
+    getSiteReviews(limit = 6) {
+      return fetch(base() + "/site-reviews?limit=" + (limit || 6), { headers: authHeaders(false) }).then(parse);
+    },
+    postSiteReview(rating, comment) {
+      return fetch(base() + "/site-reviews", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify({ rating: Number(rating), comment: comment || "" }),
+      }).then(parse);
+    },
+    adminGetAttendance(q = {}) {
+      return fetch(base() + "/admin/attendance" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
     adminCreateService(d) {
       return fetch(base() + "/services", {
         method: "POST", headers: authHeaders(), body: JSON.stringify(d),

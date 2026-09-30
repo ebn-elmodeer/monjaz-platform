@@ -36,6 +36,16 @@ router.patch(
 );
 router.delete('/me/photo', authMiddleware, requireRole('provider'), providerController.deleteMyPhoto);
 router.get('/me/debt', authMiddleware, requireRole('provider'), providerController.getMyDebt);
+// الحضور اليومي بسيلفي جديد
+router.post(
+  '/me/attendance',
+  authMiddleware,
+  requireRole('provider'),
+  require('../middleware/upload.middleware').uploadAvatar.single('selfie'),
+  require('../middleware/upload.middleware').handleMulterError,
+  providerController.checkIn
+);
+router.get('/me/attendance', authMiddleware, requireRole('provider'), providerController.getMyAttendance);
 
 // مستندات التوثيق (فني فقط): بطاقة وش/ضهر + سيلفي + أعمال سابقة
 router.patch(
