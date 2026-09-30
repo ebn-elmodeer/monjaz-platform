@@ -74,13 +74,14 @@ function dummyReceipt(name) {
   // 4. عميل العرض
   const customer = await User.create({ name: 'عميل العرض', phone: '01011112222', passwordHash: await hashPassword('123456'), role: 'customer', status: 'active' });
 
-  // 5. فني العرض (موثّق + محفظة)
+  // 5. فني العرض (موثّق + محفظة + صورة شخصية — شرط الاعتماد)
   const providerUser = await User.create({ name: 'فني العرض', phone: '01033334444', passwordHash: await hashPassword('123456'), role: 'provider', status: 'pending' });
   await ProviderProfile.create({
     userId: providerUser._id, bio: 'سباك محترف — خبرة في التأسيس والتشطيب',
     experienceYears: 7, serviceIds: [svc._id], serviceAreas: ['مدينة نصر', 'المعادي'],
     inspectionFee: 80, nationalId: '29901011234567',
     walletType: 'vodafone_cash', walletNumber: '01099990000',
+    profileImage: '/uploads/images/' + dummyReceipt('avatar'),
     verificationStatus: 'pending', availability: 'available'
   });
   await adminService.updateProviderVerification(providerUser._id, 'approved');

@@ -91,9 +91,19 @@ function statusBadge(status) {
 }
 
 function avatarHtml(name, img) {
-  if (img) return '<img src="' + Mnjz.imgUrl(img) + '" class="rounded-circle" width="48" height="48" style="object-fit:cover" alt="">';
-  const ch = (name || "؟").trim().charAt(0);
+  const ch = String((name || "؟").trim().charAt(0) || "؟").replace(/["<>]/g, "");
+  if (img) return '<img src="' + Mnjz.imgUrl(img) + '" class="rounded-circle" width="48" height="48" style="object-fit:cover" alt="" data-avname="' + ch + '" onerror="avatarImgFallback(this)">';
   return '<div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width:48px;height:48px">' + ch + "</div>";
+}
+// أي صورة بروفايل مكسورة (مثلًا ملف مش موجود على السيرفر) ترجع للحرف الافتراضي بدل أيقونة مكسورة
+function avatarImgFallback(img) {
+  try {
+    var d = document.createElement("div");
+    d.className = "rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold";
+    d.style.cssText = "width:48px;height:48px";
+    d.textContent = img.getAttribute("data-avname") || "؟";
+    img.replaceWith(d);
+  } catch (e) { try { img.style.display = "none"; } catch (_) {} }
 }
 
 // أفاتار قابل للضغط: الوقوف عليه يُظهر أيقونة كاميرا والضغط يفتح اختيار صورة
