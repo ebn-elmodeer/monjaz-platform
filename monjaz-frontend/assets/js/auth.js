@@ -1,28 +1,38 @@
 /* AuthManager + guards + shared UI helpers */
 class AuthManager {
-  static saveSession(token, user) {
-    localStorage.setItem(CONFIG.TOKEN_KEY, token);
-    localStorage.setItem(CONFIG.USER_KEY, JSON.stringify(user));
+  // تذكرني: true = حفظ دائم (localStorage)، false = جلسة المتصفح فقط (sessionStorage تتمسح بقفل التبويب)
+  static saveSession(token, user, remember = true) {
+    const store = remember ? localStorage : sessionStorage;
+    const other = remember ? sessionStorage : localStorage;
+    store.setItem(CONFIG.TOKEN_KEY, token);
+    store.setItem(CONFIG.USER_KEY, JSON.stringify(user));
+    other.removeItem(CONFIG.TOKEN_KEY);
+    other.removeItem(CONFIG.USER_KEY);
   }
-  static getToken() { return localStorage.getItem(CONFIG.TOKEN_KEY); }
+  static _store() {
+    return localStorage.getItem(CONFIG.TOKEN_KEY) ? localStorage : sessionStorage;
+  }
+  static getToken() { return localStorage.getItem(CONFIG.TOKEN_KEY) || sessionStorage.getItem(CONFIG.TOKEN_KEY); }
   static getUser() {
-    try { return JSON.parse(localStorage.getItem(CONFIG.USER_KEY) || "null"); }
+    try { return JSON.parse(this._store().getItem(CONFIG.USER_KEY) || "null"); }
     catch (e) { return null; }
   }
   static setUser(user) {
-    localStorage.setItem(CONFIG.USER_KEY, JSON.stringify(user));
+    this._store().setItem(CONFIG.USER_KEY, JSON.stringify(user));
   }
   static isAuthenticated() { return !!this.getToken(); }
   static logout(redirect = "../../index.html") {
     localStorage.removeItem(CONFIG.TOKEN_KEY);
     localStorage.removeItem(CONFIG.USER_KEY);
+    sessionStorage.removeItem(CONFIG.TOKEN_KEY);
+    sessionStorage.removeItem(CONFIG.USER_KEY);
     window.location.href = redirect;
   }
   static async refreshUser() {
     try {
       const res = await ApiService.getMe();
       const u = res.data && res.data.user ? res.data.user : res.data;
-      if (u) localStorage.setItem(CONFIG.USER_KEY, JSON.stringify(u));
+      if (u) this.setUser(u);
       return u;
     } catch (e) { return this.getUser(); }
   }

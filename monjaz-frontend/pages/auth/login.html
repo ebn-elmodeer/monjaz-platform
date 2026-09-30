@@ -44,7 +44,7 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     const password = document.getElementById("password").value;
     const res = await ApiService.login(phone, password);
     const user = res.data.user;
-    AuthManager.saveSession(res.data.token, user);
+    AuthManager.saveSession(res.data.token, user, document.getElementById("rememberMe").checked);
     toast("مرحبًا بعودتك");
     if (user.role === "admin") location.href = "../admin/dashboard.html";
     else if (user.role === "provider") {
