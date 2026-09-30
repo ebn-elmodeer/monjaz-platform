@@ -87,8 +87,8 @@ body { font-family: "IBM Plex Sans Arabic", "Cairo", sans-serif; background: var
 /* ===== Hero (landing _1) ===== */
 .hero { background: linear-gradient(135deg, #00685f 0%, #00473f 100%); color: #fff; border-radius: 20px; position: relative; overflow: hidden; }
 .hero-search { background: #fff; border-radius: 16px; box-shadow: var(--shadow-2); padding: 8px; }
-.hero-search .form-control, .hero-search .form-select { border: 0; height: 48px; }
-.hero-search .form-control:focus, .hero-search .form-select:focus { box-shadow: none; }
+.hero-search .form-control, .hero-search .form-select { border: 2px solid var(--border); height: 48px; border-radius: 12px; background: #f8fafc; font-weight: 600; }
+.hero-search .form-control:focus, .hero-search .form-select:focus { box-shadow: 0 0 0 3px var(--teal-glow); border-color: var(--primary); background: #fff; }
 .emergency-strip { background: var(--secondary-2); color: #fff; border-radius: 14px; }
 .stat-num { font-weight: 800; font-size: 1.6rem; color: var(--primary); }
 .float-badge { background: #fff; border-radius: 12px; box-shadow: var(--shadow-2); padding: 8px 14px; font-size: 13px; font-weight: 700; }
