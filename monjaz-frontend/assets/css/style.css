@@ -25,7 +25,15 @@
   --shadow-3: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 20px 30px -6px rgba(15, 23, 42, 0.05);
 }
 * { letter-spacing: 0 !important; }
+html, body { overflow-x: hidden; max-width: 100%; }
+img { max-width: 100%; }
 body { font-family: "IBM Plex Sans Arabic", "Cairo", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.7; }
+/* النافبار يلتف بدل ما يدفع الصفحة بالعرض */
+.navbar .container, .navbar .container-fluid { flex-wrap: wrap; row-gap: 8px; }
+@media (max-width: 576px) {
+  .navbar-brand .logo-word { font-size: 16px; }
+  .navbar .container, .navbar .container-fluid { row-gap: 6px; }
+}
 /* زر اللغة والثيم في النافبار — ثابت وظاهر حتى على الشاشات الصغيرة */
 .navbar .container, .navbar .container-fluid { gap: 8px; }
 #langToggle, #themeToggle { flex-shrink: 0; white-space: nowrap; margin-inline-start: 2px; }
