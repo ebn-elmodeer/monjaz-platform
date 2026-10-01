@@ -26,6 +26,11 @@ const CONFIG = {
   SUPPORT_WA: "201555972489",
   // رقم محفظة المنصة (فودافون كاش) — يظهر في كل تعليمات الدفع
   PLATFORM_WALLET: "01555972489",
+  // إعدادات Firebase Phone Auth (تتحط لما تعمل المشروع — مفاتيح عامة آمنة)
+  // انسخها من Firebase Console ← Project settings ← Your apps (Web): apiKey, authDomain, projectId
+  FIREBASE: null,
+  // مثال بعد الإعداد:
+  // FIREBASE: { apiKey: "AIza...", authDomain: "monjaz-xxxxx.firebaseapp.com", projectId: "monjaz-xxxxx" },
   waLink: function (msg) {
     return "https://wa.me/" + this.SUPPORT_WA + (msg ? "?text=" + encodeURIComponent(msg) : "");
   },

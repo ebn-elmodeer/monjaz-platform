@@ -82,7 +82,7 @@
     registerCustomer(d) {
       return fetch(base() + "/auth/register/customer", {
         method: "POST", headers: authHeaders(),
-        body: JSON.stringify({ name: d.name, phone: d.phone, email: d.email || undefined, password: d.password, confirmPassword: d.confirmPassword }),
+        body: JSON.stringify({ name: d.name, phone: d.phone, email: d.email || undefined, password: d.password, confirmPassword: d.confirmPassword, firebaseToken: d.firebaseToken || undefined }),
       }).then(parse);
     },
     registerProvider(d) {
@@ -96,6 +96,7 @@
           nationalId: d.nationalId || undefined,
           walletType: d.walletType || undefined,
           walletNumber: d.walletNumber || undefined,
+          firebaseToken: d.firebaseToken || undefined,
         }),
       }).then(parse);
     },

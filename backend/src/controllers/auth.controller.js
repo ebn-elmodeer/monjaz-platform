@@ -33,6 +33,12 @@ const registerCustomer = async (req, res) => {
         message: error.message
       });
     }
+    if (error.message.includes('رمز') || error.message.includes('الكود') || error.message.includes('وثّق') || error.message.includes('Firebase')) {
+      return res.status(401).json({
+        success: false,
+        message: error.message
+      });
+    }
     console.error('Register customer error:', error);
     res.status(500).json({
       success: false,
@@ -53,6 +59,12 @@ const registerProvider = async (req, res) => {
   } catch (error) {
     if (error.message.includes('مستخدم بالفعل')) {
       return res.status(409).json({
+        success: false,
+        message: error.message
+      });
+    }
+    if (error.message.includes('رمز') || error.message.includes('الكود') || error.message.includes('وثّق') || error.message.includes('Firebase')) {
+      return res.status(401).json({
         success: false,
         message: error.message
       });

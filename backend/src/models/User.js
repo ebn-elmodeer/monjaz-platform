@@ -15,6 +15,10 @@ const userSchema = new mongoose.Schema({
     trim: true,
     match: [/^01[0-9]{9}$/, 'Please enter a valid Egyptian phone number']
   },
+  phoneVerified: {
+    type: Boolean,
+    default: false
+  },
   email: {
     type: String,
     unique: true,

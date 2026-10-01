@@ -1,0 +1,27 @@
+name: monjaz_app
+description: Monjaz home-services marketplace - native mobile app.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.2.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  provider: ^6.1.2
+  dio: ^5.7.0
+  shared_preferences: ^2.3.2
+  socket_io_client: ^2.0.3+1
+  image_picker: ^1.1.2
+  cached_network_image: ^3.4.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
