@@ -28,9 +28,7 @@ const CONFIG = {
   PLATFORM_WALLET: "01555972489",
   // إعدادات Firebase Phone Auth (تتحط لما تعمل المشروع — مفاتيح عامة آمنة)
   // انسخها من Firebase Console ← Project settings ← Your apps (Web): apiKey, authDomain, projectId
-  FIREBASE: null,
-  // مثال بعد الإعداد:
-  // FIREBASE: { apiKey: "AIza...", authDomain: "monjaz-xxxxx.firebaseapp.com", projectId: "monjaz-xxxxx" },
+  FIREBASE: { apiKey: "AIzaSyDjJg89p2JiCzm2l7qWyoHh0YArMiqvVYE", authDomain: "monjaz-61f20.firebaseapp.com", projectId: "monjaz-61f20" },
   waLink: function (msg) {
     return "https://wa.me/" + this.SUPPORT_WA + (msg ? "?text=" + encodeURIComponent(msg) : "");
   },
