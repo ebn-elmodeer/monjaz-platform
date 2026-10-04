@@ -14,6 +14,17 @@ const START_AUTO_MINUTES = 30;
 const applyAutoConfirms = async (request) => {
   const now = new Date();
   let changed = false;
+// طلبات قديمة وُلدت قبل نظام التأكيد (arrivalStatus=none لكنها تخطت الوصول): تُعتبر مؤكدة تلقائيًا — وإلا علقت للأبد
+  if (request.arrivalStatus === 'none' && ['ARRIVED', 'STARTED', 'COMPLETED', 'RATED'].includes(request.status)) {
+    request.arrivalStatus = 'auto';
+    request.arrivalConfirmedAt = now;
+    changed = true;
+  }
+  if (request.startStatus === 'none' && ['STARTED', 'COMPLETED', 'RATED'].includes(request.status)) {
+    request.startStatus = 'auto';
+    request.startConfirmedAt = now;
+    changed = true;
+  }
   if (request.status === 'ARRIVED' && request.arrivalStatus === 'pending' && request.arrivalMarkedAt &&
       (now - new Date(request.arrivalMarkedAt)) > ARRIVAL_AUTO_MINUTES * 60 * 1000) {
     request.arrivalStatus = 'auto';
