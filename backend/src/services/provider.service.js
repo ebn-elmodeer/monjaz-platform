@@ -511,6 +511,25 @@ const getMyDebt = async (providerId) => {
   return { totalPending: (agg[0] && agg[0].total) || 0, entries };
 };
 
+// الفني يُقر بسداد مديونيته: يحول الإجمالي المستحق ويرفع الإيصال — بانتظار تأكيد الإدارة
+const declareDebtPayment = async (providerId, filename) => {
+  const ProviderLedger = require('../models/ProviderLedger');
+  const Notification = require('../models/Notification');
+  const { getFileUrl } = require('../middleware/upload.middleware');
+  const pendings = await ProviderLedger.find({ providerId, status: 'pending' });
+  if (!pendings.length) throw new Error('لا توجد مديونية مستحقة عليك');
+  if (pendings.some((e) => e.status === 'awaiting_confirm')) throw new Error('إيصالك السابق بانتظار تأكيد الإدارة');
+  const url = getFileUrl(filename);
+  const total = pendings.reduce((s, e) => s + (e.amount || 0), 0);
+  await ProviderLedger.updateMany({ providerId, status: 'pending' }, { $set: { status: 'awaiting_confirm', receipt: url } });
+  await Notification.create({
+    userId: providerId, type: 'DEBT_PAID', title: 'إيصال السداد اتبعت',
+    message: `أرسلت إيصال سداد ${total} ج.م — بانتظار تأكيد الإدارة وتصفير رصيدك.`,
+    relatedRequestId: pendings[0].requestId
+  });
+  return { total, count: pendings.length };
+};
+
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
 // تسجيل حضور يومي بسيلفي جديد — مرفوض: نفس اليوم مرة تانية / نفس الصورة
@@ -554,6 +573,7 @@ module.exports = {
   getMyProfile,
   submitVerificationDocs,
   getMyDebt,
+  declareDebtPayment,
   checkIn,
   getMyAttendance,
   updateProfile,

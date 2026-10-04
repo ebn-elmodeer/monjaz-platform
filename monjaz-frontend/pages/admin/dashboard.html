@@ -131,10 +131,19 @@
         c.innerHTML = '<h5 class="fw-bold mb-3">📒 دفتر مديونية الفنيين — المستحق: <b>' + led.pendingTotal + ' ج.م</b></h5>' +
           '<div class="alert alert-light border small">الدفتر للسجلات القديمة فقط (عمولة طلبات الكاش قبل مرحلة الإطلاق المجاني) — الطلبات الجديدة بدون عمولة ولا تُسجل ديونًا.</div>' +
           (arr.length ? arr.map(function (e) {
+            var pid = (e.providerId && (e.providerId._id || e.providerId)) || "";
+            var st = e.status === "paid" ? "مسددة ✓" : (e.status === "awaiting_confirm" ? "إيصال بانتظار التأكيد ⏳" : "مستحقة");
+            var btns = "";
+            if (e.status === "pending") btns = '<div class="align-self-center"><button class="btn btn-sm btn-success" data-settle="' + e._id + '">تسجيل السداد ✓</button></div>';
+            else if (e.status === "awaiting_confirm") btns = '<div class="align-self-center d-flex gap-2"><button class="btn btn-sm btn-success" data-dconfirm="' + pid + '">تأكيد وتصفير ✓</button><button class="btn btn-sm btn-outline-danger" data-dreject="' + pid + '">رفض</button></div>';
             return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>' + ((e.providerId && e.providerId.name) || "") + '</b> <span class="small text-muted" dir="ltr">' + ((e.providerId && e.providerId.phone) || "") + "</span>" +
-              '<div class="small">عمولة: <b>' + e.amount + ' ج.م</b> • الحالة: <b>' + (e.status === "paid" ? "مسددة ✓" : "مستحقة") + "</b> • " + new Date(e.createdAt).toLocaleDateString("ar-EG") + (e.notes ? "<br>" + e.notes : "") + "</div></div>" +
-              (e.status === "pending" ? '<div class="align-self-center"><button class="btn btn-sm btn-success" onclick="settleDebt(\'' + e._id + "')\">تسجيل السداد ✓</button></div>" : "") + "</div>";
+              '<div class="small">عمولة: <b>' + e.amount + ' ج.م</b> • الحالة: <b>' + st + "</b> • " + new Date(e.createdAt).toLocaleDateString("ar-EG") + (e.notes ? "<br>" + e.notes : "") + "</div>" +
+              (e.receipt ? '<div class="small"><a target="_blank" href="' + Mnjz.imgUrl(e.receipt) + '">عرض إيصال السداد 📷</a></div>' : "") + "</div>" +
+              btns + "</div>";
           }).join("") : '<div class="alert alert-success">لا توجد مديونيات — كل الفنيين مسددين. 🎉</div>');
+          c.querySelectorAll("[data-settle]").forEach(function (b) { b.onclick = function () { window.settleDebt(b.getAttribute("data-settle")); }; });
+          c.querySelectorAll("[data-dconfirm]").forEach(function (b) { b.onclick = function () { window.debtConfirm(b.getAttribute("data-dconfirm")); }; });
+          c.querySelectorAll("[data-dreject]").forEach(function (b) { b.onclick = function () { window.debtReject(b.getAttribute("data-dreject")); }; });
       } else if (tab === "attendance") {
         const att = (await ApiService.adminGetAttendance({ limit: 30 })).data;
         const recs = att.records || [];
@@ -183,7 +192,7 @@
     catch (e) { toast(e.message, "error"); }
   };
   window.payRelease = async function (id) {
-    if (!confirm("تحويل مستحقات الفني بعد خصم العمولة؟")) return;
+    if (!confirm("تحويل مستحقات الفني كاملة بدون عمولة؟")) return;
     try { await ApiService.adminReleasePayment(id); toast("تم التحويل للفني"); load(); }
     catch (e) { toast(e.message, "error"); }
   };
@@ -203,6 +212,16 @@
   window.settleDebt = async function (id) {
     const notes = prompt("ملاحظة السداد (اختياري):") || "";
     try { await ApiService.adminSettleDebt(id, notes); toast("تم تسجيل السداد"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.debtConfirm = async function (providerId) {
+    if (!confirm("تأكيد إيصال السداد وتصفير رصيد الفني؟")) return;
+    try { await ApiService.adminConfirmDebt(providerId); toast("تم التأكيد والتصفير ✓"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.debtReject = async function (providerId) {
+    const reason = prompt("سبب رفض الإيصال:") || "";
+    try { await ApiService.adminRejectDebt(providerId, reason); toast("تم الرفض ورجوع المديونية"); load(); }
     catch (e) { toast(e.message, "error"); }
   };
   window.ustat = async function (id, st) {

@@ -43,6 +43,8 @@ npx serve . -l 3000
 | إلغاء العميل | PATCH /api/requests/:id/cancel — مجاني لو الفني متحركش (رد الكل) / نص الكشف للفني + 10ج للمنصة لو اتحرك |
 | الاشتراك الشهري | GET /subscriptions/me + POST /subscriptions/subscribe (بإيصال 500ج) + إدارة: GET /pending + PATCH /confirm/:userId (تفعيل 30 يوم) + PATCH /reject/:userId (رفض بسبب) |
 | نخبة الفنيين | GET /api/providers?elite=true (تقييم 4.5+ وخبرة 5+ سنوات — ميزة المشتركين) |
+| موقع الفني | PATCH /api/requests/:id/location `{lat, lng}` (فني — أثناء الطريق فقط، يظهر للعميل على الخريطة) |
+| سداد المديونية | POST /providers/me/debt/pay (بإيصال) + إدارة: PATCH /admin/ledger/confirm/:providerId + PATCH /reject/:providerId — والمقاصة تلقائية عند التحويل |
 | إلغاء | PATCH /api/requests/:id/cancel `{reason?}` (مسموح فقط PENDING/ACCEPTED/ON_THE_WAY) |
 | تقييم | **POST** /api/requests/:id/rating `{rating, comment}` (وليس POST /api/reviews) |
 | شات | GET /api/conversations + POST / `{requestId}` + GET /:id/messages + POST /:id/messages (FormData `text` + `image`) |

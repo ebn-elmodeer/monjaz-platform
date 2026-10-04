@@ -268,7 +268,7 @@ const I18N = {
     tr_accept: "موافق ✓", tr_reject: "رفض", tr_counter_ph: "فاصل بسعر... مثال: 800",
     tr_note_ph: "ملاحظة (اختياري)", tr_haggle: "فاصل 🛒", tr_hist: "سجل الفصال: ",
     tr_you: "🧑 أنت: ", tr_tech: "🧑‍🔧 الفني: ", tr_current: "(حالي)",
-    tr_agreed: "تم الاتفاق:", tr_to_tech: "— للفني", tr_comm: "+ عمولة",
+    tr_agreed: "تم الاتفاق:", tr_to_tech: "— للفني كاملًا", tr_comm: "بدون عمولة",
     tr_p_unpaid: "بانتظار تحويلك", tr_p_wait: "بانتظار تأكيد المنصة", tr_p_held: "محجوز عند المنصة ✓",
     tr_p_rel: "تم تحويله للفني ✓", tr_p_ref: "تم استرداده لك", tr_p_status: "حالة المبلغ: ",
     tr_show_receipt: "عرض الإيصال 📷", tr_pay_then: "ثم ارفع سكرين شوت:", tr_receipt_btn: "رفع الإيصال",
@@ -294,6 +294,7 @@ const I18N = {
     sub_pay_t: "التفعيل: حوّل ثم ارفع الإيصال", sub_pay_d: "حوّل 500 ج على محفظة المنصة", sub_send: "إرسال الإيصال",
     sub_active: "اشتراكك شغال 🎉",
     rq_urgent: "طلب مستعجل بأولوية (للمشتركين)", rq_urgent_need: "الأولوية المستعجلة للمشتركين — اشترك (500 ج/شهر) وارجع كمّل طلبك مستعجل فورًا (حتى قبل تأكيد الإدارة).", rq_urgent_go: "اشترك الآن وكمّل مستعجل ←", sub_back: "رجوع لإكمال طلبي المستعجل ←",
+    loc_t: "مكان الفني الآن", loc_refresh: "تحديث الموقع", loc_updated: "آخر تحديث: ", loc_refreshed: "تم تحديث الموقع",
     sub_left: "متبقي", sub_days: "يوم", sub_pending: "إيصالك بانتظار تأكيد الإدارة.", sub_none: "مش مشترك حاليًا — اشترك عشان الأولوية والنخبة.", sub_sent: "اتبعت الإيصال — بانتظار التفعيل",
     // لوحة العميل
     hm_title: "الرئيسية — مُنجَز", hm_hello: "مرحبًا بك 👋", hm_sub: "ما هي الصيانة التي تحتاجها في منزلك اليوم؟",
@@ -325,6 +326,7 @@ const I18N = {
     pd_fee: "الكشف:", pd_no_rev: "لا توجد تقييمات بعد.",
     pd_debt: "عليك عمولة مستحقة للمنصة:", pd_debt_mid: "(من طلبات الكاش) — سددها لمحفظة المنصة",
     pd_debt_end: "وبلغ الإدارة.",
+    db_wait: "إيصالك بانتظار تأكيد الإدارة.", db_pay_btn: "سددت — إرسال الإيصال", db_sent: "اتبعت إيصال السداد — بانتظار التأكيد",
     pd_stats_err: "تعذر تحميل الإحصائيات: ", pd_list_err: "تعذر تحميل الطلبات: ",
   },
   en: {
@@ -462,7 +464,9 @@ const I18N = {
     sub_ben_t: "Subscriber benefits", sub_b1: "Your requests get automatic urgent priority", sub_b2: "Elite filter: top-rated (4.5+) most-experienced (5+ years) technicians", sub_b3: "Zero commission on your jobs",
     sub_pay_t: "Activate: transfer then upload receipt", sub_pay_d: "Transfer 500 EGP to the platform wallet", sub_send: "Send receipt",
     sub_active: "Subscription active",
-    rq_urgent: "Urgent priority request (subscribers)", rq_urgent_need: "Urgent priority is for subscribers.", rq_urgent_go: "Subscribe now and continue urgent", sub_back: "Back to complete my urgent request", sub_left: "remaining", sub_days: "days", sub_pending: "Receipt awaiting admin confirmation.", sub_none: "Not subscribed — join for priority and elite.", sub_sent: "Receipt sent — awaiting activation",
+    rq_urgent: "Urgent priority request (subscribers)", rq_urgent_need: "Urgent priority is for subscribers.", rq_urgent_go: "Subscribe now and continue urgent", sub_back: "Back to complete my urgent request",
+    loc_t: "Technician live location", loc_refresh: "Refresh location", loc_updated: "Updated: ", loc_refreshed: "Location refreshed",
+    sub_left: "remaining", sub_days: "days", sub_pending: "Receipt awaiting admin confirmation.", sub_none: "Not subscribed — join for priority and elite.", sub_sent: "Receipt sent — awaiting activation",
     hm_title: "Home — Monjaz", hm_hello: "Welcome 👋", hm_sub: "What maintenance does your home need today?",
     hm_urgent: "Urgent maintenance request", hm_all_svc: "All services", hm_search_btn: "Search ←",
     hm_live_req: "Ongoing request ", hm_live_btn: "Live tracking ←",
@@ -491,6 +495,7 @@ const I18N = {
     pd_fee: "Inspection:", pd_no_rev: "No reviews yet.",
     pd_debt: "You owe the platform:", pd_debt_mid: "(from cash requests) — pay it to the platform wallet",
     pd_debt_end: "and notify admin.",
+    db_wait: "Your receipt is awaiting admin confirmation.", db_pay_btn: "I paid — send receipt", db_sent: "Payment receipt sent — awaiting confirmation",
     pd_stats_err: "Failed to load stats: ", pd_list_err: "Failed to load requests: ",
   }
 };

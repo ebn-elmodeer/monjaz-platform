@@ -51,6 +51,9 @@ router.patch('/providers/:id/verification', updateProviderVerificationValidation
 // دفتر المديونية (عمولات الكاش)
 router.get('/ledger', paginationValidation, handleValidationErrors, adminController.getLedger);
 router.patch('/ledger/:id/settle', settleDebtValidation, handleValidationErrors, adminController.settleDebt);
+// تأكيد/رفض إيصال سداد الفني لمديونيته (تسوية جماعية لكل البنود المعلقة)
+router.patch('/ledger/confirm/:providerId', adminController.confirmDebtPayment);
+router.patch('/ledger/reject/:providerId', adminController.rejectDebtPayment);
 
 // سجل حضور الفنيين
 router.get('/attendance', paginationValidation, handleValidationErrors, adminController.getAttendance);

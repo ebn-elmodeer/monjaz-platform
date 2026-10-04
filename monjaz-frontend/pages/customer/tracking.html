@@ -27,6 +27,9 @@
 <div class="row g-3">
 <div class="col-md-7">
 <div class="monjaz-card mb-3"><div id="techCard"></div></div>
+<div class="monjaz-card mb-3 d-none" id="mapCard"><h6 class="fw-bold">📍 <span data-i18n="loc_t">مكان الفني الآن</span></h6>
+<iframe id="mapFrame" width="100%" height="260" style="border:0;border-radius:12px" loading="lazy"></iframe>
+<div class="d-flex justify-content-between align-items-center mt-2"><span class="small text-muted" id="mapTime"></span><button class="btn btn-sm btn-outline-primary" id="mapRefresh">↻ <span data-i18n="loc_refresh">تحديث الموقع</span></button></div></div>
 <div class="monjaz-card mb-3" id="payBox"></div>
 <div class="monjaz-card"><h6 class="fw-bold" data-i18n="tr_details">تفاصيل طلب الصيانة</h6><div id="details" class="small"></div></div>
 </div>
@@ -108,6 +111,7 @@
     // سياسة الإلغاء حسب حركة الفني: لسه متحركش = مجاني — اتحرك (طريق/وصل) = 10ج للمنصة من المبلغ المحجوز
     const lateCancel = ["ON_THE_WAY", "ARRIVED"].includes(x.status);
     renderPay(x);
+    renderMap(x);
     document.getElementById("cancelBtn").onclick = async () => {
       const reason = prompt(t("tr_cancel_p")) || "";
       const feeMsg = lateCancel ? t("cf_cancel_fee") : t("cf_cancel_free");
@@ -197,6 +201,45 @@
       try { await ApiService.uploadPaymentReceipt(x._id, f); toast(t("tr_sent")); location.reload(); } catch (e) { toast(e.message, "error"); }
     };
   }
+  // خريطة مكان الفني اللحظي (تظهر أثناء الطريق فقط — يشاركها الفني برضاه)
+  let mapTimer = null;
+  function mapSrc(lat, lng) {
+    const d = 0.025;
+    return "https://www.openstreetmap.org/export/embed.html?bbox=" + (lng - d) + "," + (lat - d) + "," + (lng + d) + "," + (lat + d) + "&layer=mapnik&marker=" + lat + "," + lng;
+  }
+  function renderMap(x) {
+    const card = document.getElementById("mapCard");
+    const loc = x.providerLocation || {};
+    if (x.status === "ON_THE_WAY" && loc.lat && loc.lng) {
+      card.classList.remove("d-none");
+      document.getElementById("mapFrame").src = mapSrc(loc.lat, loc.lng);
+      if (loc.updatedAt) {
+        try { document.getElementById("mapTime").innerText = t("loc_updated") + new Date(loc.updatedAt).toLocaleTimeString(LANG === "ar" ? "ar-EG" : "en-US"); } catch (e) {}
+      }
+      if (!mapTimer) {
+        mapTimer = setInterval(async function () {
+          try {
+            const r = await ApiService.getRequestById(x._id);
+            const l = (r.data.providerLocation) || {};
+            if (r.data.status === "ON_THE_WAY" && l.lat && l.lng) {
+              document.getElementById("mapFrame").src = mapSrc(l.lat, l.lng);
+              if (l.updatedAt) { try { document.getElementById("mapTime").innerText = t("loc_updated") + new Date(l.updatedAt).toLocaleTimeString(LANG === "ar" ? "ar-EG" : "en-US"); } catch (e) {} }
+            } else { card.classList.add("d-none"); clearInterval(mapTimer); mapTimer = null; }
+          } catch (e) {}
+        }, 30000);
+      }
+    } else {
+      card.classList.add("d-none");
+      if (mapTimer) { clearInterval(mapTimer); mapTimer = null; }
+    }
+  }
+  document.getElementById("mapRefresh").onclick = async () => {
+    try {
+      const r = await ApiService.getRequestById(id);
+      renderMap(r.data);
+      toast(t("loc_refreshed"));
+    } catch (e) { toast(e.message, "error"); }
+  };
   function renderMsgs(arr) {
     const myId = String(me._id || me.id);
     const box = document.getElementById("msgs");

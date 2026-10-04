@@ -273,6 +273,19 @@ const getMyDebt = async (req, res) => {
   }
 };
 
+const declareDebtPayment = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(422).json({ success: false, message: 'أرفق صورة إيصال سداد المديونية' });
+    }
+    const result = await providerService.declareDebtPayment(req.user.userId, req.file.filename);
+    res.json({ success: true, message: 'تم إرسال إيصال السداد بانتظار تأكيد الإدارة', data: result });
+  } catch (error) {
+    const code = error.message.includes('لا توجد') ? 409 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
 const checkIn = async (req, res) => {
   const { deleteFile } = require('../middleware/upload.middleware');
   try {
@@ -343,6 +356,7 @@ module.exports = {
   updateMyPhoto,
   deleteMyPhoto,
   getMyDebt,
+  declareDebtPayment,
   checkIn,
   getMyAttendance,
   uploadVerificationDocs

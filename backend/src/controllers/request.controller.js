@@ -441,6 +441,16 @@ const providerCancel = async (req, res) => {
   }
 };
 
+const updateLocation = async (req, res) => {
+  try {
+    const request = await requestService.updateLocation(req.params.id, req.user.userId, req.body.lat, req.body.lng);
+    res.json({ success: true, message: 'تم تحديث موقعك — العميل يراك على الخريطة', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   createRequest,
   getMyRequests,
@@ -456,6 +466,7 @@ module.exports = {
   providerRespondPrice,
   completeWithProof,
   confirmReceipt,
+  updateLocation,
   markArrived,
   confirmArrival,
   requestStart,

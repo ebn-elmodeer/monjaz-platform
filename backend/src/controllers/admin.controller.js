@@ -130,6 +130,26 @@ const settleDebt = async (req, res) => {
   }
 };
 
+const confirmDebtPayment = async (req, res) => {
+  try {
+    const result = await adminService.confirmDebtPayment(req.params.providerId);
+    res.json({ success: true, message: 'تم تأكيد سداد الفني وتصفير رصيده', data: result });
+  } catch (error) {
+    const code = error.message.includes('لا يوجد') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const rejectDebtPayment = async (req, res) => {
+  try {
+    const result = await adminService.rejectDebtPayment(req.params.providerId, req.body.reason);
+    res.json({ success: true, message: 'تم رفض الإيصال ورجوع المديونية مستحقة', data: result });
+  } catch (error) {
+    const code = error.message.includes('لا يوجد') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   getDashboardStats,
   getUsers,
@@ -140,5 +160,7 @@ module.exports = {
   updateProviderVerification,
   getLedger,
   getAttendance,
-  settleDebt
+  settleDebt,
+  confirmDebtPayment,
+  rejectDebtPayment
 };

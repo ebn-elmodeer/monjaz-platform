@@ -98,7 +98,7 @@
     }
     if (req_.priceStatus === "none" && req_.status === "ARRIVED") {
       h += (req_.arrivalStatus === "pending" ? "<div class='alert alert-info small mb-2'>⏳ اعرض السعر بعد تأكيد العميل لوصولك (أو التأكيد التلقائي).</div>" : "") +
-        "<div class='small text-muted mb-2'>بعد المعاينة اعرض السعر النهائي. العمولة 10% تخصم تلقائي.</div>" +
+        "<div class='small text-muted mb-2'>بعد المعاينة اعرض السعر النهائي. بدون عمولة في مرحلة الإطلاق — المبلغ كامل لك.</div>" +
         "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='مثال: 850'><button class='btn btn-primary' id='priceBtn'>إرسال العرض</button></div>";
     } else if (req_.priceStatus === "offered" && req_.lastOfferBy === "customer") {
       h += "<div class='alert alert-info small mb-2'>العميل بيفاصل: <b>" + req_.agreedPrice + " ج.م</b> (لك " + req_.providerPayout + " كاملة بدون عمولة)" + (req_.priceChangeReason ? "<br>ملاحظته: " + req_.priceChangeReason : "") + "</div>" +
@@ -183,6 +183,15 @@
       add("لقد وصلت للموقع 📍 (يطلب تأكيد الوصول من العميل)", "btn-primary", async () => {
         try { req_ = (await ApiService.arriveRequest(req_._id)).data; toast("تم إعلان الوصول — بانتظار تأكيد العميل"); location.reload(); }
         catch (e) { toast(e.message, "error"); }
+      });
+      // مشاركة الموقع اللحظي برضاك — العميل يراك على الخريطة أثناء الطريق
+      add("📍 مشاركة موقعي اللحظي مع العميل", "btn-outline-primary", async () => {
+        if (!navigator.geolocation) return toast("جهازك لا يدعم الموقع", "error");
+        toast("جاري تحديد موقعك...");
+        navigator.geolocation.getCurrentPosition(async function (pos) {
+          try { req_ = (await ApiService.updateLocation(req_._id, pos.coords.latitude, pos.coords.longitude)).data; toast("تمت مشاركة موقعك ✓"); }
+          catch (e) { toast(e.message, "error"); }
+        }, function () { toast("تعذر تحديد الموقع — تأكد من تفعيل GPS", "error"); }, { enableHighAccuracy: true, timeout: 10000 });
       });
       add("إلغاء لعذر (قبل الوصول)", "btn-outline-danger", async () => {
         const r = prompt("سبب الإلغاء:") || "";

@@ -276,6 +276,12 @@
         method: "POST", headers: authHeaders(), body: JSON.stringify(reason ? { reason } : {}),
       }).then(parse);
     },
+    // الفني يشارك موقعه اللحظي أثناء الطريق (يظهر للعميل على الخريطة)
+    updateLocation(id, lat, lng) {
+      return fetch(base() + "/requests/" + id + "/location", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ lat, lng }),
+      }).then(parse);
+    },
     cancelRequest(id, reason) {
       return fetch(base() + "/requests/" + id + "/cancel", {
         method: "PATCH", headers: authHeaders(), body: JSON.stringify(reason ? { reason } : {}),
@@ -440,6 +446,25 @@
     },
     getMyDebt() {
       return fetch(base() + "/providers/me/debt", { headers: authHeaders(false) }).then(parse);
+    },
+    // الفني يُقر بسداد مديونيته بإيصال (بانتظار تأكيد الإدارة)
+    declareDebtPayment(file) {
+      const fd = new FormData();
+      fd.append("receipt", file);
+      return fetch(base() + "/providers/me/debt/pay", {
+        method: "POST", headers: authHeaders(false), body: fd,
+      }).then(parse);
+    },
+    // الإدارة: تأكيد/رفض إيصال سداد الفني
+    adminConfirmDebt(providerId) {
+      return fetch(base() + "/admin/ledger/confirm/" + providerId, {
+        method: "PATCH", headers: authHeaders(false),
+      }).then(parse);
+    },
+    adminRejectDebt(providerId, reason) {
+      return fetch(base() + "/admin/ledger/reject/" + providerId, {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ reason: reason || undefined }),
+      }).then(parse);
     },
     checkIn(file) {
       const fd = new FormData();

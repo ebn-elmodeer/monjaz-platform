@@ -36,6 +36,15 @@ router.patch(
 );
 router.delete('/me/photo', authMiddleware, requireRole('provider'), providerController.deleteMyPhoto);
 router.get('/me/debt', authMiddleware, requireRole('provider'), providerController.getMyDebt);
+// الفني يُقر بسداد مديونيته بإيصال (بانتظار تأكيد الإدارة)
+router.post(
+  '/me/debt/pay',
+  authMiddleware,
+  requireRole('provider'),
+  require('../middleware/upload.middleware').uploadAvatar.single('receipt'),
+  require('../middleware/upload.middleware').handleMulterError,
+  providerController.declareDebtPayment
+);
 // الحضور اليومي بسيلفي جديد
 router.post(
   '/me/attendance',

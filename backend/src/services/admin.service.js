@@ -268,6 +268,37 @@ const getLedger = async (query = {}) => {  const ProviderLedger = require('../mo
   };
 };
 
+// الأدمن يؤكد سداد الفني (كل البنود المعلقة بإيصال) — بعد مراجعة الإيصال
+const confirmDebtPayment = async (providerId) => {
+  const ProviderLedger = require('../models/ProviderLedger');
+  const Notification = require('../models/Notification');
+  const pendings = await ProviderLedger.find({ providerId, status: 'awaiting_confirm' });
+  if (!pendings.length) throw new Error('لا يوجد سداد بانتظار التأكيد لهذا الفني');
+  const total = pendings.reduce((s, e) => s + (e.amount || 0), 0);
+  await ProviderLedger.updateMany({ providerId, status: 'awaiting_confirm' }, { $set: { status: 'paid', paidAt: new Date() } });
+  await Notification.create({
+    userId: providerId, type: 'DEBT_SETTLED', title: 'تم تأكيد سدادك ✓',
+    message: `اعتمدت الإدارة إيصالك — سددت ${total} ج.م ورصيدك صفر.`,
+    relatedRequestId: pendings[0].requestId
+  });
+  return { total, count: pendings.length };
+};
+
+// الأدمن يرفض الإيصال — ترجع البنود مستحقة مع السبب
+const rejectDebtPayment = async (providerId, reason) => {
+  const ProviderLedger = require('../models/ProviderLedger');
+  const Notification = require('../models/Notification');
+  const pendings = await ProviderLedger.find({ providerId, status: 'awaiting_confirm' });
+  if (!pendings.length) throw new Error('لا يوجد سداد بانتظار المراجعة لهذا الفني');
+  await ProviderLedger.updateMany({ providerId, status: 'awaiting_confirm' }, { $set: { status: 'pending', receipt: '' } });
+  await Notification.create({
+    userId: providerId, type: 'DEBT_REJECTED', title: 'إيصال السداد مرفوض',
+    message: `رُفض إيصالك. السبب: ${String(reason || 'الإيصال غير واضح').slice(0, 200)} — حول وارفع إيصالًا صحيحًا.`,
+    relatedRequestId: pendings[0].requestId
+  });
+  return { count: pendings.length };
+};
+
 // الأدمن يسجل سداد الفني لمديونيته (تحويل يدوي لمحفظة المنصة)
 const settleDebt = async (id, notes) => {
   const ProviderLedger = require('../models/ProviderLedger');
@@ -297,5 +328,7 @@ module.exports = {
   updateProviderVerification,
   getAttendance,
   getLedger,
-  settleDebt
+  settleDebt,
+  confirmDebtPayment,
+  rejectDebtPayment
 };

@@ -105,7 +105,14 @@ router.patch(
   requestController.confirmStart
 );
 
-// الفني يلغي لعذر قبل بدء الشغل (حماية للفني + تعويض المشوار لو وصل)
+// الفني يشارك موقعه اللحظي أثناء الطريق (يظهر للعميل على الخريطة)
+router.patch(
+  '/:id/location',
+  requireRole('provider'),
+  getRequestValidation,
+  handleValidationErrors,
+  requestController.updateLocation
+);
 router.post(
   '/:id/provider-cancel',
   requireRole('provider'),

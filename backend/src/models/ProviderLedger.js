@@ -24,8 +24,14 @@ const providerLedgerSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['pending', 'paid'],
+    enum: ['pending', 'awaiting_confirm', 'paid'],
     default: 'pending'
+  },
+  // إيصال سداد الفني (عند إقراره بالدفع — بانتظار تأكيد الإدارة)
+  receipt: {
+    type: String,
+    trim: true,
+    default: ''
   },
   notes: {
     type: String,

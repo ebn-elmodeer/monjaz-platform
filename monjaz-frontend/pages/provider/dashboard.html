@@ -84,9 +84,19 @@
   });
   ApiService.getMyDebt().then(function (r) {
     var total = r.data.totalPending || 0;
+    var waiting = (r.data.entries || []).some(function (e) { return e.status === "awaiting_confirm"; });
     el("debtBox").innerHTML = total > 0
-      ? '<div class="alert alert-warning">📒 ' + t("pd_debt") + " <b>" + total + " " + t("pv_egp") + "</b> " + t("pd_debt_mid") + ' <b dir="ltr">' + CONFIG.PLATFORM_WALLET + "</b> " + t("pd_debt_end") + "</div>"
+      ? '<div class="alert alert-warning">📒 ' + t("pd_debt") + " <b>" + total + " " + t("pv_egp") + "</b> " + t("pd_debt_mid") + ' <b dir="ltr">' + CONFIG.PLATFORM_WALLET + "</b> " + t("pd_debt_end") +
+        (waiting ? "<br><span class='small'>" + t("db_wait") + "</span>"
+          : "<div class='input-group mt-2'><input id='debtIn' type='file' class='form-control form-control-sm' accept='image/*'><button class='btn btn-sm btn-success' id='debtBtn'>" + t("db_pay_btn") + "</button></div>") + "</div>"
       : "";
+    var db = document.getElementById("debtBtn");
+    if (db) db.onclick = async function () {
+      var f = document.getElementById("debtIn").files[0];
+      if (!f) return toast(t("tr_enter_receipt"), "error");
+      try { await ApiService.declareDebtPayment(f); toast(t("db_sent")); location.reload(); }
+      catch (e) { toast(e.message, "error"); }
+    };
   }).catch(function () {});
   ApiService.getMyAttendance().then(function (r) {
     var a = r.data || {};

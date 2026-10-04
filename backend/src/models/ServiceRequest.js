@@ -135,6 +135,12 @@ const serviceRequestSchema = new mongoose.Schema({
     min: 0
   },
   // --- التأكيد المزدوج: العميل يؤكد وصول الفني ثم بدء الشغل ---
+  // موقع الفني اللحظي أثناء الطريق (يشارك برضاه من زر الطريق — يظهر للعميل فقط أثناء ON_THE_WAY)
+  providerLocation: {
+    lat: { type: Number, min: -90, max: 90 },
+    lng: { type: Number, min: -180, max: 180 },
+    updatedAt: { type: Date }
+  },
   // pending = بانتظار تأكيد العميل / confirmed = أكد العميل بنفسه / auto = تأكيد تلقائي بعد المهلة (حماية للفني من العميل الصامت)
   arrivalStatus: {
     type: String,

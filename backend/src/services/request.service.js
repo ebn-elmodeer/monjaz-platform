@@ -372,6 +372,20 @@ const updateRequestStatus = async (requestId, providerId, newStatus) => {
   return request;
 };
 
+// الفني يشارك موقعه اللحظي أثناء الطريق (برضاه — يظهر للعميل فقط في مرحلة ON_THE_WAY)
+const updateLocation = async (requestId, providerId, lat, lng) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لتحديث هذا الطلب');
+  if (request.status !== 'ON_THE_WAY') throw new Error('مشاركة الموقع متاحة أثناء الطريق للعميل فقط');
+  const la = Number(lat), ln = Number(lng);
+  if (!Number.isFinite(la) || la < -90 || la > 90) throw new Error('خط العرض غير صحيح');
+  if (!Number.isFinite(ln) || ln < -180 || ln > 180) throw new Error('خط الطول غير صحيح');
+  request.providerLocation = { lat: la, lng: ln, updatedAt: new Date() };
+  await request.save();
+  return request;
+};
+
 // الفني يعلن وصوله للموقع: ON_THE_WAY -> ARRIVED + طلب تأكيد الوصول من العميل
 const markArrived = async (requestId, providerId) => {
   const request = await ServiceRequest.findById(requestId);
@@ -851,12 +865,35 @@ const releasePayment = async (requestId) => {
   if (!request) throw new Error('الطلب غير موجود');
   if (!['COMPLETED', 'RATED'].includes(request.status)) throw new Error('التحويل للفني بعد إتمام الخدمة فقط');
   if (request.paymentStatus !== 'held') throw new Error('المبلغ غير محجوز للحجز');
+  // المقاصة التلقائية: لو على الفني مديونية تُخصم من مستحقاته مباشرة (الأقدم أولًا) والباقي يتحول له
+  const ProviderLedger = require('../models/ProviderLedger');
+  const debts = await ProviderLedger.find({ providerId: request.providerId, status: 'pending' }).sort({ createdAt: 1 });
+  let settled = 0;
+  let payout = request.providerPayout || 0;
+  for (const d of debts) {
+    if (payout <= 0) break;
+    const take = Math.min(d.amount, payout);
+    payout -= take;
+    settled += take;
+    if (take >= d.amount) {
+      d.status = 'paid';
+      d.paidAt = new Date();
+      d.notes = (d.notes ? d.notes + ' | ' : '') + 'خُصم تلقائيًا من مستحقات طلب ' + request._id;
+    } else {
+      d.amount = d.amount - take;
+      d.notes = (d.notes ? d.notes + ' | ' : '') + 'خُصم جزئي تلقائيًا من مستحقات طلب ' + request._id;
+    }
+    await d.save();
+  }
+  request.providerPayout = payout;
   request.paymentStatus = 'released';
   request.releasedAt = new Date();
   await request.save();
   await Notification.create({
     userId: request.providerId, type: 'PAYMENT_RELEASED', title: 'تم تحويل مستحقاتك',
-    message: `تم تحويل ${request.providerPayout} ج.م لمحفظتك كاملة بدون أي عمولة.`,
+    message: settled > 0
+      ? `مستحقاتك ${request.agreedPrice} ج.م — خُصم منها ${settled} ج.م مديونية مستحقة عليك، واتحول لك ${payout} ج.م.`
+      : `تم تحويل ${payout} ج.م لمحفظتك كاملة بدون أي عمولة.`,
     relatedRequestId: request._id
   });
   return request;
@@ -995,6 +1032,7 @@ module.exports = {
   requestStart,
   confirmStart,
   providerCancel,
+  updateLocation,
   completeWithProof,
   confirmReceipt,
   uploadInspectionReceipt,
