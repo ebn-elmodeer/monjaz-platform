@@ -111,8 +111,45 @@ const serviceRequestSchema = new mongoose.Schema({
   paymentMethod: {
     type: String,
     enum: ['cash', 'wallet'],
-    default: 'cash'
+    default: 'wallet'
   },
+  // --- الطلب المستعجل (ميزة مدفوعة للمنصة) + رسم الإلغاء المتأخر (تعويض الفني) ---
+  isUrgent: {
+    type: Boolean,
+    default: false
+  },
+  urgentFee: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  cancelFee: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  // تعويض الفني عند إلغاء العميل أثناء الحركة = نص الكشف (يُحسم يدويًا بواسطة الإدارة من المبلغ المحجوز)
+  providerCompensation: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  // --- التأكيد المزدوج: العميل يؤكد وصول الفني ثم بدء الشغل ---
+  // pending = بانتظار تأكيد العميل / confirmed = أكد العميل بنفسه / auto = تأكيد تلقائي بعد المهلة (حماية للفني من العميل الصامت)
+  arrivalStatus: {
+    type: String,
+    enum: ['none', 'pending', 'confirmed', 'auto'],
+    default: 'none'
+  },
+  arrivalMarkedAt: { type: Date },
+  arrivalConfirmedAt: { type: Date },
+  startStatus: {
+    type: String,
+    enum: ['none', 'pending', 'confirmed', 'auto'],
+    default: 'none'
+  },
+  startRequestedAt: { type: Date },
+  startConfirmedAt: { type: Date },
   // --- اتفاق السعر بعد المعاينة + ضمان المحفظة اليدوي ---
   priceStatus: {
     type: String,
@@ -125,7 +162,7 @@ const serviceRequestSchema = new mongoose.Schema({
   },
   platformFeePercent: {
     type: Number,
-    default: 10,
+    default: 0,
     min: 0,
     max: 50
   },

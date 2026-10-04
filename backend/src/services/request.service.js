@@ -6,8 +6,50 @@ const Notification = require('../models/Notification');
 const Review = require('../models/Review');
 const { getFileUrl } = require('../middleware/upload.middleware');
 
+// --- التأكيد المزدوج: مهلة التأكيد التلقائي (حماية للفني من العميل الصامت) ---
+const ARRIVAL_AUTO_MINUTES = 30;
+const START_AUTO_MINUTES = 30;
+
+// تأكيد تلقائي كسول: يطبق عند قراءة/تحديث الطلب بدل cron — لو المهلة عدت يعتبر مؤكدًا تلقائيًا
+const applyAutoConfirms = async (request) => {
+  const now = new Date();
+  let changed = false;
+  if (request.status === 'ARRIVED' && request.arrivalStatus === 'pending' && request.arrivalMarkedAt &&
+      (now - new Date(request.arrivalMarkedAt)) > ARRIVAL_AUTO_MINUTES * 60 * 1000) {
+    request.arrivalStatus = 'auto';
+    request.arrivalConfirmedAt = now;
+    changed = true;
+    await Notification.create({
+      userId: request.providerId,
+      type: 'ARRIVAL_AUTO_CONFIRMED',
+      title: 'تم تأكيد الوصول تلقائيًا ✓',
+      message: `العميل لم يؤكد خلال ${ARRIVAL_AUTO_MINUTES} دقيقة فاعتُبر وصولك مؤكدًا — كمل شغلك.`,
+      relatedRequestId: request._id
+    });
+  }
+  if (request.status === 'ARRIVED' && request.startStatus === 'pending' && request.startRequestedAt &&
+      (now - new Date(request.startRequestedAt)) > START_AUTO_MINUTES * 60 * 1000) {
+    request.startStatus = 'auto';
+    request.startConfirmedAt = now;
+    request.status = 'STARTED';
+    request.statusHistory.push({ status: 'STARTED', changedBy: request.customerId, changedAt: now });
+    changed = true;
+    await Notification.create({
+      userId: request.providerId,
+      type: 'START_AUTO_CONFIRMED',
+      title: 'بدأ الشغل رسميًا (تأكيد تلقائي) ✓',
+      message: `العميل لم يؤكد بدء الشغل خلال ${START_AUTO_MINUTES} دقيقة فبدأت المرحلة تلقائيًا — كمل ووثق بصور الإثبات.`,
+      relatedRequestId: request._id
+    });
+  }
+  if (changed) await request.save();
+  return request;
+};
+
+const arrivalConfirmed = (request) => ['confirmed', 'auto'].includes(request.arrivalStatus);
+
 const createRequest = async (customerId, requestData) => {
-  const { providerId, serviceId, description, images, address, preferredTime, paymentMethod } = requestData;
+  const { providerId, serviceId, description, images, address, preferredTime } = requestData;
   
   // Verify provider exists and is a provider
   const provider = await User.findById(providerId);
@@ -44,13 +86,15 @@ const createRequest = async (customerId, requestData) => {
     throw new Error('مقدم الخدمة غير معتمد بعد');
   }
   
-  // Get inspection fee from provider profile (not from client)
+  // الأولوية المستعجلة للمشتركين الشهريين فقط — تُمنح تلقائيًا (لا رسم لكل طلب)
+  const { isActiveSubscriber } = require('./subscription.service');
+  const subscriber = await isActiveSubscriber(customerId);
   const inspectionFee = providerProfile.inspectionFee;
   
   // Convert uploaded image filenames to URLs
   const imageUrls = (images || []).map(img => getFileUrl(img));
   
-  // Create the request
+  // Create the request (الدفع محفظة فقط — الأولوية المستعجلة للمشتركين مجانًا ضمن اشتراكهم)
   const request = await ServiceRequest.create({
     customerId,
     providerId,
@@ -60,7 +104,9 @@ const createRequest = async (customerId, requestData) => {
     address,
     preferredTime,
     inspectionFee,
-    paymentMethod: paymentMethod === 'wallet' ? 'wallet' : 'cash',
+    paymentMethod: 'wallet',
+    isUrgent: subscriber,
+    urgentFee: 0,
     priceStatus: 'none',
     paymentStatus: 'unpaid',
     status: 'PENDING',
@@ -71,12 +117,14 @@ const createRequest = async (customerId, requestData) => {
     }]
   });
   
-  // Create notification for provider
+  // Create notification for provider (طلب المشترك يظهر بشارة أولوية)
   await Notification.create({
     userId: providerId,
     type: 'NEW_REQUEST',
-    title: 'طلب خدمة جديد',
-    message: `لديك طلب خدمة جديد من ${description.substring(0, 50)}...`,
+    title: request.isUrgent ? 'طلب مشترك جديد ⚡' : 'طلب خدمة جديد',
+    message: request.isUrgent
+      ? `طلب بأولوية (عميل مشترك) من ${description.substring(0, 50)}... — رد بسرعة.`
+      : `لديك طلب خدمة جديد من ${description.substring(0, 50)}...`,
     relatedRequestId: request._id
   });
   
@@ -152,7 +200,10 @@ const getRequestById = async (requestId, userId, userRole) => {
   if (!isCustomer && !isProvider && !isAdmin) {
     throw new Error('ليس لديك صلاحية لعرض هذا الطلب');
   }
-  
+
+  // التأكيد التلقائي الكسول: لو مهلة تأكيد العميل عدت تتطبق عند القراءة
+  await applyAutoConfirms(request);
+
   return request;
 };
 
@@ -249,49 +300,31 @@ const rejectRequest = async (requestId, providerId, rejectionReason) => {
 };
 
 const updateRequestStatus = async (requestId, providerId, newStatus) => {
-  // Define valid transitions
+  // بعد التأكيد المزدوج: المسار المرحلي الوحيد هنا ACCEPTED -> ON_THE_WAY
+  // الوصول وبدء الشغل لهما endpoints مخصصة (arrive / start-request) بتأكيد العميل
   const validTransitions = {
-    'ACCEPTED': 'ON_THE_WAY',
-    'ON_THE_WAY': 'ARRIVED',
-    'ARRIVED': 'STARTED',
-    'STARTED': 'COMPLETED'
+    'ACCEPTED': 'ON_THE_WAY'
   };
-  
+
   const request = await ServiceRequest.findById(requestId);
-  
+
   if (!request) {
     throw new Error('الطلب غير موجود');
   }
-  
+
   // Verify provider owns this request
   if (request.providerId.toString() !== providerId) {
     throw new Error('ليس لديك صلاحية لتحديث حالة هذا الطلب');
   }
-  
+
   // Verify current status allows this transition
   const expectedNextStatus = validTransitions[request.status];
   if (!expectedNextStatus) {
-    throw new Error('لا يمكن تحديث حالة طلب في وضعه الحالي');
+    throw new Error('استخدم زر الوصول/البدء المخصص — تحديث الحالة المباشر للطريق فقط');
   }
-  
+
   if (newStatus !== expectedNextStatus) {
     throw new Error(`لا يمكن الانتقال من ${request.status} إلى ${newStatus}. الانتقال المسموح: ${expectedNextStatus}`);
-  }
-
-  // الإنجاز لا يتم إلا بصور إثبات عبر endpoint الإنهاء المخصص
-  if (newStatus === 'COMPLETED') {
-    throw new Error('أنهِ الخدمة من زر الإنهاء مع صور الإثبات — الإغلاق المباشر غير مسموح');
-  }
-
-  // ضمان المنصة: لا بدء قبل قبول السعر (للكل) + حجز المبلغ (للمحفظة)
-  // الكاش: السعر المتفق عليه أساس حساب العمولة اللاحقة في الدفتر
-  if (newStatus === 'STARTED') {
-    if (request.priceStatus !== 'accepted') {
-      throw new Error('لا يمكن بدء العمل قبل موافقة العميل على السعر بعد المعاينة');
-    }
-    if (request.paymentMethod === 'wallet' && request.paymentStatus !== 'held') {
-      throw new Error('لا يمكن بدء العمل قبل تأكيد حجز المبلغ عند المنصة');
-    }
   }
   
   // Update status
@@ -328,6 +361,132 @@ const updateRequestStatus = async (requestId, providerId, newStatus) => {
   return request;
 };
 
+// الفني يعلن وصوله للموقع: ON_THE_WAY -> ARRIVED + طلب تأكيد الوصول من العميل
+const markArrived = async (requestId, providerId) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لتحديث هذا الطلب');
+  if (request.status !== 'ON_THE_WAY') throw new Error('إعلان الوصول يتم بعد التحرك للعميل فقط');
+  request.status = 'ARRIVED';
+  request.arrivalStatus = 'pending';
+  request.arrivalMarkedAt = new Date();
+  request.statusHistory.push({ status: 'ARRIVED', changedBy: providerId, changedAt: new Date() });
+  await request.save();
+  await Notification.create({
+    userId: request.customerId,
+    type: 'PROVIDER_ARRIVED',
+    title: 'الفني وصل الموقع 📍',
+    message: 'الفني أعلن وصوله — أكد وصوله من صفحة التتبع عشان يبدأ الفحص والتسعير.',
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// العميل يؤكد وصول الفني فعلًا (التأكيد الأول)
+const confirmArrival = async (requestId, customerId) => {
+  let request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.customerId.toString() !== customerId) throw new Error('ليس لديك صلاحية لتأكيد هذا الطلب');
+  request = await applyAutoConfirms(request);
+  if (request.status !== 'ARRIVED') throw new Error('تأكيد الوصول متاح بعد إعلان الفني وصوله فقط');
+  if (request.arrivalStatus !== 'pending') throw new Error('تم تأكيد الوصول مسبقًا');
+  request.arrivalStatus = 'confirmed';
+  request.arrivalConfirmedAt = new Date();
+  await request.save();
+  await Notification.create({
+    userId: request.providerId,
+    type: 'ARRIVAL_CONFIRMED',
+    title: 'العميل أكد وصولك ✓',
+    message: 'أكد العميل أنك في الموقع فعلًا — اعرض السعر بعد المعاينة.',
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// الفني يطلب بدء الشغل: ARRIVED (بوصول مؤكد + سعر مقبول + مبلغ محجوز) -> طلب تأكيد البدء من العميل
+const requestStart = async (requestId, providerId) => {
+  let request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لبدء هذا الطلب');
+  request = await applyAutoConfirms(request);
+  if (request.status !== 'ARRIVED') throw new Error('طلب البدء يتم بعد الوصول فقط');
+  if (!arrivalConfirmed(request)) throw new Error('استنى تأكيد العميل لوصولك أولًا (أو مهلة التأكيد التلقائي)');
+  if (request.priceStatus !== 'accepted') throw new Error('لا يمكن بدء العمل قبل موافقة العميل على السعر بعد المعاينة');
+  if (request.paymentStatus !== 'held') throw new Error('لا يمكن بدء العمل قبل تأكيد حجز المبلغ عند المنصة');
+  if (request.startStatus !== 'none') throw new Error('تم طلب بدء الشغل مسبقًا');
+  request.startStatus = 'pending';
+  request.startRequestedAt = new Date();
+  await request.save();
+  await Notification.create({
+    userId: request.customerId,
+    type: 'START_REQUESTED',
+    title: 'الفني عايز يبدأ الشغل 🔧',
+    message: 'الفني جاهز للبدء فعلًا — أكد بدء الشغل من صفحة التتبع.',
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// العميل يؤكد بدء الشغل فعلًا (التأكيد الثاني) -> STARTED
+const confirmStart = async (requestId, customerId) => {
+  let request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.customerId.toString() !== customerId) throw new Error('ليس لديك صلاحية لتأكيد هذا الطلب');
+  request = await applyAutoConfirms(request);
+  if (request.status !== 'ARRIVED') throw new Error('تأكيد البدء متاح في مرحلة الوصول فقط');
+  if (request.startStatus !== 'pending') throw new Error('لا يوجد طلب بدء بانتظار تأكيدك');
+  request.startStatus = 'confirmed';
+  request.startConfirmedAt = new Date();
+  request.status = 'STARTED';
+  request.statusHistory.push({ status: 'STARTED', changedBy: customerId, changedAt: new Date() });
+  await request.save();
+  await Notification.create({
+    userId: request.providerId,
+    type: 'START_CONFIRMED',
+    title: 'العميل أكد بدء الشغل ✓',
+    message: 'بدأت مرحلة التنفيذ رسميًا — وثق شغلك بصور الإثبات عند الإنهاء.',
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
+// الفني يلغي لعذر (مشوار على الفاضي / عطل): مسموح قبل بدء الشغل فقط — حماية للفني
+const providerCancel = async (requestId, providerId, reason) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لإلغاء هذا الطلب');
+  if (!['ACCEPTED', 'ON_THE_WAY', 'ARRIVED'].includes(request.status)) throw new Error('لا يمكن الإلغاء بعد بدء الشغل — أنهِ الخدمة بصور الإثبات');
+  request.status = 'CANCELLED';
+  request.rejectionReason = `إلغاء من الفني: ${String(reason || 'عذر طارئ').slice(0, 500)}`;
+  request.statusHistory.push({ status: 'CANCELLED', changedBy: providerId, changedAt: new Date() });
+  // وصلت للموقع والعميل مش موجود؟ الكشف المحجوز يتحول لك تعويض مشوار فورًا (بدون انتظار الإدارة)
+  if (request.inspectionPaymentStatus === 'held' && request.arrivalStatus !== 'none') {
+    request.inspectionPaymentStatus = 'released';
+    request.inspectionReleasedAt = new Date();
+    await Notification.create({
+      userId: providerId, type: 'INSPECTION_RELEASED', title: 'استلمت تعويض المشوار',
+      message: `تحول لك الكشف ${request.inspectionFee} ج.م كاملًا تعويضًا عن المشوار.`,
+      relatedRequestId: request._id
+    });
+  }
+  // مبلغ الشغل المحجوز يرجع للعميل (الشغل لم يبدأ أصلًا)
+  if (['held', 'awaiting_confirm'].includes(request.paymentStatus)) {
+    request.paymentStatus = 'refunded';
+    await Notification.create({
+      userId: request.customerId, type: 'PAYMENT_REFUNDED', title: 'تم استرداد المبلغ',
+      message: 'الفني ألغى قبل بدء الشغل — رجع لك المبلغ المحجوز.',
+      relatedRequestId: request._id
+    });
+  }
+  await request.save();
+  await Notification.create({
+    userId: request.customerId, type: 'REQUEST_CANCELLED', title: 'الفني ألغى الطلب',
+    message: `ألغى الفني الطلب. السبب: ${request.rejectionReason}. اختر فنيًا آخر بضغطة — بياناتك محفوظة.`,
+    relatedRequestId: request._id
+  });
+  return request;
+};
+
 const cancelRequest = async (requestId, customerId, reason) => {
   // Define allowed cancellation states (قبل بدء العمل — يشمل ARRIVED لإلغاء ما بعد المعاينة)
   const allowedCancellationStates = ['PENDING', 'ACCEPTED', 'ON_THE_WAY', 'ARRIVED'];
@@ -348,6 +507,9 @@ const cancelRequest = async (requestId, customerId, reason) => {
     throw new Error('لا يمكن إلغاء طلب في وضعه الحالي');
   }
   
+  // نحفظ حالة الحركة قبل الكتابة عليها (المعيار: الفني اتحرك ولا لسه)
+  const wasMoved = ['ON_THE_WAY', 'ARRIVED'].includes(request.status);
+
   // Update status to CANCELLED
   request.status = 'CANCELLED';
   request.statusHistory.push({
@@ -355,6 +517,37 @@ const cancelRequest = async (requestId, customerId, reason) => {
     changedBy: customerId,
     changedAt: new Date()
   });
+
+  // سياسة الإلغاء حسب حركة الفني (مش التأكيد):
+  // لسه متحركش (PENDING/ACCEPTED) = إلغاء مجاني ورد كل المحجوز — مع إشعار للفني.
+  // اتحرك فعلًا (ON_THE_WAY/ARRIVED) = نص الكشف تعويض مشوار للفني (مش كله) + 10ج للمنصة من مبلغ الشغل المحجوز (لو موجود).
+  const moved = wasMoved;
+  if (!moved) {
+    // مبكر مجاني: رد كل المحجوز كاملًا (كشف + مستعجل + مبلغ شغل)
+    if (['held', 'awaiting_confirm'].includes(request.inspectionPaymentStatus)) {
+      request.inspectionPaymentStatus = 'refunded';
+    }
+    if (['held', 'awaiting_confirm'].includes(request.paymentStatus)) {
+      request.paymentStatus = 'refunded';
+    }
+    request.cancelFee = 0;
+    request.providerCompensation = 0;
+  } else {
+    // اتحرك: نص الكشف للفني تعويض مشوار — والـ 10ج للمنصة من مبلغ الشغل المحجوز (لو موجود)
+    if (['held', 'awaiting_confirm'].includes(request.paymentStatus)) {
+      request.paymentStatus = 'refunded';
+      request.cancelFee = LATE_CANCEL_FEE;
+    } else {
+      request.cancelFee = 0; // مفيش مبلغ شغل محجوز يُخصم منه — الرسم ساقط
+    }
+    if (request.inspectionPaymentStatus === 'held') {
+      request.providerCompensation = Math.round(request.inspectionFee / 2);
+      request.inspectionPaymentStatus = 'released';
+      request.inspectionReleasedAt = new Date();
+    } else {
+      request.providerCompensation = 0;
+    }
+  }
   
   // Optionally store cancellation reason in rejectionReason field or we could add a separate field
   // Since we don't have a cancellationReason field, we'll use rejectionReason for this
@@ -363,18 +556,28 @@ const cancelRequest = async (requestId, customerId, reason) => {
   }
   
   await request.save();
-  
+
+  // إشعار العميل بكشف الحساب (مجاني أو بالرسم)
+  await Notification.create({
+    userId: request.customerId,
+    type: 'REQUEST_CANCELLED',
+    title: 'تم إلغاء الطلب',
+    message: request.cancelFee > 0 || request.providerCompensation > 0
+      ? `الفني كان اتحرك فعلًا — استلم نص الكشف (${request.providerCompensation} ج.م) تعويض مشوار، وخُصم رسم رمزي ${request.cancelFee} ج.م للمنصة من مبلغ الشغل المسترد، والباقي راجع لك.`
+      : 'إلغاء مجاني (الفني لسه متحركش) — كل المبالغ المحجوزة راجعة لك كاملة.',
+    relatedRequestId: request._id
+  });
+
   // Create notification for provider
   await Notification.create({
     userId: request.providerId,
     type: 'REQUEST_CANCELLED',
     title: 'تم إلغاء طلبك',
-    message: reason 
-      ? `ألغى العميل الطلب. السبب: ${reason}`
-      : 'ألغى العميل الطلب.',
+    message: (reason ? `ألغى العميل الطلب. السبب: ${reason}` : 'ألغى العميل الطلب.')
+      + (request.providerCompensation > 0 ? ` — استلمت نص الكشف ${request.providerCompensation} ج.م تعويض مشوار.` : ''),
     relatedRequestId: request._id
   });
-  
+
   return request;
 };
 
@@ -450,7 +653,9 @@ const createRating = async (requestId, customerId, rating, comment) => {
   return review;
 };
 
-const PLATFORM_FEE_PERCENT = 10;
+const PLATFORM_FEE_PERCENT = 0; // مرحلة النمو: الموقع فري بدون عمولة — تُرفع لاحقًا أو تُستبدل باشتراك شهري للفنيين
+const LATE_CANCEL_FEE = 10; // رسم الإلغاء المتأخر (رمزي — إيراد المنصة، يُخصم من المبلغ المحجوز)
+// الأولوية المستعجلة ميزة للمشتركين الشهريين فقط (لا رسم لكل طلب)
 
 const calcFees = (agreedPrice) => {
   const fee = Math.round((agreedPrice * PLATFORM_FEE_PERCENT) / 100);
@@ -463,6 +668,8 @@ const offerPrice = async (requestId, providerId, agreedPrice, reason) => {
   if (!request) throw new Error('الطلب غير موجود');
   if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لتسعير هذا الطلب');
   if (request.status !== 'ARRIVED') throw new Error('التسعير يتم بعد الوصول للموقع والمعاينة فقط');
+  await applyAutoConfirms(request);
+  if (!arrivalConfirmed(request)) throw new Error('التسعير بعد تأكيد العميل لوصولك أولًا');
   const price = Number(agreedPrice);
   if (!Number.isFinite(price) || price <= 0) throw new Error('السعر يجب أن يكون رقمًا أكبر من صفر');
 
@@ -597,7 +804,6 @@ const uploadPaymentReceipt = async (requestId, customerId, filename) => {
   const request = await ServiceRequest.findById(requestId);
   if (!request) throw new Error('الطلب غير موجود');
   if (request.customerId.toString() !== customerId) throw new Error('ليس لديك صلاحية للدفع لهذا الطلب');
-  if (request.paymentMethod !== 'wallet') throw new Error('هذا الطلب نقدي وليس بالمحفظة');
   if (request.priceStatus !== 'accepted') throw new Error('ادفع بعد موافقتك على السعر أولًا');
   if (!['unpaid'].includes(request.paymentStatus)) throw new Error('تم إرسال إيصال الدفع مسبقًا');
   request.paymentReceipt = getFileUrl(filename);
@@ -622,7 +828,7 @@ const confirmPayment = async (requestId) => {
   await request.save();
   await Notification.create({
     userId: request.customerId, type: 'PAYMENT_HELD', title: 'تم حجز المبلغ عند المنصة',
-    message: `المبلغ ${request.agreedPrice} ج.م محجوز وسيتحول للفني بعد الإتمام (عمولة المنصة ${request.platformFee} ج.م).`,
+    message: `المبلغ ${request.agreedPrice} ج.م محجوز وسيتحول للفني بعد الإتمام كاملًا بدون عمولة (مرحلة الإطلاق).`,
     relatedRequestId: request._id
   });
   return request;
@@ -639,7 +845,7 @@ const releasePayment = async (requestId) => {
   await request.save();
   await Notification.create({
     userId: request.providerId, type: 'PAYMENT_RELEASED', title: 'تم تحويل مستحقاتك',
-    message: `تم تحويل ${request.providerPayout} ج.م لمحفظتك بعد خصم عمولة المنصة ${request.platformFee} ج.م.`,
+    message: `تم تحويل ${request.providerPayout} ج.م لمحفظتك كاملة بدون أي عمولة.`,
     relatedRequestId: request._id
   });
   return request;
@@ -693,26 +899,6 @@ const completeWithProof = async (requestId, providerId, filenames = [], note) =>
   request.completedAt = new Date();
   request.statusHistory.push({ status: 'COMPLETED', changedBy: providerId, changedAt: new Date() });
   await request.save();
-  // دفتر المديونية: طلب الكاش يُسجل عمولته دينًا على الفني (المحفظة مخصومة مقدمًا)
-  if (request.paymentMethod === 'cash' && request.priceStatus === 'accepted' && (request.agreedPrice || 0) > 0 && (request.platformFee || 0) > 0) {
-    const ProviderLedger = require('../models/ProviderLedger');
-    const exists = await ProviderLedger.findOne({ requestId: request._id, kind: 'commission_debt' });
-    if (!exists) {
-      await ProviderLedger.create({
-        providerId: request.providerId,
-        requestId: request._id,
-        kind: 'commission_debt',
-        amount: request.platformFee,
-        status: 'pending',
-        notes: `عمولة طلب كاش ${request.agreedPrice} ج.م`
-      });
-      await Notification.create({
-        userId: request.providerId, type: 'COMMISSION_DEBT', title: 'اتسجل عليك عمولة للمنصة',
-        message: `طلب كاش بمبلغ ${request.agreedPrice} ج.م — عليك ${request.platformFee} ج.م سددها لمحفظة المنصة.`,
-        relatedRequestId: request._id
-      });
-    }
-  }
   await Notification.create({
     userId: request.customerId, type: 'WORK_COMPLETED', title: 'الفني أنهى الشغل 📸',
     message: 'راجع صور الإثبات في صفحة التتبع ودوس تأكيد الاستلام — التقييم بعد التأكيد.',
@@ -761,7 +947,9 @@ const releaseInspectionPayment = async (requestId) => {
   await request.save();
   await Notification.create({
     userId: request.providerId, type: 'INSPECTION_RELEASED', title: 'استلمت رسوم الكشف كاملة',
-    message: `تم تحويل ${request.inspectionFee} ج.م لمحفظتك بدون أي عمولة.`,
+    message: request.urgentFee > 0
+      ? `تم تحويل الكشف ${request.inspectionFee} ج.م لمحفظتك بدون أي عمولة — ورسم الاستعجال ${request.urgentFee} ج.م للمنصة.`
+      : `تم تحويل ${request.inspectionFee} ج.م لمحفظتك بدون أي عمولة.`,
     relatedRequestId: request._id
   });
   return request;
@@ -791,6 +979,11 @@ module.exports = {
   respondPrice,
   counterPrice,
   providerRespondPrice,
+  markArrived,
+  confirmArrival,
+  requestStart,
+  confirmStart,
+  providerCancel,
   completeWithProof,
   confirmReceipt,
   uploadInspectionReceipt,

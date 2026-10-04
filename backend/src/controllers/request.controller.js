@@ -15,7 +15,7 @@ const createRequest = async (req, res) => {
       images: images,
       address: JSON.parse(req.body.address),
       preferredTime: JSON.parse(req.body.preferredTime),
-      paymentMethod: req.body.paymentMethod === 'wallet' ? 'wallet' : 'cash'
+      paymentMethod: 'wallet'
     };
     
     const request = await requestService.createRequest(customerId, requestData);
@@ -391,6 +391,56 @@ const confirmReceipt = async (req, res) => {
   }
 };
 
+const markArrived = async (req, res) => {
+  try {
+    const request = await requestService.markArrived(req.params.id, req.user.userId);
+    res.json({ success: true, message: 'تم إعلان الوصول — بانتظار تأكيد العميل', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const confirmArrival = async (req, res) => {
+  try {
+    const request = await requestService.confirmArrival(req.params.id, req.user.userId);
+    res.json({ success: true, message: 'تم تأكيد وصول الفني ✓', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const requestStart = async (req, res) => {
+  try {
+    const request = await requestService.requestStart(req.params.id, req.user.userId);
+    res.json({ success: true, message: 'تم طلب بدء الشغل — بانتظار تأكيد العميل', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const confirmStart = async (req, res) => {
+  try {
+    const request = await requestService.confirmStart(req.params.id, req.user.userId);
+    res.json({ success: true, message: 'تم تأكيد بدء الشغل — التنفيذ بدأ رسميًا ✓', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+const providerCancel = async (req, res) => {
+  try {
+    const request = await requestService.providerCancel(req.params.id, req.user.userId, req.body.reason);
+    res.json({ success: true, message: 'تم إلغاء الطلب', data: request });
+  } catch (error) {
+    const code = error.message.includes('غير موجود') ? 404 : 409;
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   createRequest,
   getMyRequests,
@@ -406,6 +456,11 @@ module.exports = {
   providerRespondPrice,
   completeWithProof,
   confirmReceipt,
+  markArrived,
+  confirmArrival,
+  requestStart,
+  confirmStart,
+  providerCancel,
   uploadInspectionReceipt,
   confirmInspectionPayment,
   releaseInspectionPayment,

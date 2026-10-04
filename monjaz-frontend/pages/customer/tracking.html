@@ -62,16 +62,32 @@
     document.getElementById("loader").classList.add("d-none");
     document.getElementById("box").classList.remove("d-none");
     document.getElementById("reqNo").innerText = t("tr_req") + Mnjz.shortId(x._id);
+    if (x.isUrgent) document.getElementById("reqNo").innerHTML += ' <span class="badge text-bg-warning">⚡ مستعجل</span>';
     document.getElementById("waSupport").href = CONFIG.waLink(t("tr_wa_q") + Mnjz.shortId(x._id));
     document.getElementById("statusLine").innerHTML = statusBadge(x.status);
-    if (["PENDING", "ACCEPTED", "ON_THE_WAY"].includes(x.status)) document.getElementById("cancelBtn").classList.remove("d-none");
+    if (["PENDING", "ACCEPTED", "ON_THE_WAY", "ARRIVED"].includes(x.status)) document.getElementById("cancelBtn").classList.remove("d-none");
     if (x.status === "COMPLETED" && x.customerConfirmed) { const rb = document.getElementById("rateBtn"); rb.classList.remove("d-none"); rb.href = "rating-review.html?id=" + x._id; }
-    if (x.status === "COMPLETED" && !x.customerConfirmed && me.role === "customer") {
-      document.getElementById("rejectBox").innerHTML = '<div class="alert alert-info mt-3"><b>📸 الفني أنهى الشغل ورفع صور الإثبات.</b> راجعها تحت ودوس تأكيد الاستلام عشان تقدر تقيّم.<br><button class="btn btn-sm btn-success mt-2" id="confirmBtn">تأكيد الاستلام ✓</button></div>';
-      document.getElementById("confirmBtn").onclick = async () => {
-        try { await ApiService.confirmReceipt(x._id); toast("تم تأكيد الاستلام — قيّم الفني"); location.reload(); }
+    // التأكيد الأول: العميل يؤكد وصول الفني فعلًا
+    if (x.status === "ARRIVED" && me.role === "customer" && x.arrivalStatus === "pending") {
+      document.getElementById("rejectBox").innerHTML = '<div class="alert alert-info mt-3"><b>' + t("cf_arrive_t") + '</b><br>' + t("cf_arrive_d") + '<br><button class="btn btn-sm btn-success mt-2" id="confirmArriveBtn">' + t("cf_arrive_btn") + '</button></div>';
+      document.getElementById("confirmArriveBtn").onclick = async () => {
+        try { await ApiService.confirmArrival(x._id); toast(t("cf_arrived_ok")); location.reload(); }
         catch (e) { toast(e.message, "error"); }
       };
+    }
+    // التأكيد الثاني: العميل يؤكد بدء الشغل فعلًا
+    if (x.status === "ARRIVED" && me.role === "customer" && (x.arrivalStatus === "confirmed" || x.arrivalStatus === "auto") && x.startStatus === "pending") {
+      document.getElementById("rejectBox").innerHTML += '<div class="alert alert-warning mt-3"><b>' + t("cf_start_t") + '</b><br>' + t("cf_start_d") + '<br><button class="btn btn-sm btn-success mt-2" id="confirmStartBtn">' + t("cf_start_btn") + '</button></div>';
+      document.getElementById("confirmStartBtn").onclick = async () => {
+        try { await ApiService.confirmStart(x._id); toast(t("cf_started_ok")); location.reload(); }
+        catch (e) { toast(e.message, "error"); }
+      };
+    }
+    // حالات التأكيد للعرض (عميل/فني/أدمن)
+    if (x.status === "ARRIVED" && (x.arrivalStatus === "confirmed" || x.arrivalStatus === "auto" || (x.startStatus && x.startStatus !== "none"))) {
+      const arrState = x.arrivalStatus === "confirmed" ? t("cf_confirmed") : (x.arrivalStatus === "auto" ? t("cf_auto") : t("cf_wait"));
+      const stState = x.startStatus === "confirmed" ? t("cf_confirmed") : (x.startStatus === "auto" ? t("cf_auto") : (x.startStatus === "pending" ? t("cf_wait") : "—"));
+      document.getElementById("rejectBox").innerHTML += '<div class="alert alert-light border small mt-2 mb-0">📍 الوصول: <b>' + arrState + '</b> • 🔧 بدء الشغل: <b>' + stState + '</b></div>';
     }
     if (x.status === "REJECTED") document.getElementById("rejectBox").innerHTML = '<div class="alert alert-warning mt-3">' + t("tr_rejected") + (x.rejectionReason ? "<br>" + t("tr_reason") + x.rejectionReason : "") + '<br><a class="btn btn-sm btn-primary mt-2" href="providers.html">' + t("tr_other") + '</a> <a class="btn btn-sm btn-outline-secondary mt-2" href="request-history.html">' + t("tr_history") + "</a></div>";
     const idx = STEPS.indexOf(x.status);
@@ -89,9 +105,13 @@
       "<br>" + t("tr_time") + new Date(x.preferredTime.date).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US") + " (" + x.preferredTime.timeFrom + "-" + x.preferredTime.timeTo + ")" +
       "<br>" + t("tr_fee") + "<b>" + x.inspectionFee + " " + t("tr_cash") + "</b>" +
       (x.images && x.images.length ? "<br>" + x.images.map(function (im) { return '<img src="' + Mnjz.imgUrl(im) + '" width="80" height="80" class="rounded border m-1" style="object-fit:cover">'; }).join("") : "");
+    // سياسة الإلغاء حسب حركة الفني: لسه متحركش = مجاني — اتحرك (طريق/وصل) = 10ج للمنصة من المبلغ المحجوز
+    const lateCancel = ["ON_THE_WAY", "ARRIVED"].includes(x.status);
     renderPay(x);
     document.getElementById("cancelBtn").onclick = async () => {
       const reason = prompt(t("tr_cancel_p")) || "";
+      const feeMsg = lateCancel ? t("cf_cancel_fee") : t("cf_cancel_free");
+      if (!confirm(feeMsg)) return;
       try { await ApiService.cancelRequest(x._id, reason); toast(t("tr_cancelled")); location.reload(); }
       catch (e) { toast(e.message, "error"); }
     };
@@ -113,11 +133,12 @@
     }
     h += "<h6 class='fw-bold'>" + t("tr_pay_t") + "</h6>";
     h += "<div class='small'>" + t("tr_method") + "<b>" + (x.paymentMethod === "wallet" ? t("tr_wallet") : t("tr_cash_m")) + "</b></div>";
-    // الكشف إجباري محفظة للمنصة مقدمًا — لكل الطلبات
+    // الكشف إجباري محفظة للمنصة مقدمًا — لكل الطلبات (+ رسم الاستعجال لو مستعجل)
     {
       const ist = { unpaid: t("tr_insp_unpaid"), awaiting_confirm: t("tr_insp_wait"), held: t("tr_insp_held"), released: t("tr_insp_rel"), refunded: t("tr_insp_ref") }[x.inspectionPaymentStatus] || x.inspectionPaymentStatus;
-      h += "<div class='alert alert-light border small mt-2 mb-2'>💰 " + t("tr_insp_t") + " <b>" + x.inspectionFee + " " + EG + "</b> " + t("tr_insp_pre") + " <b>" + ist + "</b>" +
+      h += "<div class='alert alert-light border small mt-2 mb-2'>💰 " + t("tr_insp_t") + " <b>" + x.inspectionFee + " " + EG + "</b>" + (x.isUrgent ? " + ⚡ <b>" + t("cf_urgent_sub") + "</b>" : "") + " " + t("tr_insp_pre") + " <b>" + ist + "</b>" +
         (x.inspectionReceipt ? " <a target='_blank' href='" + Mnjz.imgUrl(x.inspectionReceipt) + "'>" + t("tr_receipt") + "</a>" : "") + "</div>";
+      if (x.cancelFee > 0) h += "<div class='alert alert-warning small mt-2 mb-2'>" + t("cf_fee_applied") + " <b>" + x.cancelFee + " " + EG + "</b></div>";
       if (isCust && x.inspectionPaymentStatus === "unpaid" && ["PENDING", "ACCEPTED", "ON_THE_WAY"].includes(x.status)) {
         h += "<div class='small text-muted'>" + t("tr_insp_how") + " <b dir='ltr'>" + CONFIG.PLATFORM_WALLET + "</b> " + t("tr_insp_then") + "</div>" +
           "<div class='input-group mt-2 mb-2'><input id='inspIn' type='file' class='form-control' accept='image/*'><button class='btn btn-primary btn-sm' id='inspBtn'>" + t("tr_insp_btn") + "</button></div>";

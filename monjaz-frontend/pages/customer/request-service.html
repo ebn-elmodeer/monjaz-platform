@@ -62,11 +62,9 @@
 <div class="d-flex justify-content-between"><span class="text-muted">قيمة الكشف</span><b id="sumFee">—</b></div>
 <div class="d-flex justify-content-between"><span class="text-muted">قطع الغيار والمصنعية</span><b>بالاتفاق بعد المعاينة</b></div>
 <div class="mt-2"><label class="form-label fw-bold small">دفع أجر الشغل *</label>
-<div class="d-flex gap-2">
-<label class="role-card small flex-fill text-center"><input type="radio" name="paym" value="cash" checked> 💵 كاش للفني</label>
-<label class="role-card small flex-fill text-center"><input type="radio" name="paym" value="wallet"> 📱 محفظة بضمان المنصة (خصم 10% فوري)</label>
-</div>
-<div class="alert alert-warning small mt-2 mb-0">🔍 الكشف <b>إجباري محفظة مقدمًا</b> على رقم المنصة <b dir="ltr">01555972489</b> — الفني مش هيقبل طلبك قبل حجزه. المحفظة للشغل: تحويل بعد الاتفاق والحجز. الكاش للشغل: الفني يستلم وتُسجل عليه العمولة.</div>
+<div class="alert alert-success small mb-0">📱 محفظة بضمان المنصة — بدون أي عمولة في مرحلة الإطلاق 🎉</div>
+<div class="alert alert-warning small mt-2 mb-0">🔍 الكشف <b>إجباري محفظة مقدمًا</b> على رقم المنصة <b dir="ltr">01555972489</b> — الفني مش هيقبل طلبك قبل حجزه. الدفع كله محفظة بضمان: بدون أي عمولة في مرحلة الإطلاق.</div>
+<div id="subBox"></div>
 </div>
 <div class="alert alert-info small mt-2 mb-3">سعر التنفيذ يتحدد بعد المعاينة بموافقتك.</div>
 <button type="button" id="reviewBtn" class="btn btn-outline-primary w-100 mb-2">متابعة إلى مراجعة الطلب ←</button>
@@ -112,15 +110,26 @@ document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("clic
   else if (b.dataset.preset === "tomorrow-e") { document.getElementById("tf").value = "19:00"; document.getElementById("tt").value = "21:00"; }
 }));
 function collect() {
-  const paym = (document.querySelector('input[name="paym"]:checked') || {}).value === "wallet" ? "wallet" : "cash";
   return {
     providerId, serviceId: document.getElementById("service").value, description: document.getElementById("desc").value.trim(),
     address: { governorate: document.getElementById("gov").value.trim(), city: document.getElementById("city").value.trim(), area: document.getElementById("area").value.trim(), street: document.getElementById("street").value.trim(), building: document.getElementById("bld").value.trim(), apartment: "", notes: document.getElementById("notes").value.trim() },
     preferredTime: { date: document.getElementById("date").value, timeFrom: document.getElementById("tf").value, timeTo: document.getElementById("tt").value },
     imageFiles: [...document.getElementById("imgs").files],
-    paymentMethod: paym,
+    paymentMethod: "wallet",
   };
 }
+// الأولوية المستعجلة ميزة المشتركين: تُمنح تلقائيًا — وغير المشترك يرى دعوة للاشتراك
+let isSubscriber = false;
+try {
+  ApiService.getMySubscription().then(function (s) {
+    isSubscriber = !!(s.data && s.data.status === "active");
+    const box = document.getElementById("subBox");
+    if (!box) return;
+    box.innerHTML = isSubscriber
+      ? '<div class="alert alert-warning small mt-2 mb-0">⚡ <b>أنت مشترك — طلبك بأولوية مستعجلة تلقائيًا</b></div>'
+      : '<div class="alert alert-light border small mt-2 mb-0">⭐ <b>عايز أولوية مستعجلة ونخبة الفنيين؟</b> <a href="subscribe.html">اشترك شهريًا بـ 500 ج</a></div>';
+  }).catch(function () {});
+} catch (e) {}
 document.getElementById("reviewBtn").onclick = () => {
   showAlert("alert", null);
   const d = collect();
@@ -133,8 +142,8 @@ document.getElementById("reviewBtn").onclick = () => {
     "<br>الوصف: " + d.description +
     "<br>الموعد: <b>" + d.preferredTime.date + "</b> (" + d.preferredTime.timeFrom + " - " + d.preferredTime.timeTo + ")" +
     "<br>العنوان: " + [d.address.governorate, d.address.city, d.address.area, d.address.street, d.address.building].filter(Boolean).join(" - ") +
-    "<br>الحساب: <b>" + provider.inspectionFee + " ج.م كشف نقدًا</b> + التنفيذ بالاتفاق بعد المعاينة" +
-    "<br>الدفع: <b>" + (d.paymentMethod === "wallet" ? "📱 محفظة بضمان المنصة (عمولة 10%)" : "💵 كاش") + "</b>";
+    "<br>الحساب: <b>" + provider.inspectionFee + " ج.م كشف محفظة مقدمًا</b>" + (isSubscriber ? " + ⚡ <b>أولوية مستعجلة (مشترك)</b>" : "") + " + التنفيذ بالاتفاق بعد المعاينة" +
+    "<br>الدفع: <b>📱 محفظة بضمان المنصة (بدون عمولة)</b>";
   document.getElementById("sendBtn").classList.remove("d-none");
   box.scrollIntoView({ behavior: "smooth" });
 };

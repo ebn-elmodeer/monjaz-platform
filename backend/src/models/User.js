@@ -46,6 +46,19 @@ const userSchema = new mongoose.Schema({
     type: String,
     enum: ['active', 'pending', 'suspended'],
     default: 'active'
+  },
+  // اشتراك العميل الشهري (أولوية المستعجل + نخبة الفنيين الأعلى كفاءة)
+  subscription: {
+    status: {
+      type: String,
+      enum: ['none', 'pending', 'active', 'expired'],
+      default: 'none'
+    },
+    plan: { type: String, default: 'monthly' },
+    price: { type: Number, default: 0, min: 0 },
+    receipt: { type: String, default: '', trim: true },
+    startedAt: { type: Date },
+    expiresAt: { type: Date }
   }
 }, {
   timestamps: true,

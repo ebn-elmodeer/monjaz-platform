@@ -127,7 +127,7 @@
       var reqs = res.data.requests || [];
       if (!reqs.length) { el("list").innerHTML = '<div class="alert alert-light border text-center">' + t("pd_no_reqs") + "</div>"; return; }
       el("list").innerHTML = reqs.map(function (x) {
-        return '<div class="monjaz-card mb-2" style="border-right:4px solid var(--secondary-2)"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><b>' + Mnjz.shortId(x._id) + " • " + Mnjz.svcName(x.serviceId) + "</b>" + statusBadge(x.status) + "</div>" +
+        return '<div class="monjaz-card mb-2" style="border-right:4px solid var(--secondary-2)' + (x.isUrgent ? ';border-top:3px solid #f59e0b' : '') + '"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><b>' + Mnjz.shortId(x._id) + " • " + Mnjz.svcName(x.serviceId) + "</b>" + (x.isUrgent ? ' <span class="badge text-bg-warning">⚡ مستعجل</span>' : "") + statusBadge(x.status) + "</div>" +
           '<div class="small mt-1"><i class="fa-solid fa-user text-muted"></i> ' + ((x.customerId && x.customerId.name) || "") + ' • <span dir="ltr">' + ((x.customerId && x.customerId.phone) || "") + "</span></div>" +
           '<div class="small text-muted text-truncate">' + x.description + "</div>" +
           '<div class="d-flex gap-2 mt-2"><a class="btn btn-sm btn-primary" href="request-details.html?id=' + x._id + '">' + t("pd_open") + "</a>" +

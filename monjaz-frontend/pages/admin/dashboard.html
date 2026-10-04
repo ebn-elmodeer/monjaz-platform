@@ -129,7 +129,7 @@
         const led = (await ApiService.adminGetLedger({ limit: 50 })).data;
         const arr = led.entries || [];
         c.innerHTML = '<h5 class="fw-bold mb-3">📒 دفتر مديونية الفنيين — المستحق: <b>' + led.pendingTotal + ' ج.م</b></h5>' +
-          '<div class="alert alert-light border small">عمولة طلبات الكاش (10%) تُسجل دينًا على الفني لحين سداده لمحفظة المنصة. طلبات المحفظة مخصومة مقدمًا ولا تظهر هنا.</div>' +
+          '<div class="alert alert-light border small">الدفتر للسجلات القديمة فقط (عمولة طلبات الكاش قبل مرحلة الإطلاق المجاني) — الطلبات الجديدة بدون عمولة ولا تُسجل ديونًا.</div>' +
           (arr.length ? arr.map(function (e) {
             return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>' + ((e.providerId && e.providerId.name) || "") + '</b> <span class="small text-muted" dir="ltr">' + ((e.providerId && e.providerId.phone) || "") + "</span>" +
               '<div class="small">عمولة: <b>' + e.amount + ' ج.م</b> • الحالة: <b>' + (e.status === "paid" ? "مسددة ✓" : "مستحقة") + "</b> • " + new Date(e.createdAt).toLocaleDateString("ar-EG") + (e.notes ? "<br>" + e.notes : "") + "</div></div>" +

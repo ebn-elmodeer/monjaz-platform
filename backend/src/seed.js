@@ -8,6 +8,7 @@ const path = require('path');
 const User = require('./models/User');
 const ProviderProfile = require('./models/ProviderProfile');
 const ServiceRequest = require('./models/ServiceRequest');
+const Attendance = require('./models/Attendance');
 const ProviderLedger = require('./models/ProviderLedger');
 const Review = require('./models/Review');
 const Notification = require('./models/Notification');
@@ -103,26 +104,46 @@ function dummyReceipt(name) {
     preferredTime: { date: d, timeFrom: '14:00', timeTo: '16:00' }
   };
 
-  // 7. طلب محفظة جاهز للفصال (ARRIVED + عرض 1000)
+  // 7. طلب مشترك جاهز للفصال (ARRIVED بوصول مؤكد + عرض 1000) — للتجربة لايف
   const C = String(customer._id), P = String(providerUser._id);
+  // اشتراك العرض للمشترك (500ج/شهر): يُفعل مباشرة لداتا العرض
+  const demoCustomer = await User.findById(customer._id);
+  demoCustomer.subscription.status = 'active';
+  demoCustomer.subscription.plan = 'monthly';
+  demoCustomer.subscription.price = 500;
+  demoCustomer.subscription.startedAt = new Date();
+  demoCustomer.subscription.expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  await demoCustomer.save();
+  // حضور اليوم للفني (شرط القبول) — سيلفي العرض
+  const today = new Date().toISOString().slice(0, 10);
+  await Attendance.updateOne(
+    { providerId: providerUser._id, day: today },
+    { $setOnInsert: { selfieImage: '/uploads/images/' + dummyReceipt('att'), fileHash: 'seed-' + today } },
+    { upsert: true }
+  );
   let r1 = await requestService.createRequest(C, { ...base, paymentMethod: 'wallet' });
   await requestService.uploadInspectionReceipt(r1._id, C, dummyReceipt('insp'));
   await requestService.confirmInspectionPayment(r1._id);
   await requestService.acceptRequest(r1._id, P);
   await requestService.updateRequestStatus(r1._id, P, 'ON_THE_WAY');
-  await requestService.updateRequestStatus(r1._id, P, 'ARRIVED');
+  await requestService.markArrived(r1._id, P);
+  await requestService.confirmArrival(r1._id, C);
   r1 = await requestService.offerPrice(r1._id, P, 1000);
 
-  // 8. طلب كاش مكتمل (لتجربة التقييم لايف)
-  let r2 = await requestService.createRequest(C, { ...base, description: 'صيانة سيفون الحمام', paymentMethod: 'cash' });
+  // 8. طلب محفظة مكتمل (لتجربة التقييم لايف — بالدورة الكاملة: تأكيد وصول + تأكيد بدء)
+  let r2 = await requestService.createRequest(C, { ...base, description: 'صيانة سيفون الحمام', paymentMethod: 'wallet' });
   await requestService.uploadInspectionReceipt(r2._id, C, dummyReceipt('insp2'));
   await requestService.confirmInspectionPayment(r2._id);
   await requestService.acceptRequest(r2._id, P);
   await requestService.updateRequestStatus(r2._id, P, 'ON_THE_WAY');
-  await requestService.updateRequestStatus(r2._id, P, 'ARRIVED');
+  await requestService.markArrived(r2._id, P);
+  await requestService.confirmArrival(r2._id, C);
   await requestService.offerPrice(r2._id, P, 500);
   await requestService.respondPrice(r2._id, C, true);
-  await requestService.updateRequestStatus(r2._id, P, 'STARTED');
+  await requestService.uploadPaymentReceipt(r2._id, C, dummyReceipt('pay2'));
+  await requestService.confirmPayment(r2._id);
+  await requestService.requestStart(r2._id, P);
+  await requestService.confirmStart(r2._id, C);
   r2 = await requestService.completeWithProof(r2._id, P, [dummyReceipt('proof')], 'تم الإصلاح والتجربة');
   await requestService.confirmReceipt(r2._id, C);
 
@@ -133,5 +154,5 @@ function dummyReceipt(name) {
   console.log('فني     : 01033334444 / 123456 (موثّق)');
   console.log('فني جديد: 01055556666 / 123456 (قيد المراجعة)');
   console.log('طلب فصال (محفظة/ARRIVED/عرض 1000): ' + r1._id);
-  console.log('طلب مكتمل (كاش/COMPLETED للتقييم لايف): ' + r2._id);
+  console.log('طلب مكتمل (محفظة/COMPLETED للتقييم لايف): ' + r2._id);
 })().catch(e => { console.error('SEED_FAIL:', e.message); process.exit(1); });

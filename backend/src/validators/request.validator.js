@@ -69,8 +69,8 @@ const createRequestValidation = [
   
   body('paymentMethod')
     .optional()
-    .isIn(['cash', 'wallet'])
-    .withMessage('طريقة الدفع يجب أن تكون: cash أو wallet'),
+    .isIn(['wallet'])
+    .withMessage('الدفع بالمحفظة فقط'),
   
   body('status')
     .optional(),
@@ -147,8 +147,8 @@ const updateStatusValidation = [
   body('status')
     .notEmpty()
     .withMessage('الحالة مطلوبة')
-    .isIn(['ON_THE_WAY', 'ARRIVED', 'STARTED', 'COMPLETED'])
-    .withMessage('الحالة يجب أن تكون واحدة من: ON_THE_WAY, ARRIVED, STARTED, COMPLETED'),
+    .isIn(['ON_THE_WAY'])
+    .withMessage('التحديث المباشر للطريق فقط (ON_THE_WAY) — الوصول والبدء من الأزرار المخصصة بتأكيد العميل'),
   
   // These fields should NOT be sent by client - they will be ignored
   body('changedBy')

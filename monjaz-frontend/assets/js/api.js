@@ -213,15 +213,15 @@
     },
 
     /* ---------- Requests ---------- */
-    // الباك أند يستقبل multipart: providerId, serviceId, description, address(JSON string), preferredTime(JSON string), images[] + paymentMethod
-    createRequest({ providerId, serviceId, description, address, preferredTime, imageFiles = [], paymentMethod = "cash" }) {
+    // الباك أند يستقبل multipart: providerId, serviceId, description, address(JSON string), preferredTime(JSON string), images[] — الدفع محفظة فقط (الأولوية المستعجلة للمشتركين تلقائيًا)
+    createRequest({ providerId, serviceId, description, address, preferredTime, imageFiles = [] }) {
       const fd = new FormData();
       fd.append("providerId", providerId);
       fd.append("serviceId", serviceId);
       fd.append("description", description);
       fd.append("address", JSON.stringify(address));
       fd.append("preferredTime", JSON.stringify(preferredTime));
-      fd.append("paymentMethod", paymentMethod === "wallet" ? "wallet" : "cash");
+      fd.append("paymentMethod", "wallet");
       (imageFiles || []).slice(0, 3).forEach((f) => fd.append("images", f));
       return fetch(base() + "/requests", {
         method: "POST", headers: authHeaders(false), body: fd,
@@ -246,6 +246,34 @@
     updateRequestStatus(id, status) {
       return fetch(base() + "/requests/" + id + "/status", {
         method: "PATCH", headers: authHeaders(), body: JSON.stringify({ status }),
+      }).then(parse);
+    },
+    // التأكيد المزدوج: الفني يعلن وصوله -> العميل يؤكد الوصول فعلًا
+    arriveRequest(id) {
+      return fetch(base() + "/requests/" + id + "/arrive", {
+        method: "POST", headers: authHeaders(),
+      }).then(parse);
+    },
+    confirmArrival(id) {
+      return fetch(base() + "/requests/" + id + "/confirm-arrival", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
+    // التأكيد المزدوج: الفني يطلب بدء الشغل -> العميل يؤكد البدء فعلًا
+    requestStart(id) {
+      return fetch(base() + "/requests/" + id + "/start-request", {
+        method: "POST", headers: authHeaders(),
+      }).then(parse);
+    },
+    confirmStart(id) {
+      return fetch(base() + "/requests/" + id + "/confirm-start", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
+    // الفني يلغي لعذر قبل بدء الشغل (تعويض المشوار لو وصل)
+    providerCancel(id, reason) {
+      return fetch(base() + "/requests/" + id + "/provider-cancel", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify(reason ? { reason } : {}),
       }).then(parse);
     },
     cancelRequest(id, reason) {
@@ -425,6 +453,25 @@
     },
     getSiteReviews(limit = 6) {
       return fetch(base() + "/site-reviews?limit=" + (limit || 6), { headers: authHeaders(false) }).then(parse);
+    },
+    // الاشتراك الشهري (500ج): حالتي + اشتراك بإيصال + إدارة (طابور + تفعيل)
+    getMySubscription() {
+      return fetch(base() + "/subscriptions/me", { headers: authHeaders(false) }).then(parse);
+    },
+    subscribeUpload(file) {
+      const fd = new FormData();
+      fd.append("receipt", file);
+      return fetch(base() + "/subscriptions/subscribe", {
+        method: "POST", headers: authHeaders(false), body: fd,
+      }).then(parse);
+    },
+    adminGetSubscriptions(status) {
+      return fetch(base() + "/subscriptions/pending" + (status ? "?status=" + status : ""), { headers: authHeaders(false) }).then(parse);
+    },
+    adminConfirmSubscription(userId) {
+      return fetch(base() + "/subscriptions/confirm/" + userId, {
+        method: "PATCH", headers: authHeaders(false),
+      }).then(parse);
     },
     postSiteReview(rating, comment) {
       return fetch(base() + "/site-reviews", {

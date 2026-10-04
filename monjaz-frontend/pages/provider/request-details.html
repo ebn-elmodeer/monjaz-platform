@@ -47,14 +47,14 @@
   const id = new URLSearchParams(location.search).get("id");
   const FLOW = ["ACCEPTED", "ON_THE_WAY", "ARRIVED", "STARTED", "COMPLETED"];
   const FLOW_AR = { ACCEPTED: "تم القبول", ON_THE_WAY: "في الطريق", ARRIVED: "وصلت للموقع", STARTED: "بدء الصيانة", COMPLETED: "إنهاء وتحصيل" };
-  const NEXT = { ACCEPTED: ["ON_THE_WAY", "أنا في الطريق إلى العميل"], ON_THE_WAY: ["ARRIVED", "لقد وصلت للموقع 📍 (تحديث الحالة)"], ARRIVED: ["STARTED", "بدأت الخدمة 🔧 (الفحص والصيانة)"], STARTED: ["COMPLETED", "إنهاء الخدمة ✓ (إتمام العمل واستلام الحساب)"] };
+  const NEXT = { ACCEPTED: ["ON_THE_WAY", "أنا في الطريق إلى العميل"] };
   let req_ = null;
   if (!id) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">معرف الطلب مفقود</div>'; return; }
   ApiService.getRequestById(id).then(function (r) {
     req_ = r.data;
     document.getElementById("loader").classList.add("d-none");
     document.getElementById("box").classList.remove("d-none");
-    document.getElementById("no").innerText = "طلب " + Mnjz.shortId(req_._id);
+    document.getElementById("no").innerHTML = "طلب " + Mnjz.shortId(req_._id) + (req_.isUrgent ? ' <span class="badge text-bg-warning">⚡ مستعجل بأولوية</span>' : "");
     document.getElementById("rejTitle").innerText = "هل أنت متأكد من رفض طلب " + Mnjz.shortId(req_._id) + "؟";
     const urgent = req_.status === "PENDING" ? '<span class="verified-pill mb-2" style="background:#fff7ed;color:#9a3412;border-color:#fed7aa"><i class="fa-solid fa-bolt"></i> طلب فوري عاجل</span><br>' : "";
     document.getElementById("box").innerHTML = '<div class="monjaz-card">' + urgent + statusBadge(req_.status) +
@@ -64,7 +64,7 @@
       "<div class='small'>الموقع: <b>" + [req_.address.governorate, req_.address.city, req_.address.area, req_.address.street, req_.address.building].filter(Boolean).join(" - ") + "</b></div>" +
       "<div class='small'>العميل: <b>" + ((req_.customerId && req_.customerId.name) || "") + '</b> • <span dir="ltr">' + ((req_.customerId && req_.customerId.phone) || "") + "</span></div>" +
       "<div class='small'>الموعد: " + new Date(req_.preferredTime.date).toLocaleDateString("ar-EG") + " (" + req_.preferredTime.timeFrom + "-" + req_.preferredTime.timeTo + ")</div>" +
-      "<div class='alert alert-info small mt-2 mb-0'>قيمة الكشف <b>" + req_.inspectionFee + " ج.م</b> تُحصّل نقدًا — والاتفاق على الإجمالي بعد الفحص</div>" +
+      "<div class='alert alert-info small mt-2 mb-0'>قيمة الكشف <b>" + req_.inspectionFee + " ج.م</b> محجوزة عند المنصة وتتحول لمحفظتك — والاتفاق على الإجمالي بعد الفحص</div>" +
       '<div class="d-flex gap-2 mt-2"><a class="btn btn-sm btn-outline-primary" href="tel:' + ((req_.customerId && req_.customerId.phone) || "") + '"><i class="fa-solid fa-phone"></i> اتصال بالعميل</a>' +
       '<a class="btn btn-sm btn-outline-primary" href="../customer/tracking.html?id=' + req_.id + '">محادثة فورية</a></div></div>';
     renderFlow();
@@ -97,16 +97,17 @@
       h += "<div class='alert " + (req_.inspectionPaymentStatus === "held" || req_.inspectionPaymentStatus === "released" ? "alert-success" : "alert-warning") + " small mb-2'>🔍 الكشف " + req_.inspectionFee + " ج.م: <b>" + ist + "</b></div>";
     }
     if (req_.priceStatus === "none" && req_.status === "ARRIVED") {
-      h += "<div class='small text-muted mb-2'>بعد المعاينة اعرض السعر النهائي (شامل الكشف). العمولة 10% تخصم تلقائي.</div>" +
+      h += (req_.arrivalStatus === "pending" ? "<div class='alert alert-info small mb-2'>⏳ اعرض السعر بعد تأكيد العميل لوصولك (أو التأكيد التلقائي).</div>" : "") +
+        "<div class='small text-muted mb-2'>بعد المعاينة اعرض السعر النهائي. العمولة 10% تخصم تلقائي.</div>" +
         "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='مثال: 850'><button class='btn btn-primary' id='priceBtn'>إرسال العرض</button></div>";
     } else if (req_.priceStatus === "offered" && req_.lastOfferBy === "customer") {
-      h += "<div class='alert alert-info small mb-2'>العميل بيفاصل: <b>" + req_.agreedPrice + " ج.م</b> (لك " + req_.providerPayout + " بعد العمولة)" + (req_.priceChangeReason ? "<br>ملاحظته: " + req_.priceChangeReason : "") + "</div>" +
+      h += "<div class='alert alert-info small mb-2'>العميل بيفاصل: <b>" + req_.agreedPrice + " ج.م</b> (لك " + req_.providerPayout + " كاملة بدون عمولة)" + (req_.priceChangeReason ? "<br>ملاحظته: " + req_.priceChangeReason : "") + "</div>" +
         "<div class='d-flex gap-2 flex-wrap mb-2'><button class='btn btn-sm btn-success' id='cntAccept'>أقبل عرضه ✓</button><button class='btn btn-sm btn-outline-danger' id='cntReject'>أرفض</button></div>" +
         "<div class='small text-muted mb-1'>أو فاصل بسعر جديد (اذكر السبب):</div>" +
         "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='سعرك الجديد'><button class='btn btn-warning' id='priceBtn'>فاصل تاني 🛒</button></div>" +
         "<input id='priceReason' class='form-control form-control-sm mb-2' placeholder='سبب السعر ده (يظهر للعميل) *'>";
     } else if (req_.priceStatus === "offered") {
-      h += "<div class='alert alert-warning small mb-0'>عرضت " + req_.agreedPrice + " ج.م — بانتظار رد العميل (لك " + req_.providerPayout + " + عمولة " + req_.platformFee + ")</div>";
+      h += "<div class='alert alert-warning small mb-0'>عرضت " + req_.agreedPrice + " ج.م — بانتظار رد العميل (المبلغ كامل لك بدون عمولة)</div>";
     } else if (req_.priceStatus === "accepted") {
       h += "<div class='alert alert-success small mb-1'>اتفقتم على " + req_.agreedPrice + " ج.م (لك " + req_.providerPayout + ")</div>";
       if (req_.status === "ARRIVED") h += "<div class='small text-muted mb-1'>اكتشفت شغل زيادة؟ عدّل السعر بسبب موثق (هيلغي أي حجز قديم):</div>" +
@@ -151,6 +152,9 @@
     const box = document.getElementById("actions");
     box.innerHTML = "";
     const add = (label, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + cls; b.innerText = label; b.onclick = fn; box.appendChild(b); };
+    const note = (html) => { const d = document.createElement("div"); d.className = "alert alert-light border small mb-0"; d.innerHTML = html; box.appendChild(d); };
+    const arrivalState = req_.arrivalStatus === "confirmed" ? "مؤكد من العميل ✓" : (req_.arrivalStatus === "auto" ? "تأكيد تلقائي ✓" : "بانتظار تأكيد العميل ⏳");
+    const startState = req_.startStatus === "confirmed" ? "مؤكد من العميل ✓" : (req_.startStatus === "auto" ? "تأكيد تلقائي ✓" : (req_.startStatus === "pending" ? "بانتظار تأكيد العميل ⏳" : "—"));
     if (req_.status === "PENDING") {
       add("قبول الطلب والتحرك فورًا ✓", "btn-primary", async () => {
         try { req_ = (await ApiService.acceptRequest(req_._id)).data; toast("تم قبول الطلب"); location.reload(); }
@@ -171,14 +175,40 @@
       add2("إنهاء مع صور الإثبات ✓", "btn-primary", async () => {
         const files = [...(document.getElementById("proofFiles").files || [])];
         if (!files.length) return toast("أرفق صورة إثبات واحدة على الأقل", "error");
-        const note = document.getElementById("proofNote").value.trim();
-        try { req_ = (await ApiService.completeWithProof(req_._id, files, note)).data; toast("تم الإنهاء — بانتظار تأكيد العميل"); location.reload(); }
+        const note2 = document.getElementById("proofNote").value.trim();
+        try { req_ = (await ApiService.completeWithProof(req_._id, files, note2)).data; toast("تم الإنهاء — بانتظار تأكيد العميل"); location.reload(); }
         catch (e) { toast(e.message, "error"); }
       });
+    } else if (req_.status === "ON_THE_WAY") {
+      add("لقد وصلت للموقع 📍 (يطلب تأكيد الوصول من العميل)", "btn-primary", async () => {
+        try { req_ = (await ApiService.arriveRequest(req_._id)).data; toast("تم إعلان الوصول — بانتظار تأكيد العميل"); location.reload(); }
+        catch (e) { toast(e.message, "error"); }
+      });
+      add("إلغاء لعذر (قبل الوصول)", "btn-outline-danger", async () => {
+        const r = prompt("سبب الإلغاء:") || "";
+        try { await ApiService.providerCancel(req_._id, r); toast("تم إلغاء الطلب"); location.href = "dashboard.html"; }
+        catch (e) { toast(e.message, "error"); }
+      });
+    } else if (req_.status === "ARRIVED") {
+      note("📍 الوصول: <b>" + arrivalState + "</b> • 🔧 بدء الشغل: <b>" + startState + "</b>");
+      if (req_.arrivalStatus === "pending") {
+        note("العميل لم يؤكد وصولك بعد — لو مردش خلال 30 دقيقة يتأكد تلقائيًا وتكمل. لو العميل مش موجود أصلًا استخدم زر الإلغاء تحت (مشوارك محفوظ من الكشف).");
+        add("العميل مش موجود — إلغاء مع تعويض المشوار", "btn-outline-danger", async () => {
+          const r = prompt("سبب الإلغاء (مثال: العميل غير موجود):") || "";
+          try { await ApiService.providerCancel(req_._id, r); toast("تم إلغاء الطلب وتعويض مشوارك من الكشف"); location.href = "dashboard.html"; }
+          catch (e) { toast(e.message, "error"); }
+        });
+      } else if (req_.startStatus === "none") {
+        add("جاهز للبدء 🔧 (يطلب تأكيد البدء من العميل)", "btn-primary", async () => {
+          try { req_ = (await ApiService.requestStart(req_._id)).data; toast("تم طلب البدء — بانتظار تأكيد العميل"); location.reload(); }
+          catch (e) { toast(e.message, "error"); }
+        });
+      } else if (req_.startStatus === "pending") {
+        note("طلب البدء عند العميل — لو مردش خلال 30 دقيقة يبدأ تلقائيًا.");
+      }
     } else if (NEXT[req_.status]) {
       const ns = NEXT[req_.status][0], label = NEXT[req_.status][1];
       add(label, "btn-primary", async () => {
-        if (ns === "COMPLETED" && !confirm("هل تم الانتهاء من الصيانة واستلام الحساب نقدًا؟")) return;
         try { req_ = (await ApiService.updateRequestStatus(req_._id, ns)).data; toast("تم تحديث الحالة"); location.reload(); }
         catch (e) { toast(e.message, "error"); }
       });

@@ -31,10 +31,18 @@ npx serve . -l 3000
 | تقييمات فني (عام) | GET /api/providers/:id/reviews (**أُضيف للباك أند**) |
 | بروفايل الفني (خاص) | GET/PATCH /api/providers/me + PATCH /me/availability |
 | لوحة الفني | GET /api/providers/dashboard/stats + /requests/incoming + /active + /completed + /reviews |
-| إنشاء طلب | POST /api/requests **multipart**: `providerId, serviceId, description, address(JSON string), preferredTime(JSON string), images[≤3]` |
-| طلباتي/تفاصيل | GET /api/requests/my + GET /api/requests/:id |
+| إنشاء طلب | POST /api/requests **multipart**: `providerId, serviceId, description, address(JSON string), preferredTime(JSON string), images[≤3]` — الدفع محفظة فقط + `isUrgent` اختياري (مستعجل +15ج) |
+| طلباتي/تفاصيل | GET /api/requests/my + GET /api/requests/:id (يطبق التأكيد التلقائي عند القراءة لو انتهت المهلة) |
 | قبول/رفض | **POST** /api/requests/:id/accept — **POST** /:id/reject `{rejectionReason}` (وليس PATCH كما في الـ Spec القديم) |
-| تحديث حالة | PATCH /api/requests/:id/status `{status: ON_THE_WAY|ARRIVED|STARTED|COMPLETED}` |
+| الطريق | PATCH /api/requests/:id/status `{status: ON_THE_WAY}` فقط (الوصول والبدء لهما أزرار مخصصة) |
+| إعلان الوصول | **POST** /api/requests/:id/arrive (فني من ON_THE_WAY → ARRIVED + وصول pending) |
+| تأكيد الوصول | **PATCH** /api/requests/:id/confirm-arrival (عميل — التأكيد الأول، أو تلقائي بعد 30 دقيقة) |
+| طلب البدء | **POST** /api/requests/:id/start-request (فني — يشترط وصول مؤكد + سعر مقبول + مبلغ محجوز) |
+| تأكيد البدء | **PATCH** /api/requests/:id/confirm-start (عميل — التأكيد الثاني → STARTED) |
+| إلغاء الفني | **POST** /api/requests/:id/provider-cancel `{reason?}` (قبل البدء فقط — تعويض المشوار من الكشف لو وصل) |
+| إلغاء العميل | PATCH /api/requests/:id/cancel — مجاني لو الفني متحركش (رد الكل) / نص الكشف للفني + 10ج للمنصة لو اتحرك |
+| الاشتراك الشهري | GET /subscriptions/me + POST /subscriptions/subscribe (بإيصال 500ج) + إدارة: GET /pending + PATCH /confirm/:userId (تفعيل 30 يوم) |
+| نخبة الفنيين | GET /api/providers?elite=true (تقييم 4.5+ وخبرة 5+ سنوات — ميزة المشتركين) |
 | إلغاء | PATCH /api/requests/:id/cancel `{reason?}` (مسموح فقط PENDING/ACCEPTED/ON_THE_WAY) |
 | تقييم | **POST** /api/requests/:id/rating `{rating, comment}` (وليس POST /api/reviews) |
 | شات | GET /api/conversations + POST / `{requestId}` + GET /:id/messages + POST /:id/messages (FormData `text` + `image`) |
@@ -47,6 +55,8 @@ npx serve . -l 3000
 - لا توجد Complaints APIs في الباك أند — لم تُبنَ لها واجهة (خارج التنفيذ الفعلي).
 - صور الطلب تُخزن كـ `/uploads/images/...` — الفرونت يبني الرابط الكامل عبر `CONFIG.SERVER_URL`.
 - التوجيه بعد الدخول يعتمد على `role` + `verificationStatus` الفعلي من `GET /providers/me`.
+- الدفع محفظة فقط: دفتر مديونية الكاش متوقف عن التسجيل الجديد (يبقى للسجلات القديمة).
+- إلغاء العميل قبل البدء يرد مبلغ الشغل المحجوز تلقائيًا — الكشف تحسمه الإدارة بعدل.
 
 ## الصفحات
 - `index.html` — لاندنج + خدمات حية + بحث

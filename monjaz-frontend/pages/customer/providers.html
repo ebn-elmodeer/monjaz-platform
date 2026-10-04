@@ -27,6 +27,7 @@
 <div class="mb-2"><label class="form-label small fw-bold" data-i18n="pv_minrate">التقييم الأدنى</label><select id="fRating" class="form-select"><option value="" data-i18n="pv_all">الكل</option><option value="4.5" data-i18n="pv_r45">4.5 فأكثر</option><option value="4" data-i18n="pv_r4">4 فأكثر</option><option value="3" data-i18n="pv_r3">3 فأكثر</option></select></div>
 <div class="mb-2"><label class="form-label small fw-bold" data-i18n="pv_search">بحث</label><input id="fSearch" class="form-control" data-i18n-ph="pv_search_ph" placeholder="اسم / منطقة"></div>
 <div class="mb-3"><label class="form-label small fw-bold" data-i18n="pv_sort">الترتيب</label><select id="fSort" class="form-select"><option value="rating" data-i18n="pv_top">الأعلى تقييمًا</option><option value="fee_asc" data-i18n="pv_cheap">الأقل سعر كشف</option><option value="experience" data-i18n="pv_exp">الأكثر خبرة</option></select></div>
+<div class="mb-3 d-none" id="eliteWrap"><label class="role-card small d-flex gap-2 align-items-center" style="border-color:#f59e0b"><input type="checkbox" id="fElite"> <span data-i18n="pv_elite">⭐ نخبة الفنيين (تقييم 4.5+ وخبرة 5+ سنوات)</span></label></div>
 <button id="apply" class="btn btn-primary w-100 btn-sm" data-i18n="pv_apply">تطبيق التصفية</button>
 </div>
 <div class="emergency-strip p-3 mt-3 d-flex justify-content-between align-items-center">
@@ -59,6 +60,12 @@
     }
   }).catch(function(){}).finally(function(){ load(); });
   if (params.get("search")) document.getElementById("fSearch").value = params.get("search");
+  // فلتر النخبة للمشتركين فقط — يُكشف بعد فحص الاشتراك
+  try {
+    ApiService.getMySubscription().then(function (s) {
+      if (s.data && s.data.status === "active") document.getElementById("eliteWrap").classList.remove("d-none");
+    }).catch(function () {});
+  } catch (e) {}
   document.getElementById("apply").addEventListener("click", load);
   async function load() {
     var loader = document.getElementById("loader"), list = document.getElementById("list"),
@@ -66,6 +73,8 @@
     loader.classList.remove("d-none"); list.classList.add("d-none"); empty.classList.add("d-none"); err.classList.add("d-none");
     try {
       var q = { serviceId: document.getElementById("fService").value, availability: document.getElementById("fAvail").value, search: document.getElementById("fSearch").value.trim(), minRating: document.getElementById("fRating").value, sort: document.getElementById("fSort").value, limit: 24 };
+      var eliteBox = document.getElementById("fElite");
+      if (eliteBox && eliteBox.checked) q.elite = true;
       var r = await ApiService.searchProviders(q);
       var arr = r.data.providers || [];
       document.getElementById("resCount").innerText = arr.length + " " + t("pv_count");

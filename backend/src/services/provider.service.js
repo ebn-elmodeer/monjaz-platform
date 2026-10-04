@@ -390,13 +390,18 @@ const getRecentReviews = async (providerId, query = {}) => {
 
 // Public search: only approved + active providers (spec: GET /api/providers)
 const searchProviders = async (query = {}) => {
-  const { serviceId, availability, search, minRating, sort, page = 1, limit = 12 } = query;
+  const { serviceId, availability, search, minRating, sort, elite, page = 1, limit = 12 } = query;
   const User = require('../models/User');
 
   const profileFilter = { verificationStatus: 'approved' };
   if (serviceId) profileFilter.serviceIds = serviceId;
   if (availability) profileFilter.availability = availability;
   if (minRating) profileFilter.averageRating = { $gte: parseFloat(minRating) };
+  // نخبة الفنيين (ميزة المشتركين): تقييم 4.5+ وخبرة 5+ سنوات — الأعلى كفاءة
+  if (elite === true || elite === 'true') {
+    profileFilter.averageRating = { $gte: 4.5 };
+    profileFilter.experienceYears = { $gte: 5 };
+  }
 
   let sortObj = { averageRating: -1 };
   if (sort === 'fee_asc') sortObj = { inspectionFee: 1 };

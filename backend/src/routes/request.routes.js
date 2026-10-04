@@ -60,13 +60,58 @@ router.post(
   requestController.rejectRequest
 );
 
-// Provider updates request status
+// Provider updates request status (الطريق فقط — الوصول والبدء لهما endpoints مخصصة بتأكيد العميل)
 router.patch(
   '/:id/status',
   requireRole('provider'),
   updateStatusValidation,
   handleValidationErrors,
   requestController.updateRequestStatus
+);
+
+// الفني يعلن وصوله للموقع (يطلب تأكيد الوصول من العميل)
+router.post(
+  '/:id/arrive',
+  requireRole('provider'),
+  getRequestValidation,
+  handleValidationErrors,
+  requestController.markArrived
+);
+
+// العميل يؤكد وصول الفني فعلًا
+router.patch(
+  '/:id/confirm-arrival',
+  requireRole('customer'),
+  getRequestValidation,
+  handleValidationErrors,
+  requestController.confirmArrival
+);
+
+// الفني يطلب بدء الشغل (يطلب تأكيد البدء من العميل)
+router.post(
+  '/:id/start-request',
+  requireRole('provider'),
+  getRequestValidation,
+  handleValidationErrors,
+  requestController.requestStart
+);
+
+// العميل يؤكد بدء الشغل فعلًا
+router.patch(
+  '/:id/confirm-start',
+  requireRole('customer'),
+  getRequestValidation,
+  handleValidationErrors,
+  requestController.confirmStart
+);
+
+// الفني يلغي لعذر قبل بدء الشغل (حماية للفني + تعويض المشوار لو وصل)
+router.post(
+  '/:id/provider-cancel',
+  requireRole('provider'),
+  cancelRequestValidation,
+  handleValidationErrors,
+  requestController.providerCancel
 );
 
 // Customer cancels a request
