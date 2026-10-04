@@ -86,9 +86,9 @@ const createRequest = async (customerId, requestData) => {
     throw new Error('مقدم الخدمة غير معتمد بعد');
   }
   
-  // الأولوية المستعجلة للمشتركين الشهريين فقط — تُمنح تلقائيًا (لا رسم لكل طلب)
-  const { isActiveSubscriber } = require('./subscription.service');
-  const subscriber = await isActiveSubscriber(customerId);
+  // الأولوية المستعجلة للمشتركين (نشط + منتظر بايصال مرفوع) — تُمنح تلقائيًا (لا رسم لكل طلب)
+  const { hasUrgentAccess } = require('./subscription.service');
+  const subscriber = await hasUrgentAccess(customerId);
   const inspectionFee = providerProfile.inspectionFee;
   
   // Convert uploaded image filenames to URLs

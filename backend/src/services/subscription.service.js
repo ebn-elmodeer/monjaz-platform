@@ -109,6 +109,14 @@ const isActiveSubscriber = async (userId) => {
   return user.subscription.status === 'active';
 };
 
+// هل يستحق الأولوية المستعجلة؟ النشط + المنتظر (رفع الإيصال) — عشان مسار: اشترك ← اطلب مستعجل فورًا بدون انتظار الإدارة
+const hasUrgentAccess = async (userId) => {
+  const user = await User.findById(userId).select('subscription');
+  if (!user) return false;
+  if (user.subscription.status === 'active') return isActiveSubscriber(userId);
+  return user.subscription.status === 'pending';
+};
+
 module.exports = {
   SUBSCRIPTION_PRICE,
   SUBSCRIPTION_DAYS,
@@ -117,5 +125,6 @@ module.exports = {
   adminConfirm,
   adminReject,
   adminList,
-  isActiveSubscriber
+  isActiveSubscriber,
+  hasUrgentAccess
 };

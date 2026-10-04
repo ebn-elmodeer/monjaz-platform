@@ -40,11 +40,13 @@
     document.getElementById("loader").classList.add("d-none");
     document.getElementById("box").classList.remove("d-none");
     const box = document.getElementById("statusBox");
+    const next = new URLSearchParams(location.search).get("next");
+    const backBtn = next ? '<br><a class="btn btn-primary btn-sm mt-2" href="' + next + '">' + t("sub_back") + '</a>' : '';
     if (s.status === "active") {
       const days = Math.max(0, Math.ceil((new Date(s.expiresAt) - new Date()) / 864e5));
-      box.innerHTML = '<div class="alert alert-success"><b>' + t("sub_active") + '</b> — ' + t("sub_left") + ' <b>' + days + '</b> ' + t("sub_days") + '</div>';
+      box.innerHTML = '<div class="alert alert-success"><b>' + t("sub_active") + '</b> — ' + t("sub_left") + ' <b>' + days + '</b> ' + t("sub_days") + backBtn + '</div>';
     } else if (s.status === "pending") {
-      box.innerHTML = '<div class="alert alert-warning">' + t("sub_pending") + '</div>';
+      box.innerHTML = '<div class="alert alert-warning">' + t("sub_pending") + backBtn + '</div>';
     } else {
       box.innerHTML = '<div class="alert alert-light border">' + t("sub_none") + '</div>';
       document.getElementById("payCard").classList.remove("d-none");
@@ -53,7 +55,11 @@
   document.getElementById("sendBtn").onclick = async () => {
     const f = document.getElementById("receiptIn").files[0];
     if (!f) return toast(t("tr_enter_receipt"), "error");
-    try { await ApiService.subscribeUpload(f); toast(t("sub_sent")); location.reload(); }
+    try {
+      await ApiService.subscribeUpload(f); toast(t("sub_sent"));
+      const next = new URLSearchParams(location.search).get("next");
+      setTimeout(function () { location.href = next || "home.html"; }, 1200);
+    }
     catch (e) { toast(e.message, "error"); }
   };
 })();

@@ -65,6 +65,7 @@
 <div class="alert alert-success small mb-0">📱 محفظة بضمان المنصة — بدون أي عمولة في مرحلة الإطلاق 🎉</div>
 <div class="alert alert-warning small mt-2 mb-0">🔍 الكشف <b>إجباري محفظة مقدمًا</b> على رقم المنصة <b dir="ltr">01555972489</b> — الفني مش هيقبل طلبك قبل حجزه. الدفع كله محفظة بضمان: بدون أي عمولة في مرحلة الإطلاق.</div>
 <div id="subBox"></div>
+<div id="urgentBox" class="mt-2"></div>
 </div>
 <div class="alert alert-info small mt-2 mb-3">سعر التنفيذ يتحدد بعد المعاينة بموافقتك.</div>
 <button type="button" id="reviewBtn" class="btn btn-outline-primary w-100 mb-2">متابعة إلى مراجعة الطلب ←</button>
@@ -90,7 +91,44 @@ let provider = null;
     document.getElementById("service").innerHTML = svcs.map(s => '<option value="' + (s._id || s) + '">' + (s.name || s) + "</option>").join("");
     const pre = new URLSearchParams(location.search).get("serviceId");
     if (pre) document.getElementById("service").value = pre;
+    else { try { const d = JSON.parse(localStorage.getItem("monjaz_req_draft_" + providerId) || "null"); if (d && d.service) document.getElementById("service").value = d.service; } catch (e) {} }
   } catch (e) { document.getElementById("pInfo").innerHTML = '<span class="text-danger small">' + e.message + "</span>"; }
+})();
+// المسودة: حفظ تلقائي لكل الحقول النصية — لو رحت للاشتراك ورجعت تلاقي كلامك زي ما هو (الصور فقط تُعاد لسبب أمان المتصفح)
+const DRAFT_KEY = "monjaz_req_draft_" + providerId;
+function saveDraft() {
+  try {
+    const g = (id) => (document.getElementById(id) || {}).value || "";
+    const u = (document.getElementById("urgentChk") || {}).checked ? "1" : "";
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+      service: g("service"), desc: g("desc"), gov: g("gov"), city: g("city"), area: g("area"),
+      street: g("street"), bld: g("bld"), notes: g("notes"), date: g("date"),
+      tf: g("tf"), tt: g("tt"), urgent: u
+    }));
+  } catch (e) {}
+}
+function restoreDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (!d) return false;
+    const s = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+    s("desc", d.desc); s("gov", d.gov); s("city", d.city); s("area", d.area);
+    s("street", d.street); s("bld", d.bld); s("notes", d.notes); s("date", d.date);
+    s("tf", d.tf); s("tt", d.tt);
+    if (d.service) { s("service", d.service); }
+    return true;
+  } catch (e) { return false; }
+}
+document.getElementById("f").addEventListener("input", saveDraft);
+document.getElementById("f").addEventListener("change", saveDraft);
+document.addEventListener("click", function (e) {
+  if (e.target && e.target.closest && e.target.closest('a[href*="subscribe.html"]')) saveDraft();
+});
+(function () {
+  const had = restoreDraft();
+  if (had && !new URLSearchParams(location.search).get("serviceId")) {
+    try { toast("رجعنا مسودتك — اختار الصور بس 📷"); } catch (e) {}
+  }
 })();
 document.getElementById("imgs").addEventListener("change", function () {
   const prev = document.getElementById("prev"); prev.innerHTML = "";
@@ -118,23 +156,45 @@ function collect() {
     paymentMethod: "wallet",
   };
 }
-// الأولوية المستعجلة ميزة المشتركين: تُمنح تلقائيًا — وغير المشترك يرى دعوة للاشتراك
-let isSubscriber = false;
+// الأولوية المستعجلة: للمشترك (نشط/منتظر) تلقائيًا — وغير المشترك يعلّم صح فيتوجه للاشتراك ويرجع يكمل
+let subStatus = "none";
+const wantUrgent = new URLSearchParams(location.search).get("urgent") === "1";
 try {
   ApiService.getMySubscription().then(function (s) {
-    isSubscriber = !!(s.data && s.data.status === "active");
+    subStatus = (s.data && s.data.status) || "none";
+    const hasAccess = subStatus === "active" || subStatus === "pending";
     const box = document.getElementById("subBox");
-    if (!box) return;
-    box.innerHTML = isSubscriber
-      ? '<div class="alert alert-warning small mt-2 mb-0">⚡ <b>أنت مشترك — طلبك بأولوية مستعجلة تلقائيًا</b></div>'
-      : '<div class="alert alert-light border small mt-2 mb-0">⭐ <b>عايز أولوية مستعجلة ونخبة الفنيين؟</b> <a href="subscribe.html">اشترك شهريًا بـ 500 ج</a></div>';
+    if (box) {
+      box.innerHTML = hasAccess
+        ? '<div class="alert alert-warning small mt-2 mb-0">⚡ <b>طلبك بأولوية مستعجلة تلقائيًا (' + (subStatus === "active" ? "مشترك" : "إيصالك قيد المراجعة") + ')</b></div>'
+        : '<div class="alert alert-light border small mt-2 mb-0">⭐ <b>عايز أولوية مستعجلة ونخبة الفنيين؟</b> <a href="subscribe.html">اشترك شهريًا بـ 500 ج</a></div>';
+    }
+    const ub = document.getElementById("urgentBox");
+    if (ub) {
+      ub.innerHTML = '<label class="role-card small d-flex gap-2 align-items-center" style="border-color:#f59e0b"><input type="checkbox" id="urgentChk"' + (wantUrgent ? " checked" : "") + '> ⚡ ' + t("rq_urgent") + '</label><div id="urgentGo"></div>';
+      if (wantUrgent && !hasAccess) renderUrgentGo();
+      document.getElementById("urgentChk").addEventListener("change", function () {
+        document.getElementById("urgentGo").innerHTML = "";
+        document.getElementById("reviewBox").classList.add("d-none");
+        document.getElementById("sendBtn").classList.add("d-none");
+        if (this.checked && !hasAccess) renderUrgentGo();
+      });
+    }
   }).catch(function () {});
 } catch (e) {}
+function renderUrgentGo() {
+  const next = "request-service.html" + location.search + (location.search.includes("urgent=") ? "" : "&urgent=1");
+  document.getElementById("urgentGo").innerHTML = '<div class="alert alert-warning small mt-2 mb-0">' + t("rq_urgent_need") + '<br><a class="btn btn-warning btn-sm mt-2 fw-bold" href="subscribe.html?next=' + encodeURIComponent(next) + '">' + t("rq_urgent_go") + '</a></div>';
+  document.getElementById("urgentChk").scrollIntoView({ behavior: "smooth", block: "center" });
+}
 document.getElementById("reviewBtn").onclick = () => {
   showAlert("alert", null);
   const d = collect();
   if (!d.serviceId || !d.description || !d.address.governorate || !d.address.city || !d.address.area || !d.preferredTime.date) return showAlert("alert", "أكمل الحقول الإلزامية أولًا");
   if (d.imageFiles.length > 3) return showAlert("alert", "الحد الأقصى 3 صور");
+  const wantU = document.getElementById("urgentChk") && document.getElementById("urgentChk").checked;
+  const hasAccess = subStatus === "active" || subStatus === "pending";
+  if (wantU && !hasAccess) { renderUrgentGo(); return showAlert("alert", t("rq_urgent_need")); }
   const box = document.getElementById("reviewBox");
   box.classList.remove("d-none");
   box.innerHTML = "<h5 class='fw-bold'>تأكيد ومطابقة تفاصيل الزيارة (2. مراجعة الطلب)</h5>" +
@@ -142,7 +202,7 @@ document.getElementById("reviewBtn").onclick = () => {
     "<br>الوصف: " + d.description +
     "<br>الموعد: <b>" + d.preferredTime.date + "</b> (" + d.preferredTime.timeFrom + " - " + d.preferredTime.timeTo + ")" +
     "<br>العنوان: " + [d.address.governorate, d.address.city, d.address.area, d.address.street, d.address.building].filter(Boolean).join(" - ") +
-    "<br>الحساب: <b>" + provider.inspectionFee + " ج.م كشف محفظة مقدمًا</b>" + (isSubscriber ? " + ⚡ <b>أولوية مستعجلة (مشترك)</b>" : "") + " + التنفيذ بالاتفاق بعد المعاينة" +
+    "<br>الحساب: <b>" + provider.inspectionFee + " ج.م كشف محفظة مقدمًا</b>" + ((document.getElementById("urgentChk") || {}).checked ? " + ⚡ <b>أولوية مستعجلة</b>" : "") + " + التنفيذ بالاتفاق بعد المعاينة" +
     "<br>الدفع: <b>📱 محفظة بضمان المنصة (بدون عمولة)</b>";
   document.getElementById("sendBtn").classList.remove("d-none");
   box.scrollIntoView({ behavior: "smooth" });
@@ -152,6 +212,7 @@ document.getElementById("f").addEventListener("submit", async (e) => {
   const btn = document.getElementById("sendBtn"); setLoading(btn, true, "جاري إرسال الطلب...");
   try {
     const res = await ApiService.createRequest(collect());
+    try { localStorage.removeItem("monjaz_req_draft_" + providerId); } catch (e) {}
     toast("تم إرسال الطلب بنجاح");
     location.href = "tracking.html?id=" + res.data._id + "&fresh=1";
   } catch (err) { showAlert("alert", err.message); }

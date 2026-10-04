@@ -41,7 +41,7 @@ npx serve . -l 3000
 | تأكيد البدء | **PATCH** /api/requests/:id/confirm-start (عميل — التأكيد الثاني → STARTED) |
 | إلغاء الفني | **POST** /api/requests/:id/provider-cancel `{reason?}` (قبل البدء فقط — تعويض المشوار من الكشف لو وصل) |
 | إلغاء العميل | PATCH /api/requests/:id/cancel — مجاني لو الفني متحركش (رد الكل) / نص الكشف للفني + 10ج للمنصة لو اتحرك |
-| الاشتراك الشهري | GET /subscriptions/me + POST /subscriptions/subscribe (بإيصال 500ج) + إدارة: GET /pending + PATCH /confirm/:userId (تفعيل 30 يوم) |
+| الاشتراك الشهري | GET /subscriptions/me + POST /subscriptions/subscribe (بإيصال 500ج) + إدارة: GET /pending + PATCH /confirm/:userId (تفعيل 30 يوم) + PATCH /reject/:userId (رفض بسبب) |
 | نخبة الفنيين | GET /api/providers?elite=true (تقييم 4.5+ وخبرة 5+ سنوات — ميزة المشتركين) |
 | إلغاء | PATCH /api/requests/:id/cancel `{reason?}` (مسموح فقط PENDING/ACCEPTED/ON_THE_WAY) |
 | تقييم | **POST** /api/requests/:id/rating `{rating, comment}` (وليس POST /api/reviews) |
