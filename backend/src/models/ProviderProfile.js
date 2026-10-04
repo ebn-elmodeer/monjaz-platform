@@ -116,6 +116,9 @@ const providerProfileSchema = new mongoose.Schema({
 
 providerProfileSchema.index({ verificationStatus: 1 });
 providerProfileSchema.index({ serviceIds: 1 });
+// البحث والنخبة: معتمدون مرتبون بالتقييم/الخبرة
+providerProfileSchema.index({ verificationStatus: 1, averageRating: -1 });
+providerProfileSchema.index({ verificationStatus: 1, experienceYears: -1 });
 
 providerProfileSchema.virtual('id').get(function() {
   return this._id.toHexString();

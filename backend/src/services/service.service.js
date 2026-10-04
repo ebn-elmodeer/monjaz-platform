@@ -1,4 +1,7 @@
 const Service = require('../models/Service');
+const cache = require('../utils/cache');
+
+const SERVICES_KEY = 'services:active';
 
 const getAllServices = async (query = {}, options = {}) => {
   const { isActive } = query;
@@ -11,7 +14,15 @@ const getAllServices = async (query = {}, options = {}) => {
     filter.isActive = true;
   }
   
-  return await Service.find(filter).sort({ name: 1 });
+  // القائمة العامة النشطة تُطلب مع كل تحميل صفحة — كاش 60 ثانية يمتص التكرار
+  const useCache = !options.includeInactive && isActive === undefined;
+  if (useCache) {
+    const hit = cache.get(SERVICES_KEY);
+    if (hit) return hit;
+  }
+  const list = await Service.find(filter).sort({ name: 1 }).lean();
+  if (useCache) cache.set(SERVICES_KEY, list, 60 * 1000);
+  return list;
 };
 
 const getAllServicesAdmin = async (query = {}) => {
@@ -30,7 +41,7 @@ const createService = async (data) => {
     throw new Error('اسم الخدمة مستخدم بالفعل');
   }
   
-  return await Service.create({
+  const created = await Service.create({
     name,
     description,
     icon,
@@ -38,6 +49,8 @@ const createService = async (data) => {
     descriptionEn: descriptionEn || '',
     isActive: isActive !== undefined ? isActive : true
   });
+  require('../utils/cache').del('services:active'); // إبطال كاش القائمة العامة
+  return created;
 };
 
 const updateService = async (id, data) => {
@@ -61,8 +74,9 @@ const updateService = async (id, data) => {
   if (nameEn !== undefined) service.nameEn = nameEn;
   if (descriptionEn !== undefined) service.descriptionEn = descriptionEn;
   if (isActive !== undefined) service.isActive = isActive;
-  
-  return await service.save();
+  const saved = await service.save();
+  require('../utils/cache').del('services:active'); // إبطال كاش القائمة العامة
+  return saved;
 };
 
 const deleteService = async (id) => {
@@ -73,7 +87,9 @@ const deleteService = async (id) => {
 
   // Soft delete - set isActive to false instead of deleting
   service.isActive = false;
-  return await service.save();
+  const saved = await service.save();
+  require('../utils/cache').del('services:active');
+  return saved;
 };
 
 // Hard delete - only when nothing references the service
@@ -97,6 +113,7 @@ const permanentDelete = async (id) => {
   }
 
   await Service.deleteOne({ _id: id });
+  require('../utils/cache').del('services:active');
   return true;
 };
 

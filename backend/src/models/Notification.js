@@ -49,6 +49,8 @@ const notificationSchema = new mongoose.Schema({
 notificationSchema.index({ userId: 1 });
 notificationSchema.index({ isRead: 1 });
 notificationSchema.index({ createdAt: -1 });
+// استعلام علبة الوارد الشائع: تنبيهات يوزر + غير مقروء + الأحدث
+notificationSchema.index({ userId: 1, isRead: 1, createdAt: -1 });
 
 notificationSchema.virtual('id').get(function() {
   return this._id.toHexString();

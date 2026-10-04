@@ -413,26 +413,41 @@ const searchProviders = async (query = {}) => {
   const limitNum = Math.min(Math.max(parseInt(limit) || 12, 1), 50);
   const skip = (pageNum - 1) * limitNum;
 
-  let profiles = await ProviderProfile.find(profileFilter)
+  const doQuery = (s, l) => ProviderProfile.find(profileFilter)
     .populate({ path: 'userId', select: 'name phone email role status createdAt' })
     .populate('serviceIds', 'name nameEn description descriptionEn icon isActive')
     .sort(sortObj)
+    .skip(s)
+    .limit(l)
     .lean();
+
+  let profiles, total;
+  if (!search) {
+    // المسار السريع (الأغلب): العد والترقيم على مستوى القاعدة — لا يُحمّل إلا صفحة واحدة
+    [total, profiles] = await Promise.all([
+      ProviderProfile.countDocuments(profileFilter),
+      doQuery(skip, limitNum)
+    ]);
+  } else {
+    // مع بحث نصي: الفلاتر أولًا من القاعدة ثم البحث النصي في الذاكرة على المجموعة المصغرة
+    profiles = await doQuery(0, 500);
+    total = profiles.length;
+  }
 
   // Only active provider users
   profiles = profiles.filter(p => p.userId && p.userId.role === 'provider' && p.userId.status === 'active');
 
-  // Text search on provider name / service areas
+  let paged = profiles;
   if (search) {
+    // Text search on provider name / service areas (على المجموعة المصغرة فقط)
     const s = search.trim();
-    profiles = profiles.filter(p =>
+    const matched = profiles.filter(p =>
       (p.userId.name && p.userId.name.includes(s)) ||
       (p.serviceAreas || []).some(a => a.includes(s))
     );
+    total = matched.length;
+    paged = matched.slice(skip, skip + limitNum);
   }
-
-  const total = profiles.length;
-  const paged = profiles.slice(skip, skip + limitNum);
 
   const providers = paged.map(pp => ({
     id: pp.userId._id.toString(),

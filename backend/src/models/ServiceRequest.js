@@ -282,6 +282,9 @@ serviceRequestSchema.index({ customerId: 1 });
 serviceRequestSchema.index({ providerId: 1 });
 serviceRequestSchema.index({ status: 1 });
 serviceRequestSchema.index({ createdAt: -1 });
+// لوحات الطلبات: طلبات يوزر حسب الحالة والأحدث (تغطي incoming/active/completed/my)
+serviceRequestSchema.index({ customerId: 1, status: 1, createdAt: -1 });
+serviceRequestSchema.index({ providerId: 1, status: 1, createdAt: -1 });
 
 serviceRequestSchema.virtual('id').get(function() {
   return this._id.toHexString();

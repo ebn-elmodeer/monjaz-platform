@@ -2,8 +2,14 @@ const User = require('../models/User');
 const ProviderProfile = require('../models/ProviderProfile');
 const ServiceRequest = require('../models/ServiceRequest');
 const Review = require('../models/Review');
+const cache = require('../utils/cache');
+
+const STATS_KEY = 'admin:stats';
 
 const getDashboardStats = async () => {
+  // 14 عدًا متوازيًا — كاش 20 ثانية يمتص تحديثات اللوحة المتكررة
+  const hit = cache.get(STATS_KEY);
+  if (hit) return hit;
   const [
     totalUsers,
     totalCustomers,
@@ -36,7 +42,7 @@ const getDashboardStats = async () => {
     Review.countDocuments({})
   ]);
 
-  return {
+  const stats = {
     users: {
       total: totalUsers,
       customers: totalCustomers,
@@ -60,6 +66,8 @@ const getDashboardStats = async () => {
       total: totalReviews
     }
   };
+  cache.set(STATS_KEY, stats, 20 * 1000);
+  return stats;
 };
 
 const getUsers = async (query = {}) => {

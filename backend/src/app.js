@@ -63,6 +63,9 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// ضغط gzip للردود (يقلل الباندويث ~70% — مهم لعدد كبير من مستخدمي الموبايل)
+app.use(require('./middleware/gzip.middleware').gzipMiddleware);
+
 // Global rate limiting
 app.use(apiRateLimiter);
 

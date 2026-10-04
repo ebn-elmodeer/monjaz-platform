@@ -38,6 +38,8 @@ const messageSchema = new mongoose.Schema({
 messageSchema.index({ conversationId: 1 });
 messageSchema.index({ senderId: 1 });
 messageSchema.index({ createdAt: 1 });
+// تاريخ الشات: رسائل محادثة مرتبة من الأحدث
+messageSchema.index({ conversationId: 1, createdAt: -1 });
 
 messageSchema.pre('validate', function(next) {
   if (!this.text && !this.image) {

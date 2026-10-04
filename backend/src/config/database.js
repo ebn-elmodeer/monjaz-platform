@@ -4,7 +4,8 @@ const config = require('./env');
 const connectDB = async () => {
   try {
     const conn = await mongoose.connect(config.mongodb.uri, {
-      maxPoolSize: 10,
+      maxPoolSize: 25, // يتحمل عشرات الطلبات المتزامنة بدل 10
+      minPoolSize: 5, // اتصالات جاهزة دائمًا (تقلل زمن أول طلب بعد الخمول)
       serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 45000,
     });

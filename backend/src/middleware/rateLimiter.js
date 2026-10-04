@@ -42,16 +42,17 @@ const passwordResetRateLimiter = rateLimit({
   legacyHeaders: false
 });
 
-// General API rate limiter
+// General API rate limiter (مرخي بما يكفي لشبكات الموبايل المشتركة — آلاف المستخدمين خلف IP واحد)
 const apiRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: isDev ? 1000 : 300,
+  max: isDev ? 1000 : 1000,
   message: {
     success: false,
     message: 'طلبات كثيرة جداً، يرجى المحاولة لاحقاً'
   },
   standardHeaders: true,
-  legacyHeaders: false
+  legacyHeaders: false,
+  skip: (req) => req.path === '/api/health' // نبضة الاستضافة لا تُحتسب
 });
 
 module.exports = {
