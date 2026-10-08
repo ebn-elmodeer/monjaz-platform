@@ -18,8 +18,6 @@ const startServer = async () => {
     cors: {
       origin: (origin, callback) => {
         if (!origin) return callback(null, true);
-        if (/^capacitor:\/\/localhost/.test(origin)) return callback(null, true);
-        if (/^https:\/\/localhost(:\d+)?$/.test(origin)) return callback(null, true);
         if (config.nodeEnv === 'development' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
           return callback(null, true);
         }

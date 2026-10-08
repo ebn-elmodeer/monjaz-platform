@@ -27,15 +27,6 @@
 <div class="col-md-6 mb-3"><label class="form-label fw-bold">رقم الهاتف المصري *</label><div class="input-group"><span class="input-group-text" dir="ltr">+20</span><input id="phone" class="form-control" dir="ltr" required pattern="01[0-9]{9}" placeholder="01098765432"></div></div>
 <div class="col-md-6 mb-3"><label class="form-label fw-bold">البريد (اختياري)</label><input id="email" type="email" class="form-control" dir="ltr"></div>
 </div>
-<div id="otpBox" class="monjaz-card mb-3 d-none" style="background:var(--bg-soft)">
-<b class="small">📱 توثيق الرقم برسالة SMS <span class="verified-pill">رقم حقيقي فقط</span></b>
-<div class="d-flex gap-2 mt-2 flex-wrap">
-<button type="button" id="sendOtp" class="btn btn-sm btn-outline-primary">ابعت الكود</button>
-<input id="otpCode" class="form-control form-control-sm" dir="ltr" maxlength="6" inputmode="numeric" placeholder="الكود" style="max-width:140px">
-<button type="button" id="verifyOtp" class="btn btn-sm btn-primary">تأكيد</button>
-</div>
-<div class="small mt-1"><span id="otpMsg"></span> <a href="#" id="resendOtp" class="small">إعادة إرسال رسالة جديدة</a> <span id="resendIn" class="small text-muted"></span></div>
-</div>
 <div class="mb-3"><label class="form-label fw-bold">التخصصات (اختر خدمة على الأقل) *</label><div id="servicesBox" class="border rounded p-2" style="border-radius:12px"><span class="text-muted small">جاري تحميل الخدمات...</span></div></div>
 <div class="row g-2">
 <div class="col-md-6 mb-3"><label class="form-label fw-bold">سنوات الخبرة *</label><input id="exp" type="number" class="form-control" min="0" required placeholder="مثال: 6"></div>
@@ -72,41 +63,6 @@
 <script src="../../assets/js/config.js?v=3"></script>
 <script src="../../assets/js/api.js?v=3"></script>
 <script src="../../assets/js/auth.js?v=3"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="../../assets/js/phone-auth.js?v=3"></script>
-<script>
-(function () {
-  window._firebaseToken = null;
-  function otpMsg(t, ok) {
-    var el = document.getElementById("otpMsg");
-    if (el) el.innerHTML = t ? '<span class="' + (ok ? "text-success" : "text-danger") + ' small">' + t + "</span>" : "";
-  }
-  function needOtp() { try { return typeof PhoneAuth !== "undefined" && PhoneAuth.ready(); } catch (e) { return false; } }
-  if (needOtp()) document.getElementById("otpBox").classList.remove("d-none");
-  var s = document.getElementById("sendOtp");
-  if (s) s.onclick = async function () {
-    otpMsg("");
-    try { await PhoneAuth.sendCode(document.getElementById("phone").value.trim()); otpMsg("اتبعتلتك رسالة SMS بالكود ✓", true); }
-    catch (e) { otpMsg(e.message, false); }
-  };
-  var v = document.getElementById("verifyOtp");
-  if (v) v.onclick = async function () {
-    otpMsg("");
-    try {
-      window._firebaseToken = await PhoneAuth.confirmCode(document.getElementById("otpCode").value);
-      otpMsg("الرقم اتوثق ✓ كمّل التسجيل", true);
-    } catch (e) { otpMsg(e.message, false); }
-  };
-  var rs = document.getElementById("resendOtp");
-  if (rs) rs.onclick = async function (e) {
-    e.preventDefault(); otpMsg("");
-    try { await PhoneAuth.resend(document.getElementById("phone").value.trim()); otpMsg("اتبعتت رسالة جديدة ✓", true); }
-    catch (err) { otpMsg(err.message, false); }
-  };
-  window._otpRequired = needOtp();
-})();
-</script>
 <script>
 ApiService.getServices().then(function (r) {
   var services = r.data || [];
@@ -136,8 +92,6 @@ document.getElementById("f").addEventListener("submit", async (e) => {
       inspectionFee: document.getElementById("fee").value, bio: document.getElementById("bio").value.trim(),
       nationalId, walletType: document.getElementById("walletType").value, walletNumber };
     if (d.password !== d.confirmPassword) throw new Error("كلمة المرور غير متطابقة");
-    if (window._otpRequired && !window._firebaseToken) throw new Error("وثّق رقمك بكود SMS الأول (ابعت الكود وأكده فوق)");
-    d.firebaseToken = window._firebaseToken || undefined;
     const res = await ApiService.registerProvider(d);
     AuthManager.saveSession(res.data.token, res.data.user);
     // خطوة 2: رفع مستندات التوثيق على حسابه الجديد

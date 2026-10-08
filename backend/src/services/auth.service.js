@@ -5,7 +5,7 @@ const { hashPassword, comparePassword } = require('../utils/password');
 const { generateToken } = require('../utils/jwt');
 
 const registerCustomer = async (userData) => {
-  const { name, phone, email, password, firebaseToken } = userData;
+  const { name, phone, email, password } = userData;
 
   const existingUser = await User.findOne({ phone });
   if (existingUser) {
@@ -21,19 +21,6 @@ const registerCustomer = async (userData) => {
 
   const passwordHash = await hashPassword(password);
 
-  // توثيق الرقم عبر Firebase (إجباري لو REQUIRE_PHONE_VERIFICATION=true)
-  const { verifyPhoneToken, normalizeEgPhone } = require('../utils/firebase');
-  let phoneVerified = false;
-  if (firebaseToken) {
-    const verifiedPhone = await verifyPhoneToken(firebaseToken);
-    if (normalizeEgPhone(verifiedPhone) !== normalizeEgPhone(phone)) {
-      throw new Error('الكود يخص رقمًا مختلفًا عن رقم التسجيل');
-    }
-    phoneVerified = true;
-  } else if (process.env.REQUIRE_PHONE_VERIFICATION === 'true') {
-    throw new Error('وثّق رقم هاتفك برمز SMS أولًا');
-  }
-
   const user = await User.create({
     name,
     phone,
@@ -41,7 +28,7 @@ const registerCustomer = async (userData) => {
     passwordHash,
     role: 'customer',
     status: 'active',
-    phoneVerified
+    phoneVerified: false
   });
 
   const token = generateToken({ userId: user._id, role: user.role });
@@ -57,7 +44,7 @@ const registerCustomer = async (userData) => {
 };
 
 const registerProvider = async (userData) => {
-  const { name, phone, email, password, experienceYears, serviceIds, serviceAreas, inspectionFee, bio, nationalId, walletType, walletNumber, firebaseToken } = userData;
+  const { name, phone, email, password, experienceYears, serviceIds, serviceAreas, inspectionFee, bio, nationalId, walletType, walletNumber } = userData;
 
   const existingUser = await User.findOne({ phone });
   if (existingUser) {
@@ -79,19 +66,6 @@ const registerProvider = async (userData) => {
     throw new Error('بعض الخدمات المحددة غير موجودة أو غير مفعلة');
   }
 
-  // توثيق الرقم عبر Firebase (نفس قواعد العميل)
-  const { verifyPhoneToken: __vpt, normalizeEgPhone: __nrm } = require('../utils/firebase');
-  let __verified = false;
-  if (userData.firebaseToken) {
-    const __vp = await __vpt(userData.firebaseToken);
-    if (__nrm(__vp) !== __nrm(phone)) {
-      throw new Error('الكود يخص رقمًا مختلفًا عن رقم التسجيل');
-    }
-    __verified = true;
-  } else if (process.env.REQUIRE_PHONE_VERIFICATION === 'true') {
-    throw new Error('وثّق رقم هاتفك برمز SMS أولًا');
-  }
-
   const user = await User.create({
     name,
     phone,
@@ -99,7 +73,7 @@ const registerProvider = async (userData) => {
     passwordHash,
     role: 'provider',
     status: 'pending',
-    phoneVerified: __verified
+    phoneVerified: false
   });
 
   await ProviderProfile.create({

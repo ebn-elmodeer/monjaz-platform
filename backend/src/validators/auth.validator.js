@@ -36,12 +36,7 @@ const registerCustomerValidation = [
         throw new Error('كلمة المرور غير متطابقة');
       }
       return true;
-    }),
-
-  body('firebaseToken')
-    .optional()
-    .isString()
-    .withMessage('رمز التحقق غير صالح')
+    })
 ];
 
 const registerProviderValidation = [
@@ -81,11 +76,6 @@ const registerProviderValidation = [
       }
       return true;
     }),
-
-  body('firebaseToken')
-    .optional()
-    .isString()
-    .withMessage('رمز التحقق غير صالح'),
 
   body('experienceYears')
     .notEmpty()

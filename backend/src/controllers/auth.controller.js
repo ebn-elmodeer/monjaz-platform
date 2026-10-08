@@ -33,7 +33,7 @@ const registerCustomer = async (req, res) => {
         message: error.message
       });
     }
-    if (error.message.includes('رمز') || error.message.includes('الكود') || error.message.includes('وثّق') || error.message.includes('Firebase')) {
+    if (error.message.includes('رمز') || error.message.includes('الكود') || error.message.includes('وثّق')) {
       return res.status(401).json({
         success: false,
         message: error.message
@@ -63,7 +63,7 @@ const registerProvider = async (req, res) => {
         message: error.message
       });
     }
-    if (error.message.includes('رمز') || error.message.includes('الكود') || error.message.includes('وثّق') || error.message.includes('Firebase')) {
+    if (error.message.includes('رمز') || error.message.includes('الكود') || error.message.includes('وثّق')) {
       return res.status(401).json({
         success: false,
         message: error.message
