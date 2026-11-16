@@ -1,5 +1,5 @@
 /* مُنجَز — Service Worker: Shell caching + Offline fallback */
-const VERSION = "monjaz-v1";
+const VERSION = "monjaz-v2";
 const SHELL = [
   "/",
   "/index.html",
