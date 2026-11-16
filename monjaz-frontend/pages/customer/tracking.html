@@ -80,7 +80,7 @@
     }
     // التأكيد الثاني: العميل يؤكد بدء الشغل فعلًا
     if (x.status === "ARRIVED" && me.role === "customer" && (x.arrivalStatus === "confirmed" || x.arrivalStatus === "auto") && x.startStatus === "pending") {
-      document.getElementById("rejectBox").innerHTML += '<div class="alert alert-warning mt-3"><b>' + t("cf_start_t") + '</b><br>' + t("cf_start_d") + '<br><button class="btn btn-sm btn-success mt-2" id="confirmStartBtn">' + t("cf_start_btn") + '</button></div>';
+      document.getElementById("rejectBox").insertAdjacentHTML('beforeend', '<div class="alert alert-warning mt-3"><b>' + t("cf_start_t") + '</b><br>' + t("cf_start_d") + '<br><button class="btn btn-sm btn-success mt-2" id="confirmStartBtn">' + t("cf_start_btn") + '</button></div>');
       document.getElementById("confirmStartBtn").onclick = async () => {
         try { await ApiService.confirmStart(x._id); toast(t("cf_started_ok")); location.reload(); }
         catch (e) { toast(e.message, "error"); }
@@ -90,7 +90,7 @@
     if (x.status === "ARRIVED" && (x.arrivalStatus === "confirmed" || x.arrivalStatus === "auto" || (x.startStatus && x.startStatus !== "none"))) {
       const arrState = x.arrivalStatus === "confirmed" ? t("cf_confirmed") : (x.arrivalStatus === "auto" ? t("cf_auto") : t("cf_wait"));
       const stState = x.startStatus === "confirmed" ? t("cf_confirmed") : (x.startStatus === "auto" ? t("cf_auto") : (x.startStatus === "pending" ? t("cf_wait") : "—"));
-      document.getElementById("rejectBox").innerHTML += '<div class="alert alert-light border small mt-2 mb-0">📍 الوصول: <b>' + arrState + '</b> • 🔧 بدء الشغل: <b>' + stState + '</b></div>';
+      document.getElementById("rejectBox").insertAdjacentHTML('beforeend', '<div class="alert alert-light border small mt-2 mb-0">📍 الوصول: <b>' + arrState + '</b> • 🔧 بدء الشغل: <b>' + stState + '</b></div>');
     }
     if (x.status === "REJECTED") document.getElementById("rejectBox").innerHTML = '<div class="alert alert-warning mt-3">' + t("tr_rejected") + (x.rejectionReason ? "<br>" + t("tr_reason") + esc(x.rejectionReason) : "") + '<br><a class="btn btn-sm btn-primary mt-2" href="providers.html">' + t("tr_other") + '</a> <a class="btn btn-sm btn-outline-secondary mt-2" href="request-history.html">' + t("tr_history") + "</a></div>";
     const idx = STEPS.indexOf(x.status);
