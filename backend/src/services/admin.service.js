@@ -129,6 +129,51 @@ const updateUserStatus = async (id, status) => {
   return user;
 };
 
+// حذف نهائي (للعملاء/الفنيين فقط — ولا يمكن حذف الأدمن)
+const deleteUser = async (id) => {
+  const target = await User.findById(id).select('_id role status').lean();
+  if (!target) throw new Error('المستخدم غير موجود');
+  if (target.role === 'admin') throw new Error('لا يمكن حذف حساب الأدمن');
+  const ServiceRequest = require('../models/ServiceRequest');
+  const uid = target._id;
+  // متطلبات: ممنوع إذا فيه طلبات نشطة أو مبالغ معلقة
+  const [activeReq, pendingPay] = await Promise.all([
+    ServiceRequest.countDocuments({
+      $or: [{ customerId: uid }, { providerId: uid }],
+      status: { $in: ['PENDING', 'ACCEPTED', 'ON_THE_WAY', 'ARRIVED', 'STARTED'] }
+    }),
+    ServiceRequest.countDocuments({
+      $or: [{ customerId: uid }, { providerId: uid }],
+      paymentStatus: { $in: ['awaiting_confirm', 'held'] }
+    }),
+  ]);
+  if (activeReq > 0) throw new Error('لا يمكن الحذف — توجد طلبات نشطة لهذا المستخدم');
+  if (pendingPay > 0) throw new Error('لا يمكن الحذف — توجد مبالغ محتجزة أو بانتظار التأكيد');
+  const ProviderProfile = require('../models/ProviderProfile');
+  const Attendance = require('../models/Attendance');
+  const Notification = require('../models/Notification');
+  const Review = require('../models/Review');
+  const Conversation = require('../models/Conversation');
+  const Message = require('../models/Message');
+  const ProviderLedger = require('../models/ProviderLedger');
+  const convs = await Conversation.find({ $or: [{ customerId: uid }, { providerId: uid }] }).select('_id').lean();
+  const convIds = convs.map(c => c._id);
+  const ops = [
+    ProviderProfile.deleteMany({ userId: uid }),
+    Attendance.deleteMany({ providerId: uid }),
+    Notification.deleteMany({ userId: uid }),
+    Review.deleteMany({ $or: [{ customerId: uid }, { providerId: uid }] }),
+    ProviderLedger.deleteMany({ providerId: uid }),
+  ];
+  if (convIds.length) {
+    ops.push(Message.deleteMany({ conversationId: { $in: convIds } }));
+    ops.push(Conversation.deleteMany({ _id: { $in: convIds } }));
+  }
+  await Promise.all(ops);
+  await User.findByIdAndDelete(uid);
+  return { deleted: true };
+};
+
 const getProviders = async (query = {}) => {
   const { page = 1, limit = 20, verificationStatus, search } = query;
   const { clampLimit, clampPage, cleanSearch, escapeRegex, allowOne } = require('../utils/security');
@@ -343,6 +388,7 @@ module.exports = {
   getUsers,
   getUserById,
   updateUserStatus,
+  deleteUser,
   getProviders,
   getProviderById,
   updateProviderVerification,

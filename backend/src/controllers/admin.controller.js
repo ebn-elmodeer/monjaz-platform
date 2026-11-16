@@ -49,6 +49,22 @@ const updateUserStatus = async (req, res) => {
   }
 };
 
+// حذف نهائي — للعملاء والفنيين فقط (الأدمن مستبعد)
+const deleteUser = async (req, res) => {
+  try {
+    const result = await adminService.deleteUser(req.params.id);
+    res.json({ success: true, message: 'تم حذف المستخدم نهائيًا', data: result });
+  } catch (error) {
+    const msg = error.message || '';
+    if (msg.includes('غير موجود')) return res.status(404).json({ success: false, message: msg });
+    if (msg.includes('الأدمن') || msg.includes('طلبات') || msg.includes('مبالغ')) {
+      return res.status(409).json({ success: false, message: msg });
+    }
+    console.error('Delete user error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
 const getProviders = async (req, res) => {
   try {
     const result = await adminService.getProviders(req.query);
@@ -219,6 +235,7 @@ module.exports = {
   getUsers,
   getUserById,
   updateUserStatus,
+  deleteUser,
   getProviders,
   getProviderById,
   updateProviderVerification,

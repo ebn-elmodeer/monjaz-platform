@@ -447,6 +447,11 @@
         method: "PATCH", headers: authHeaders(), body: JSON.stringify({ status }),
       }).then(parse);
     },
+    adminDeleteUser(id) {
+      return fetch(base() + "/admin/users/" + id, {
+        method: "DELETE", headers: authHeaders(),
+      }).then(parse);
+    },
     adminGetProviders(q = {}) {
       return fetch(base() + "/admin/providers" + qs(q), { headers: authHeaders(false) }).then(parse);
     },

@@ -48,6 +48,7 @@ router.get('/dashboard/stats', adminController.getDashboardStats);
 router.get('/users', paginationValidation, roleFilterValidation, statusFilterValidation, handleValidationErrors, adminController.getUsers);
 router.get('/users/:id', getUserValidation, handleValidationErrors, adminController.getUserById);
 router.patch('/users/:id/status', updateUserStatusValidation, handleValidationErrors, adminController.updateUserStatus);
+router.delete('/users/:id', mongoIdParam('id'), adminController.deleteUser);
 
 // Provider Management
 router.get('/providers', paginationValidation, verificationStatusFilterValidation, handleValidationErrors, adminController.getProviders);

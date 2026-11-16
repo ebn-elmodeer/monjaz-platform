@@ -82,8 +82,10 @@
         const arr = (await ApiService.adminGetUsers({ limit: 30 })).data.users || [];
         c.innerHTML = '<h5 class="fw-bold mb-3">إدارة المستخدمين</h5><div class="table-responsive"><table class="table table-hover bg-white rounded"><thead><tr><th>الاسم</th><th>الهاتف</th><th>الدور</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>' +
           arr.map(function (x) {
+            const isAdmin = x.role === "admin";
             return "<tr><td><b>" + esc(x.name) + "</b></td><td dir='ltr'>" + esc(x.phone) + "</td><td><span class='verified-pill'>" + esc(x.role) + "</span></td><td>" + esc(x.status) + "</td><td>" +
-              (x.status === "suspended" ? '<button class="btn btn-sm btn-outline-success" onclick="ustat(\'' + x._id + "','active')\">تفعيل</button>" : '<button class="btn btn-sm btn-outline-danger" onclick="ustat(\'' + x._id + "','suspended')\">تعليق</button>") + "</td></tr>";
+              (x.status === "suspended" ? '<button class="btn btn-sm btn-outline-success" onclick="ustat(\'' + x._id + "','active')\">تفعيل</button>" : '<button class="btn btn-sm btn-outline-danger" onclick="ustat(\'' + x._id + "','suspended')\">تعليق</button>") +
+              (isAdmin ? "" : '<button class="btn btn-sm btn-danger" onclick="delUser(\'' + x._id + '\')">حذف نهائى 🗑️</button>') + "</td></tr>";
           }).join("") + "</tbody></table></div>";
       } else if (tab === "services") {
         const arr = (await ApiService.getServices()).data || [];
@@ -291,7 +293,12 @@
     catch (e) { toast(e.message, "error"); }
   };
   window.ustat = async function (id, st) {
-    try { await ApiService.adminUpdateUserStatus(id, st); toast("تم التحديث"); load(); }
+    try { await ApiService.adminUpdateUserStatus(id, st); toast(st === "suspended" ? "تم تعليق الحساب" : "تم تفعيل الحساب"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.delUser = async function (id) {
+    if (!confirm("حذف المستخدم نهائيًا؟ لا يمكن التراجع — تخفض طلباته ودليل حضوره وكل إيصالاته وآراء العملاء عنه.")) return;
+    try { await ApiService.adminDeleteUser(id); toast("تم حذف المستخدم نهائى ✅"); load(); }
     catch (e) { toast(e.message, "error"); }
   };
   window.addSvc = async function () {
