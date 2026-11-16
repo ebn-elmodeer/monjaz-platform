@@ -21,7 +21,7 @@ const startServer = async () => {
         if (config.nodeEnv === 'development' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
           return callback(null, true);
         }
-        const allowed = String(config.clientUrl || '').split(',').map((s) => s.trim()).filter(Boolean);
+        const allowed = require('./config/origins').allowedOrigins(config.clientUrl);
         if (allowed.includes(origin)) return callback(null, true);
         return callback(null, false);
       },

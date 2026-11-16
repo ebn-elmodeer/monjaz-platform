@@ -48,8 +48,8 @@ app.use(cors({
     if (config.nodeEnv === 'development' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
       return callback(null, true);
     }
-    // Otherwise allow configured CLIENT_URL (supports comma-separated list)
-    const allowed = String(config.clientUrl || '').split(',').map((s) => s.trim()).filter(Boolean);
+    // النطاقات الإنتاجية دايمًا مسموحة + CLIENT_URL لو في فواصل (مفصولة بفواصل)
+    const allowed = require('../config/origins').allowedOrigins(config.clientUrl);
     if (allowed.includes(origin)) return callback(null, true);
     return callback(null, false);
   },
