@@ -6,4 +6,4 @@ Disallow: /pages/provider/profile
 Disallow: /pages/provider/request-details
 Disallow: /pages/customer/tracking?id=*
 
-Sitemap: https://monjaz-platform-monjaz-frontend.vercel.app/sitemap.xml
+Sitemap: https://monjaz-eg.vercel.app/sitemap.xml
