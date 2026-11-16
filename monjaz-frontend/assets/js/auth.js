@@ -230,7 +230,7 @@ const I18N = {
     ld_hello: "مرحبًا، ", ld_my_dash: "لوحتي",
     ld_f_services: "خدماتنا", ld_f_links: "روابط", ld_f_contact: "تواصل",
     ld_f_about: "منصة الخدمات المنزلية الموثوقة في مصر — سباكة وكهرباء وتكييف والمزيد.",
-    ld_f_support: "الدعم: 19xxx", ld_f_pay: "الدفع نقدي مباشرة بين العميل والفني",
+    ld_f_support: "الدعم: 19xxx", ld_f_pay: "الدفع عبر المحفظة بضمان المنصة",
     ld_rights: "مُنجَز © 2026 — جميع الحقوق محفوظة",
     // الدخول
     lg_title: "مرحبًا بعودتك — مُنجَز", lg_hello: "مرحبًا بعودتك 👋",
@@ -399,7 +399,7 @@ const I18N = {
     ld_hello: "Hello, ", ld_my_dash: "My dashboard",
     ld_f_services: "Our services", ld_f_links: "Links", ld_f_contact: "Contact",
     ld_f_about: "Trusted home services platform in Egypt — plumbing, electrical, AC & more.",
-    ld_f_support: "Support: 19xxx", ld_f_pay: "Cash paid directly between customer and technician",
+    ld_f_support: "Support: 19xxx", ld_f_pay: "Payment via in-app escrow wallet",
     ld_rights: "Monjaz © 2026 — All rights reserved",
     lg_title: "Welcome back — Monjaz", lg_hello: "Welcome back 👋",
     lg_sub: "Login with your phone — e.g. 01000000000",
