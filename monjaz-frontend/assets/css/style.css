@@ -56,7 +56,10 @@ body { font-family: "IBM Plex Sans Arabic", "Cairo", sans-serif; background: var
 /* ===== Global link color ===== */
 a { color: var(--primary); text-decoration: none; }
 a:hover { color: var(--primary-hover); }
-.monjaz-card.hoverable a, .srv-name { color: var(--primary) !important; }
+.monjaz-card.hoverable a:not(.btn), .srv-name { color: var(--primary) !important; }
+/* الأزرار داخل الكروت تحافظ على لونها (أبيض داخل .btn-primary) */
+.monjaz-card.hoverable a.btn-primary { color: #fff !important; }
+.monjaz-card.hoverable a.btn-outline-primary { color: var(--primary) !important; }
 
 /* ===== Logo (مطابق _5) ===== */
 .logo-mark { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 10px; background: var(--teal-bright); color: #fff; font-weight: 800; font-size: 15px; }
