@@ -49,7 +49,7 @@ app.use(cors({
       return callback(null, true);
     }
     // النطاقات الإنتاجية دايمًا مسموحة + CLIENT_URL لو في فواصل (مفصولة بفواصل)
-    const allowed = require('../config/origins').allowedOrigins(config.clientUrl);
+    const allowed = require('./config/origins').allowedOrigins(config.clientUrl);
     if (allowed.includes(origin)) return callback(null, true);
     return callback(null, false);
   },
