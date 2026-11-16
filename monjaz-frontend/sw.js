@@ -4,10 +4,10 @@ const SHELL = [
   "/",
   "/index.html",
   "/offline.html",
-  "/assets/css/style.css?v=10",
-  "/assets/js/config.js?v=10",
-  "/assets/js/api.js?v=10",
-  "/assets/js/auth.js?v=10",
+  "/assets/css/style.css?v=11",
+  "/assets/js/config.js?v=11",
+  "/assets/js/api.js?v=11",
+  "/assets/js/auth.js?v=11",
   "/assets/img/logo.svg"
 ];
 

@@ -53,6 +53,11 @@ body { font-family: "IBM Plex Sans Arabic", "Cairo", sans-serif; background: var
   .btn-emergency { font-size: 12px; }
 }
 
+/* ===== Global link color ===== */
+a { color: var(--primary); text-decoration: none; }
+a:hover { color: var(--primary-hover); }
+.monjaz-card.hoverable a, .srv-name { color: var(--primary) !important; }
+
 /* ===== Logo (مطابق _5) ===== */
 .logo-mark { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: var(--teal-bright); color: #fff; font-weight: 800; font-size: 20px; }
 .logo-word { font-weight: 800; font-size: 1.5rem; color: var(--primary); }
