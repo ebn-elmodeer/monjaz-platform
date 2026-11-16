@@ -9,11 +9,10 @@ copy .env.example .env   # ثم اضبط MONGODB_URI و JWT_SECRET
 npm run dev              # http://localhost:5000
 ```
 2. افتح الفرونت أند (static — لا يحتاج build):
-- مباشرة: افتح `F:\joo\frontend\monjaz-frontend\index.html`
-- أو بسيرفر بسيط:
 ```powershell
-cd F:\joo\frontend\monjaz-frontend
-npx serve . -l 3000
+cd "F:\joo\مشروع التخرج\New folder (2)\monjaz-frontend"
+node serve-dev.js             # http://127.0.0.1:5500
+# السيرفر المحلي هذا مقصود عدم استعماله `npx serve` — الأخير كان يحوّل (301) كل رابط .html?x إلى الرابط بدون الـ query فيكون فيكتشف كل الوظائف المعتمدة على الـ query
 ```
 3. اضبط `assets/js/config.js` إذا تغيّر عنوان الباك أند (`API_BASE_URL` / `SERVER_URL`).
 

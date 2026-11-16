@@ -2,6 +2,7 @@ const ProviderProfile = require('../models/ProviderProfile');
 const Service = require('../models/Service');
 const ServiceRequest = require('../models/ServiceRequest');
 const Review = require('../models/Review');
+const { clampLimit, clampPage, cleanSearch, allowOne, escapeRegex } = require('../utils/security');
 
 const getProviderById = async (id) => {
   const providerProfile = await ProviderProfile.findOne({ userId: id })
@@ -253,6 +254,31 @@ const getDashboardStats = async (providerId) => {
     .select('averageRating reviewsCount')
     .lean();
 
+  // إحصائيات الأرباح (طلبات محوّلة فعليًا) + تفصيل الشهر الحالي
+  const mongoose = require('mongoose');
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  const earningsAgg = await ServiceRequest.aggregate([
+    {
+      $match: {
+        providerId: mongoose.Types.ObjectId.createFromHexString(String(providerId)),
+        paymentStatus: 'released'
+      }
+    },
+    {
+      $group: {
+        _id: null,
+        total: { $sum: '$providerPayout' },
+        thisMonth: {
+          $sum: { $cond: [{ $gte: ['$releasedAt', monthStart] }, '$providerPayout', 0] }
+        },
+        count: { $sum: 1 }
+      }
+    }
+  ]);
+  const earn = earningsAgg[0] || { total: 0, thisMonth: 0, count: 0 };
+
   return {
     requests: {
       pending: pendingCount,
@@ -261,6 +287,11 @@ const getDashboardStats = async (providerId) => {
       rejected: rejectedCount,
       cancelled: cancelledCount,
       total: pendingCount + activeCount + completedCount + rejectedCount + cancelledCount
+    },
+    earnings: {
+      total: earn.total || 0,
+      thisMonth: earn.thisMonth || 0,
+      paidJobs: earn.count || 0
     },
     rating: {
       averageRating: providerProfile?.averageRating || 0,
@@ -271,7 +302,9 @@ const getDashboardStats = async (providerId) => {
 
 const getIncomingRequests = async (providerId, query = {}) => {
   const { page = 1, limit = 10 } = query;
-  const skip = (page - 1) * limit;
+  const safeLimit = clampLimit(limit, 10);
+  const safePage = clampPage(page);
+  const skip = (safePage - 1) * safeLimit;
 
   const [requests, total] = await Promise.all([
     ServiceRequest.find({ 
@@ -282,24 +315,26 @@ const getIncomingRequests = async (providerId, query = {}) => {
       .populate('serviceId', 'name nameEn icon')
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit)),
+      .limit(safeLimit),
     ServiceRequest.countDocuments({ providerId, status: 'PENDING' })
   ]);
 
   return {
     requests,
     pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: safePage,
+      limit: safeLimit,
       total,
-      pages: Math.ceil(total / limit)
+      pages: Math.ceil(total / safeLimit)
     }
   };
 };
 
 const getActiveRequests = async (providerId, query = {}) => {
   const { page = 1, limit = 10 } = query;
-  const skip = (page - 1) * limit;
+  const safeLimit = clampLimit(limit, 10);
+  const safePage = clampPage(page);
+  const skip = (safePage - 1) * safeLimit;
 
   const [requests, total] = await Promise.all([
     ServiceRequest.find({ 
@@ -310,7 +345,7 @@ const getActiveRequests = async (providerId, query = {}) => {
       .populate('serviceId', 'name nameEn icon')
       .sort({ updatedAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit)),
+      .limit(safeLimit),
     ServiceRequest.countDocuments({ 
       providerId, 
       status: { $in: ['ACCEPTED', 'ON_THE_WAY', 'ARRIVED', 'STARTED'] }
@@ -320,17 +355,19 @@ const getActiveRequests = async (providerId, query = {}) => {
   return {
     requests,
     pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: safePage,
+      limit: safeLimit,
       total,
-      pages: Math.ceil(total / limit)
+      pages: Math.ceil(total / safeLimit)
     }
   };
 };
 
 const getCompletedRequests = async (providerId, query = {}) => {
   const { page = 1, limit = 10 } = query;
-  const skip = (page - 1) * limit;
+  const safeLimit = clampLimit(limit, 10);
+  const safePage = clampPage(page);
+  const skip = (safePage - 1) * safeLimit;
 
   const [requests, total] = await Promise.all([
     ServiceRequest.find({ 
@@ -341,7 +378,7 @@ const getCompletedRequests = async (providerId, query = {}) => {
       .populate('serviceId', 'name nameEn icon')
       .sort({ completedAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit)),
+      .limit(safeLimit),
     ServiceRequest.countDocuments({ 
       providerId, 
       status: { $in: ['COMPLETED', 'RATED'] }
@@ -351,17 +388,19 @@ const getCompletedRequests = async (providerId, query = {}) => {
   return {
     requests,
     pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: safePage,
+      limit: safeLimit,
       total,
-      pages: Math.ceil(total / limit)
+      pages: Math.ceil(total / safeLimit)
     }
   };
 };
 
 const getRecentReviews = async (providerId, query = {}) => {
   const { page = 1, limit = 10 } = query;
-  const skip = (page - 1) * limit;
+  const safeLimit = clampLimit(limit, 10);
+  const safePage = clampPage(page);
+  const skip = (safePage - 1) * safeLimit;
 
   const [reviews, total] = await Promise.all([
     Review.find({ providerId })
@@ -373,34 +412,65 @@ const getRecentReviews = async (providerId, query = {}) => {
       })
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit)),
+      .limit(safeLimit),
     Review.countDocuments({ providerId })
   ]);
 
   return {
     reviews,
     pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: safePage,
+      limit: safeLimit,
       total,
-      pages: Math.ceil(total / limit)
+      pages: Math.ceil(total / safeLimit)
     }
   };
 };
 
-// Public search: only approved + active providers (spec: GET /api/providers)
-const searchProviders = async (query = {}) => {
+// Public search: only approved + active providers (spec: GET /api/providers) — userId اختياري (مسار عام)
+const searchProviders = async (query = {}, userId) => {
   const { serviceId, availability, search, minRating, sort, elite, page = 1, limit = 12 } = query;
   const User = require('../models/User');
 
   const profileFilter = { verificationStatus: 'approved' };
   if (serviceId) profileFilter.serviceIds = serviceId;
-  if (availability) profileFilter.availability = availability;
-  if (minRating) profileFilter.averageRating = { $gte: parseFloat(minRating) };
-  // نخبة الفنيين (ميزة المشتركين): تقييم 4.5+ وخبرة 5+ سنوات — الأعلى كفاءة
+  const safeAvailability = allowOne(availability, ['available', 'busy', 'unavailable']);
+  if (safeAvailability) profileFilter.availability = safeAvailability;
+  const parsedMinRating = parseFloat(minRating);
+  if (Number.isFinite(parsedMinRating)) {
+    profileFilter.averageRating = { $gte: Math.min(Math.max(parsedMinRating, 0), 5) };
+  }
+  // البحث الجغرافي: بالمحافظة (يطابق أي منطقة من مناطقها) أو بالمنطقة المحددة
+  const { governorate, area } = query;
+  const { governorateAreas } = require('../data/egypt-geo');
+  const safeArea = typeof area === 'string' ? cleanSearch(area, 80) : '';
+  const safeGov = typeof governorate === 'string' ? cleanSearch(governorate, 80) : '';
+  const geoClauses = [];
+  if (safeArea) {
+    const rxa = new RegExp(escapeRegex(safeArea), 'i');
+    geoClauses.push({ serviceAreas: { $elemMatch: { $regex: rxa } } });
+  } else if (safeGov) {
+    const areas = governorateAreas(safeGov);
+    if (areas.length) {
+      const rxes = areas.map(a => new RegExp(escapeRegex(a), 'i'));
+      geoClauses.push({ $or: rxes.map(rx => ({ serviceAreas: { $elemMatch: { $regex: rx } } })) });
+    }
+  }
+  if (geoClauses.length) {
+    profileFilter.$and = (profileFilter.$and || []).concat(geoClauses);
+  }
+
+  // نخبة الفنيين (ميزة المشتركين): تقييم 4.5+ وخبرة 5+ سنوات — تُفحص صلاحية العميل على السيرفر
   if (elite === true || elite === 'true') {
-    profileFilter.averageRating = { $gte: 4.5 };
-    profileFilter.experienceYears = { $gte: 5 };
+    if (userId) {
+      const { isActiveSubscriber } = require('./subscription.service');
+      const ok = await isActiveSubscriber(userId);
+      if (ok) {
+        profileFilter.averageRating = { $gte: 4.5 };
+        profileFilter.experienceYears = { $gte: 5 };
+      }
+    }
+    // زائر غير مشترك: فلتر النخبة لا يُطبق (الميزة للمشتركين فقط)
   }
 
   let sortObj = { averageRating: -1 };
@@ -477,23 +547,25 @@ const searchProviders = async (query = {}) => {
 // Public reviews for a provider profile page
 const getPublicReviews = async (providerId, query = {}) => {
   const { page = 1, limit = 10 } = query;
-  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const safeLimit = clampLimit(limit, 10);
+  const safePage = clampPage(page);
+  const skip = (safePage - 1) * safeLimit;
   const [reviews, total] = await Promise.all([
     Review.find({ providerId })
       .populate('customerId', 'name')
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit))
+      .limit(safeLimit)
       .lean(),
     Review.countDocuments({ providerId })
   ]);
   return {
     reviews,
     pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: safePage,
+      limit: safeLimit,
       total,
-      pages: Math.ceil(total / parseInt(limit)) || 1
+      pages: Math.ceil(total / safeLimit) || 1
     }
   };
 };

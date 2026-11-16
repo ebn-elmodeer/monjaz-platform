@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=3">
+<link rel="stylesheet" href="../../assets/css/style.css?v=10">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -20,6 +20,7 @@
 <div id="stepWrap" class="monjaz-card mt-3 d-none"><h6 class="fw-bold mb-3">مسار التنفيذ الميداني</h6><div id="steps" class="stepper"></div></div>
 <div id="doneCard" class="monjaz-card mt-3 d-none text-center" style="border-top:4px solid var(--emerald)"></div>
 <div id="actions" class="d-flex flex-column gap-2 mt-3"></div>
+<div id="rateBox" class="mt-3"></div>
 </div>
 <div class="modal fade" id="rejModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content" style="border-radius:16px">
 <div class="modal-header"><h6 class="modal-title fw-bold" id="rejTitle">هل أنت متأكد من رفض الطلب؟</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
@@ -36,11 +37,11 @@
 <button id="rejGo" class="btn btn-danger btn-sm">تأكيد رفض الطلب</button></div>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=3"></script>
-<script src="../../assets/js/api.js?v=3"></script>
-<script src="../../assets/js/auth.js?v=3"></script>
+<script src="../../assets/js/config.js?v=10"></script>
+<script src="../../assets/js/api.js?v=10"></script>
+<script src="../../assets/js/auth.js?v=10"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=3"></script>
+<script src="../../assets/js/realtime.js?v=10"></script>
 <script>
 (function () {
   AuthManager.requireAuth(["provider"]);
@@ -54,23 +55,24 @@
     req_ = r.data;
     document.getElementById("loader").classList.add("d-none");
     document.getElementById("box").classList.remove("d-none");
-    document.getElementById("no").innerHTML = "طلب " + Mnjz.shortId(req_._id) + (req_.isUrgent ? ' <span class="badge text-bg-warning">⚡ مستعجل بأولوية</span>' : "");
-    document.getElementById("rejTitle").innerText = "هل أنت متأكد من رفض طلب " + Mnjz.shortId(req_._id) + "؟";
+    document.getElementById("no").innerHTML = "طلب " + esc(Mnjz.shortId(req_)) + (req_.isUrgent ? ' <span class="badge text-bg-warning">⚡ مستعجل بأولوية</span>' : "");
+    document.getElementById("rejTitle").innerText = "هل أنت متأكد من رفض طلب " + Mnjz.shortId(req_) + "؟";
     const urgent = req_.status === "PENDING" ? '<span class="verified-pill mb-2" style="background:#fff7ed;color:#9a3412;border-color:#fed7aa"><i class="fa-solid fa-bolt"></i> طلب فوري عاجل</span><br>' : "";
     document.getElementById("box").innerHTML = '<div class="monjaz-card">' + urgent + statusBadge(req_.status) +
-      "<h5 class='fw-bold mt-2'>" + ((req_.serviceId && req_.serviceId.name) || "") + "</h5>" +
-      "<p>" + req_.description + "</p>" +
-      (req_.images && req_.images.length ? "<div class='mb-2'>صور العميل:<br>" + req_.images.map(function (im) { return '<a target="_blank" href="' + Mnjz.imgUrl(im) + '"><img src="' + Mnjz.imgUrl(im) + '" width="90" height="90" class="rounded border m-1" style="object-fit:cover"></a>'; }).join("") + "</div>" : "") +
-      "<div class='small'>الموقع: <b>" + [req_.address.governorate, req_.address.city, req_.address.area, req_.address.street, req_.address.building].filter(Boolean).join(" - ") + "</b></div>" +
-      "<div class='small'>العميل: <b>" + ((req_.customerId && req_.customerId.name) || "") + '</b> • <span dir="ltr">' + ((req_.customerId && req_.customerId.phone) || "") + "</span></div>" +
-      "<div class='small'>الموعد: " + new Date(req_.preferredTime.date).toLocaleDateString("ar-EG") + " (" + req_.preferredTime.timeFrom + "-" + req_.preferredTime.timeTo + ")</div>" +
-      "<div class='alert alert-info small mt-2 mb-0'>قيمة الكشف <b>" + req_.inspectionFee + " ج.م</b> محجوزة عند المنصة وتتحول لمحفظتك — والاتفاق على الإجمالي بعد الفحص</div>" +
-      '<div class="d-flex gap-2 mt-2"><a class="btn btn-sm btn-outline-primary" href="tel:' + ((req_.customerId && req_.customerId.phone) || "") + '"><i class="fa-solid fa-phone"></i> اتصال بالعميل</a>' +
-      '<a class="btn btn-sm btn-outline-primary" href="../customer/tracking.html?id=' + req_.id + '">محادثة فورية</a></div></div>';
+      "<h5 class='fw-bold mt-2'>" + esc((req_.serviceId && req_.serviceId.name) || "") + "</h5>" +
+      "<p>" + esc(req_.description) + "</p>" +
+      (req_.images && req_.images.length ? "<div class='mb-2'>صور العميل:<br>" + req_.images.map(function (im) { return '<a target="_blank" href="' + esc(Mnjz.imgUrl(im)) + '"><img src="' + esc(Mnjz.imgUrl(im)) + '" width="90" height="90" class="rounded border m-1" style="object-fit:cover"></a>'; }).join("") + "</div>" : "") +
+      "<div class='small'>الموقع: <b>" + [req_.address.governorate, req_.address.city, req_.address.area, req_.address.street, req_.address.building].filter(Boolean).map(esc).join(" - ") + "</b></div>" +
+      "<div class='small'>العميل: <b>" + esc((req_.customerId && req_.customerId.name) || "") + '</b> • <span dir="ltr">' + esc((req_.customerId && req_.customerId.phone) || "") + "</span></div>" +
+      "<div class='small'>الموعد: " + esc(new Date(req_.preferredTime.date).toLocaleDateString("ar-EG")) + " (" + esc(req_.preferredTime.timeFrom) + "-" + esc(req_.preferredTime.timeTo) + ")</div>" +
+      "<div class='alert alert-info small mt-2 mb-0'>قيمة الكشف <b>" + esc(req_.inspectionFee) + " ج.م</b> محجوزة عند المنصة وتتحول لمحفظتك — والاتفاق على الإجمالي بعد الفحص</div>" +
+      '<div class="d-flex gap-2 mt-2"><a class="btn btn-sm btn-outline-primary" href="tel:' + esc((req_.customerId && req_.customerId.phone) || "") + '"><i class="fa-solid fa-phone"></i> اتصال بالعميل</a>' +
+      '<a class="btn btn-sm btn-outline-primary" href="../customer/tracking?id=' + encodeURIComponent(req_.id || req_._id) + '">محادثة فورية</a></div></div>';
     renderFlow();
     renderActions();
     renderPayBox();
-  }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; });
+    renderRate();
+  }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; });
 
   function renderFlow() {
     if (FLOW.indexOf(req_.status) < 0) return;
@@ -94,32 +96,32 @@
     // الكشف إجباري محفظة مقدمًا لكل الطلبات
     {
       const ist = { unpaid: "العميل لسه مدفعش الكشف", awaiting_confirm: "إيصال كشف بانتظار تأكيد المنصة", held: "الكشف محجوز ✓ تقدر تقبل وانت مطمن", released: "الكشف اتحوّلك كاملًا ✓", refunded: "الكشف اترد للعميل" }[req_.inspectionPaymentStatus] || req_.inspectionPaymentStatus;
-      h += "<div class='alert " + (req_.inspectionPaymentStatus === "held" || req_.inspectionPaymentStatus === "released" ? "alert-success" : "alert-warning") + " small mb-2'>🔍 الكشف " + req_.inspectionFee + " ج.م: <b>" + ist + "</b></div>";
+      h += "<div class='alert " + (req_.inspectionPaymentStatus === "held" || req_.inspectionPaymentStatus === "released" ? "alert-success" : "alert-warning") + " small mb-2'>🔍 الكشف " + esc(req_.inspectionFee) + " ج.م: <b>" + esc(ist) + "</b></div>";
     }
     if (req_.priceStatus === "none" && req_.status === "ARRIVED") {
       h += (req_.arrivalStatus === "pending" ? "<div class='alert alert-info small mb-2'>⏳ اعرض السعر بعد تأكيد العميل لوصولك (أو التأكيد التلقائي).</div>" : "") +
         "<div class='small text-muted mb-2'>بعد المعاينة اعرض السعر النهائي. بدون عمولة في مرحلة الإطلاق — المبلغ كامل لك.</div>" +
         "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='مثال: 850'><button class='btn btn-primary' id='priceBtn'>إرسال العرض</button></div>";
     } else if (req_.priceStatus === "offered" && req_.lastOfferBy === "customer") {
-      h += "<div class='alert alert-info small mb-2'>العميل بيفاصل: <b>" + req_.agreedPrice + " ج.م</b> (لك " + req_.providerPayout + " كاملة بدون عمولة)" + (req_.priceChangeReason ? "<br>ملاحظته: " + req_.priceChangeReason : "") + "</div>" +
+      h += "<div class='alert alert-info small mb-2'>العميل بيفاصل: <b>" + esc(req_.agreedPrice) + " ج.م</b> (لك " + esc(req_.providerPayout) + " كاملة بدون عمولة)" + (req_.priceChangeReason ? "<br>ملاحظته: " + esc(req_.priceChangeReason) : "") + "</div>" +
         "<div class='d-flex gap-2 flex-wrap mb-2'><button class='btn btn-sm btn-success' id='cntAccept'>أقبل عرضه ✓</button><button class='btn btn-sm btn-outline-danger' id='cntReject'>أرفض</button></div>" +
         "<div class='small text-muted mb-1'>أو فاصل بسعر جديد (اذكر السبب):</div>" +
         "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='سعرك الجديد'><button class='btn btn-warning' id='priceBtn'>فاصل تاني 🛒</button></div>" +
         "<input id='priceReason' class='form-control form-control-sm mb-2' placeholder='سبب السعر ده (يظهر للعميل) *'>";
     } else if (req_.priceStatus === "offered") {
-      h += "<div class='alert alert-warning small mb-0'>عرضت " + req_.agreedPrice + " ج.م — بانتظار رد العميل (المبلغ كامل لك بدون عمولة)</div>";
+      h += "<div class='alert alert-warning small mb-0'>عرضت " + esc(req_.agreedPrice) + " ج.م — بانتظار رد العميل (المبلغ كامل لك بدون عمولة)</div>";
     } else if (req_.priceStatus === "accepted") {
-      h += "<div class='alert alert-success small mb-1'>اتفقتم على " + req_.agreedPrice + " ج.م (لك " + req_.providerPayout + ")</div>";
+      h += "<div class='alert alert-success small mb-1'>اتفقتم على " + esc(req_.agreedPrice) + " ج.م (لك " + esc(req_.providerPayout) + ")</div>";
       if (req_.status === "ARRIVED") h += "<div class='small text-muted mb-1'>اكتشفت شغل زيادة؟ عدّل السعر بسبب موثق (هيلغي أي حجز قديم):</div>" +
         "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='السعر الجديد'><button class='btn btn-warning' id='priceBtn'>تعديل السعر</button></div>" +
         "<input id='priceReason' class='form-control form-control-sm mb-2' placeholder='ليه غيرت السعر؟ (مثال: محتاج قطعة غيار إضافية) *'>";
       if (req_.paymentMethod === "wallet") {
         const ps = { unpaid: "العميل لسه محولش", awaiting_confirm: "إيصال بانتظار تأكيد المنصة", held: "المبلغ محجوز ✓ تقدر تبدأ", released: "اتحولك ✓", refunded: "اترد للعميل" }[req_.paymentStatus] || req_.paymentStatus;
-        h += "<div class='small'>حالة المبلغ: <b>" + ps + "</b></div>";
-        if (req_.paymentReceipt) h += "<div class='small'><a target='_blank' href='" + Mnjz.imgUrl(req_.paymentReceipt) + "'>عرض الإيصال 📷</a></div>";
+        h += "<div class='small'>حالة المبلغ: <b>" + esc(ps) + "</b></div>";
+        if (req_.paymentReceipt) h += "<div class='small'><a target='_blank' href='" + esc(Mnjz.imgUrl(req_.paymentReceipt)) + "'>عرض الإيصال 📷</a></div>";
       }
     } else if (req_.priceStatus === "rejected") {
-      h += "<div class='alert alert-danger small mb-1'>العميل رفض " + req_.agreedPrice + " ج.م" + (req_.priceRejectionReason ? " — " + req_.priceRejectionReason : "") + "</div>";
+      h += "<div class='alert alert-danger small mb-1'>العميل رفض " + esc(req_.agreedPrice) + " ج.م" + (req_.priceRejectionReason ? " — " + esc(req_.priceRejectionReason) : "") + "</div>";
       if (req_.status === "ARRIVED") h += "<div class='input-group'><input id='priceIn' type='number' min='1' class='form-control' placeholder='عرض جديد'><button class='btn btn-primary' id='priceBtn'>إرسال عرض جديد</button></div>" +
         "<input id='priceReason' class='form-control form-control-sm mt-2' placeholder='سبب تعديل السعر (يظهر للعميل)'>";
     } else {
@@ -147,6 +149,42 @@
       try { await ApiService.providerRespondPrice(req_._id, false, r); toast("تم الرفض"); location.reload(); }
       catch (e) { toast(e.message, "error"); }
     };
+  }
+  // تقييم الفني → العميل (بعد بدء الشغل، مرة واحدة لكل طلب)
+  async function renderRate() {
+    const box = document.getElementById("rateBox");
+    if (!box) return;
+    if (!["STARTED", "COMPLETED", "RATED"].includes(req_.status)) { box.innerHTML = ""; return; }
+    let existing = null;
+    try {
+      const r = await ApiService.getRequestReviews(req_._id);
+      existing = (((r.data || {}).reviews) || []).find(function (x) { return x.direction === "provider_to_customer"; }) || null;
+    } catch (e) {}
+    if (existing) {
+      const rr = Math.max(0, Math.min(5, Number(existing.rating) || 0));
+      box.innerHTML = '<div class="monjaz-card"><h6 class="fw-bold">⭐ تقييمك للعميل</h6><div class="text-warning fw-bold fs-5">' + "★".repeat(rr) + "☆".repeat(5 - rr) + '</div><p class="small mb-0">' + esc(existing.comment || "") + "</p></div>";
+      return;
+    }
+    box.innerHTML = '<div class="monjaz-card"><h6 class="fw-bold">⭐ قيّم العميل</h6>' +
+      '<p class="small text-muted mb-2">تقييمك للعميل سري ولا يراه إلا الإدارة — بيساعد المنصة تحافظ على جودة الجميع.</p>' +
+      '<div class="d-flex gap-1 mb-2" id="rateStars">' + [1,2,3,4,5].map(function (n) { return '<button type="button" class="btn btn-sm btn-outline-warning rate-star" data-v="' + n + '" style="font-size:20px;line-height:1">★</button>'; }).join("") + "</div>" +
+      '<textarea id="rateComment" class="form-control mb-2" rows="2" maxlength="500" placeholder="كلمة عن العميل (التزامه بالموعد، التعامل، الوضوح...) اختياري"></textarea>' +
+      '<button id="rateSubmit" class="btn btn-primary w-100">إرسال تقييم العميل</button></div>';
+    let chosen = 0;
+    const starBtns = [...box.querySelectorAll(".rate-star")];
+    function paint() { starBtns.forEach(function (b) { b.classList.toggle("btn-warning", Number(b.dataset.v) <= chosen); b.classList.toggle("btn-outline-warning", Number(b.dataset.v) > chosen); }); }
+    starBtns.forEach(function (b) { b.addEventListener("click", function () { chosen = Number(b.dataset.v); paint(); }); });
+    document.getElementById("rateSubmit").addEventListener("click", async function () {
+      if (!chosen) { toast("اختار عدد النجوم أولًا", "error"); return; }
+      const btn = this;
+      setLoading(btn, true, "جاري الإرسال...");
+      try {
+        await ApiService.providerRate(req_._id, chosen, document.getElementById("rateComment").value.trim());
+        toast("شكرًا لك! تم تسجيل تقييمك ✓");
+        location.reload();
+      } catch (e) { toast(e.message, "error"); }
+      finally { setLoading(btn, false); }
+    });
   }
   function renderActions() {
     const box = document.getElementById("actions");
@@ -232,5 +270,5 @@
   };
 })();
 </script>
-</body>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F4C3F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مُنجَز"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
 </html>

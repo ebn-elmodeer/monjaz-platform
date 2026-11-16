@@ -4,8 +4,12 @@ const reviewSchema = new mongoose.Schema({
   requestId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'ServiceRequest',
-    required: [true, 'Request ID is required'],
-    unique: true
+    required: [true, 'Request ID is required']
+  },
+  direction: {
+    type: String,
+    enum: ['customer_to_provider', 'provider_to_customer'],
+    default: 'customer_to_provider'
   },
   customerId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -51,6 +55,7 @@ const reviewSchema = new mongoose.Schema({
 
 reviewSchema.index({ providerId: 1 });
 reviewSchema.index({ customerId: 1 });
+reviewSchema.index({ requestId: 1, direction: 1 }, { unique: true });
 
 reviewSchema.virtual('id').get(function() {
   return this._id.toHexString();

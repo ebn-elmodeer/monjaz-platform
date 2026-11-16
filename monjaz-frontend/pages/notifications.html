@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../assets/css/style.css?v=3">
+<link rel="stylesheet" href="../assets/css/style.css?v=10">
 <link rel="icon" type="image/svg+xml" href="../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -16,11 +16,11 @@
 <div class="container py-4"><div class="mx-auto" style="max-width:700px">
 <h4 class="fw-bold mb-3"><i class="fa-solid fa-bell text-primary"></i> التنبيهات</h4>
 <div id="list"></div></div></div>
-<script src="../assets/js/config.js?v=3"></script>
-<script src="../assets/js/api.js?v=3"></script>
-<script src="../assets/js/auth.js?v=3"></script>
+<script src="../assets/js/config.js?v=10"></script>
+<script src="../assets/js/api.js?v=10"></script>
+<script src="../assets/js/auth.js?v=10"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../assets/js/realtime.js?v=3"></script>
+<script src="../assets/js/realtime.js?v=10"></script>
 <script>
 (function () {
   AuthManager.requireAuth(["customer", "provider", "admin"]);
@@ -30,16 +30,16 @@
     try {
       const arr = (await ApiService.getNotifications({ limit: 30 })).data.notifications || [];
       list.innerHTML = arr.length ? arr.map(function (n) {
-        return '<div class="monjaz-card mb-2" ' + (n.isRead ? "" : 'style="border-right:4px solid var(--primary)"') + '><b>' + n.title + '</b><div class="small">' + n.message + '</div><div class="small text-muted">' + new Date(n.createdAt).toLocaleString("ar-EG") + "</div>" +
-          (n.relatedRequestId ? '<a class="btn btn-sm btn-outline-primary mt-1" href="customer/tracking.html?id=' + (n.relatedRequestId._id || n.relatedRequestId) + '">فتح الطلب المرتبط ←</a>' : "") +
-          (!n.isRead ? '<button class="btn btn-sm btn-link mt-1" onclick="read1(\'' + n._id + "')\">تعيين كمقروء</button>" : "") + "</div>";
+        return '<div class="monjaz-card mb-2" ' + (n.isRead ? "" : 'style="border-right:4px solid var(--primary)"') + '><b>' + esc(n.title) + '</b><div class="small">' + esc(n.message) + '</div><div class="small text-muted">' + esc(new Date(n.createdAt).toLocaleString("ar-EG")) + "</div>" +
+          (n.relatedRequestId ? '<a class="btn btn-sm btn-outline-primary mt-1" href="customer/tracking?id=' + encodeURIComponent(n.relatedRequestId._id || n.relatedRequestId) + '">فتح الطلب المرتبط ←</a>' : "") +
+          (!n.isRead ? '<button class="btn btn-sm btn-link mt-1" onclick="read1(\'' + esc(n._id) + "')\">تعيين كمقروء</button>" : "") + "</div>";
       }).join("") : '<div class="alert alert-light border text-center">لا توجد تنبيهات.</div>';
-    } catch (e) { list.innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; }
+    } catch (e) { list.innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; }
   }
   window.read1 = async function (id) { await ApiService.markNotificationRead(id); load(); };
   document.getElementById("all").onclick = async () => { await ApiService.markAllNotificationsRead(); toast("تم تعيين الكل كمقروء"); load(); };
   load();
 })();
 </script>
-</body>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F4C3F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مُنجَز"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
 </html>

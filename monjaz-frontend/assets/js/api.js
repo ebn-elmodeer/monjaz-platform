@@ -4,6 +4,8 @@
   const __fetch = window.fetch.bind(window);
   window.fetch = function (url, opts) {
     opts = opts || {};
+    // إرسال الكوكيز (جلسة httpOnly) مع كل طلب — أساس المصادقة الآمنة
+    opts.credentials = opts.credentials || "include";
     const ctrl = new AbortController();
     const timer = setTimeout(function () { ctrl.abort(); }, 15000);
     opts.signal = ctrl.signal;
@@ -20,7 +22,7 @@
   const base = () => CONFIG.API_BASE_URL;
 
   function token() {
-    return localStorage.getItem(CONFIG.TOKEN_KEY);
+    return localStorage.getItem(CONFIG.TOKEN_KEY) || sessionStorage.getItem(CONFIG.TOKEN_KEY);
   }
 
   function authHeaders(isJson = true) {
@@ -55,13 +57,21 @@
 
   function imgUrl(path) {
     if (!path) return "";
-    if (/^https?:\/\//i.test(path) || path.startsWith("data:")) return path;
+    if (/^https?:\/\//i.test(path)) return path;
+    // نسمح فقط بصور data URI — ممنوع أي نوع محتوى تاني
+    if (/^data:image\/(png|jpe?g|webp|gif|svg\+xml);/i.test(path)) return path;
+    if (path.startsWith("data:")) return "";
     return CONFIG.SERVER_URL + path;
   }
 
-  function shortId(id) {
-    if (!id) return "—";
-    const s = String(id);
+  function shortId(idOrReq) {
+    if (!idOrReq) return "—";
+    if (typeof idOrReq === "object") {
+      if (idOrReq.orderNumber) return idOrReq.orderNumber;
+      idOrReq = idOrReq._id || idOrReq.id;
+      if (!idOrReq) return "—";
+    }
+    const s = String(idOrReq);
     return "#MNZ-" + s.slice(-6).toUpperCase();
   }
 
@@ -156,6 +166,9 @@
       return fetch(base() + "/services/" + id, { headers: authHeaders(false) }).then(parse);
     },
 
+    getGeo() {
+      return fetch(base() + "/geo", { headers: authHeaders(false) }).then(parse);
+    },
     /* ---------- Providers (public search — endpoint مضاف للباك أند) ---------- */
     searchProviders(q = {}) {
       return fetch(base() + "/providers" + qs(q), { headers: authHeaders(false) }).then(parse);
@@ -212,8 +225,8 @@
     },
 
     /* ---------- Requests ---------- */
-    // الباك أند يستقبل multipart: providerId, serviceId, description, address(JSON string), preferredTime(JSON string), images[] — الدفع محفظة فقط (الأولوية المستعجلة للمشتركين تلقائيًا)
-    createRequest({ providerId, serviceId, description, address, preferredTime, imageFiles = [] }) {
+    // الباك أند يستقبل multipart: providerId, serviceId, description, address(JSON string), preferredTime(JSON string), images[], couponCode? — الدفع محفظة فقط (الأولوية المستعجلة للمشتركين تلقائيًا)
+    createRequest({ providerId, serviceId, description, address, preferredTime, imageFiles = [], couponCode }) {
       const fd = new FormData();
       fd.append("providerId", providerId);
       fd.append("serviceId", serviceId);
@@ -221,9 +234,21 @@
       fd.append("address", JSON.stringify(address));
       fd.append("preferredTime", JSON.stringify(preferredTime));
       fd.append("paymentMethod", "wallet");
+      if (couponCode) fd.append("couponCode", couponCode);
       (imageFiles || []).slice(0, 3).forEach((f) => fd.append("images", f));
       return fetch(base() + "/requests", {
         method: "POST", headers: authHeaders(false), body: fd,
+      }).then(parse);
+    },
+    getProviderSlots(providerId, date) {
+      return fetch(base() + "/providers/" + providerId + "/slots" + qs({ date }), { headers: authHeaders(false) }).then(parse);
+    },
+    getMySchedule() {
+      return fetch(base() + "/providers/me/schedule", { headers: authHeaders(false) }).then(parse);
+    },
+    setMySchedule(schedule) {
+      return fetch(base() + "/providers/me/schedule", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ schedule }),
       }).then(parse);
     },
     getMyRequests(q = {}) {
@@ -524,6 +549,49 @@
     adminPermanentDeleteService(id) {
       return fetch(base() + "/services/" + id + "/permanent", {
         method: "DELETE", headers: authHeaders(false),
+      }).then(parse);
+    },
+    /* ---------- Coupons / Disputes / Cross-ratings ---------- */
+    checkCoupon(providerId, couponCode) {
+      return fetch(base() + "/requests/check-coupon", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify({ providerId, couponCode }),
+      }).then(parse);
+    },
+    providerRate(id, rating, comment) {
+      return fetch(base() + "/requests/" + id + "/provider-rate", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify({ rating: Number(rating), comment: comment || "" }),
+      }).then(parse);
+    },
+    getRequestReviews(id) {
+      return fetch(base() + "/requests/" + id + "/reviews", { headers: authHeaders(false) }).then(parse);
+    },
+    openDispute(id, reason, details) {
+      return fetch(base() + "/requests/" + id + "/dispute", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify({ reason, details }),
+      }).then(parse);
+    },
+    getDispute(id) {
+      return fetch(base() + "/requests/" + id + "/dispute", { headers: authHeaders(false) }).then(parse);
+    },
+    adminListDisputes(q = {}) {
+      return fetch(base() + "/admin/disputes" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    adminResolveDispute(id, outcome, note) {
+      return fetch(base() + "/admin/disputes/" + id + "/resolve", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ outcome, note: note || undefined }),
+      }).then(parse);
+    },
+    adminListCoupons() {
+      return fetch(base() + "/admin/coupons", { headers: authHeaders(false) }).then(parse);
+    },
+    adminCreateCoupon(d) {
+      return fetch(base() + "/admin/coupons", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify(d),
+      }).then(parse);
+    },
+    adminToggleCoupon(id, isActive) {
+      return fetch(base() + "/admin/coupons/" + id + "/toggle", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ isActive }),
       }).then(parse);
     },
   };

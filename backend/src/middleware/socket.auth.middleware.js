@@ -1,9 +1,10 @@
 const { verifyToken } = require('../utils/jwt');
+const { extractToken } = require('../utils/cookies');
 const User = require('../models/User');
 
 const socketAuthMiddleware = async (socket, next) => {
   try {
-    const token = socket.handshake.auth.token || socket.handshake.query.token;
+    const token = extractToken(socket.request) || socket.handshake.auth.token || socket.handshake.query.token;
     
     if (!token) {
       return next(new Error('يجب تسجيل الدخول أولاً'));

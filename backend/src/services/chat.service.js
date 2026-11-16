@@ -56,6 +56,9 @@ const getConversationById = async (conversationId, userId) => {
 
 const getUserConversations = async (userId, query = {}) => {
   const { page = 1, limit = 20 } = query;
+  const { clampLimit, clampPage } = require('../utils/security');
+  const safeLimit = clampLimit(limit, 20);
+  const safePage = clampPage(page);
   const filter = {
     $or: [
       { customerId: userId },
@@ -63,7 +66,7 @@ const getUserConversations = async (userId, query = {}) => {
     ]
   };
   
-  const skip = (page - 1) * limit;
+  const skip = (safePage - 1) * safeLimit;
   
   const [conversations, total] = await Promise.all([
     Conversation.find(filter)
@@ -79,23 +82,26 @@ const getUserConversations = async (userId, query = {}) => {
       })
       .sort({ updatedAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit)),
+      .limit(safeLimit),
     Conversation.countDocuments(filter)
   ]);
   
   return {
     conversations,
     pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: safePage,
+      limit: safeLimit,
       total,
-      pages: Math.ceil(total / limit)
+      pages: Math.ceil(total / safeLimit)
     }
   };
 };
 
 const getMessages = async (conversationId, userId, query = {}) => {
   const { page = 1, limit = 50 } = query;
+  const { clampLimit, clampPage } = require('../utils/security');
+  const safeLimit = clampLimit(limit, 50);
+  const safePage = clampPage(page);
   
   // Verify conversation exists and user is participant
   const conversation = await Conversation.findById(conversationId);
@@ -110,24 +116,24 @@ const getMessages = async (conversationId, userId, query = {}) => {
     throw new Error('ليس لديك صلاحية للوصول لهذه المحادثة');
   }
   
-  const skip = (page - 1) * limit;
+  const skip = (safePage - 1) * safeLimit;
   
   const [messages, total] = await Promise.all([
     Message.find({ conversationId })
       .populate('senderId', 'name role')
       .sort({ createdAt: 1 })
       .skip(skip)
-      .limit(parseInt(limit)),
+      .limit(safeLimit),
     Message.countDocuments({ conversationId })
   ]);
   
   return {
     messages,
     pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: safePage,
+      limit: safeLimit,
       total,
-      pages: Math.ceil(total / limit)
+      pages: Math.ceil(total / safeLimit)
     }
   };
 };

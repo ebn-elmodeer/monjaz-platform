@@ -1,0 +1,45 @@
+{
+  "rewrites": [
+    { "source": "/index", "destination": "/index.html" },
+    { "source": "/pages/admin/dashboard", "destination": "/pages/admin/dashboard.html" },
+    { "source": "/pages/auth/forgot-password", "destination": "/pages/auth/forgot-password.html" },
+    { "source": "/pages/auth/login", "destination": "/pages/auth/login.html" },
+    { "source": "/pages/auth/register-customer", "destination": "/pages/auth/register-customer.html" },
+    { "source": "/pages/auth/register-provider", "destination": "/pages/auth/register-provider.html" },
+    { "source": "/pages/auth/verification-pending", "destination": "/pages/auth/verification-pending.html" },
+    { "source": "/pages/chat", "destination": "/pages/chat.html" },
+    { "source": "/pages/customer/compare", "destination": "/pages/customer/compare.html" },
+    { "source": "/pages/customer/home", "destination": "/pages/customer/home.html" },
+    { "source": "/pages/customer/profile", "destination": "/pages/customer/profile.html" },
+    { "source": "/pages/customer/provider-details", "destination": "/pages/customer/provider-details.html" },
+    { "source": "/pages/customer/providers", "destination": "/pages/customer/providers.html" },
+    { "source": "/pages/customer/rating-review", "destination": "/pages/customer/rating-review.html" },
+    { "source": "/pages/customer/request-history", "destination": "/pages/customer/request-history.html" },
+    { "source": "/pages/customer/request-service", "destination": "/pages/customer/request-service.html" },
+    { "source": "/pages/customer/subscribe", "destination": "/pages/customer/subscribe.html" },
+    { "source": "/pages/customer/tracking", "destination": "/pages/customer/tracking.html" },
+    { "source": "/pages/notifications", "destination": "/pages/notifications.html" },
+    { "source": "/pages/privacy", "destination": "/pages/privacy.html" },
+    { "source": "/pages/terms", "destination": "/pages/terms.html" },
+    { "source": "/pages/refund-policy", "destination": "/pages/refund-policy.html" },
+    { "source": "/pages/provider-agreement", "destination": "/pages/provider-agreement.html" },
+    { "source": "/pages/provider/dashboard", "destination": "/pages/provider/dashboard.html" },
+    { "source": "/pages/provider/profile", "destination": "/pages/provider/profile.html" },
+    { "source": "/pages/provider/request-details", "destination": "/pages/provider/request-details.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "geolocation=(self), camera=(), microphone=(), payment=()" },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.socket.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdn.socket.io https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' http://localhost:5000 ws://localhost:5000 https://monjaz-platform.onrender.com wss://monjaz-platform.onrender.com; frame-src https://www.openstreetmap.org; object-src 'none'; frame-ancestors 'DENY'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+        }
+      ]
+    }
+  ]
+}

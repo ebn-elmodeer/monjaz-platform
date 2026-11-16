@@ -6,16 +6,16 @@ const SERVICES_KEY = 'services:active';
 const getAllServices = async (query = {}, options = {}) => {
   const { isActive } = query;
   const filter = {};
-  
-  // Default to active services for public access unless explicitly overridden
-  if (isActive !== undefined) {
+
+  // الـ isActive من الـ query مسموح للأدمن فقط — العامة يرون النشطة دائمًا
+  if (options.includeInactive && isActive !== undefined) {
     filter.isActive = isActive === 'true';
   } else if (!options.includeInactive) {
     filter.isActive = true;
   }
-  
+
   // القائمة العامة النشطة تُطلب مع كل تحميل صفحة — كاش 60 ثانية يمتص التكرار
-  const useCache = !options.includeInactive && isActive === undefined;
+  const useCache = options.includeInactive !== true;
   if (useCache) {
     const hit = cache.get(SERVICES_KEY);
     if (hit) return hit;

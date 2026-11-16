@@ -1,5 +1,7 @@
 const errorMiddleware = (err, req, res, next) => {
-  console.error('Error:', err);
+  // سجل منظم: طابع زمني + المسار + نوع الخطأ (بدون بيانات حساسة)
+  const stamp = new Date().toISOString();
+  console.error(`[${stamp}] ${req.method} ${req.originalUrl} → ${err.name || 'Error'}: ${err.message}`);
 
   if (err.name === 'ValidationError') {
     const messages = Object.values(err.errors).map(e => e.message);
@@ -18,7 +20,8 @@ const errorMiddleware = (err, req, res, next) => {
   }
 
   if (err.code === 11000) {
-    const field = Object.keys(err.keyValue)[0];
+    const keys = err.keyValue ? Object.keys(err.keyValue) : [];
+    const field = keys[0] || 'الحقل';
     return res.status(409).json({
       success: false,
       message: `${field} مستخدم بالفعل`

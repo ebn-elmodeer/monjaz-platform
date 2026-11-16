@@ -36,20 +36,23 @@ const listPublic = async (limit = 12) => {
 };
 
 const adminList = async (query = {}) => {
+  const { clampLimit, clampPage } = require('../utils/security');
   const { page = 1, limit = 20 } = query;
-  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const safeLimit = clampLimit(limit, 20);
+  const safePage = clampPage(page);
+  const skip = (safePage - 1) * safeLimit;
   const [reviews, total] = await Promise.all([
     SiteReview.find({})
       .populate('userId', 'name phone role')
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit))
+      .limit(safeLimit)
       .lean(),
     SiteReview.countDocuments({})
   ]);
   return {
     reviews,
-    pagination: { page: parseInt(page), limit: parseInt(limit), total, pages: Math.ceil(total / parseInt(limit)) || 1 }
+    pagination: { page: safePage, limit: safeLimit, total, pages: Math.ceil(total / safeLimit) || 1 }
   };
 };
 

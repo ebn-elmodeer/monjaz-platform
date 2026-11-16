@@ -2,29 +2,33 @@ const Notification = require('../models/Notification');
 
 const getUserNotifications = async (userId, query = {}) => {
   const { page = 1, limit = 20, isRead } = query;
+  const { clampLimit, clampPage, allowOne } = require('../utils/security');
+  const safeLimit = clampLimit(limit, 20);
+  const safePage = clampPage(page);
   const filter = { userId };
-  
-  if (isRead !== undefined) {
-    filter.isRead = isRead === 'true';
+
+  const safeRead = allowOne(isRead, ['true', 'false']);
+  if (safeRead !== undefined) {
+    filter.isRead = safeRead === 'true';
   }
-  
-  const skip = (page - 1) * limit;
-  
+
+  const skip = (safePage - 1) * safeLimit;
+
   const [notifications, total] = await Promise.all([
     Notification.find(filter)
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit)),
+      .limit(safeLimit),
     Notification.countDocuments(filter)
   ]);
-  
+
   return {
     notifications,
     pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: safePage,
+      limit: safeLimit,
       total,
-      pages: Math.ceil(total / limit)
+      pages: Math.ceil(total / safeLimit)
     }
   };
 };

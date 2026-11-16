@@ -1,16 +1,15 @@
 const { verifyToken } = require('../utils/jwt');
 const User = require('../models/User');
+const { parseCookies } = require('../utils/cookies');
 
 const optionalAuthMiddleware = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
-    
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return next();
-    }
+    // التوكن من كوكيز httpOnly أولاً ثم من الهيدر
+    const cookieToken = parseCookies(req).monjaz_token;
+    const authHeader = req.headers.authorization || '';
+    const headerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
+    const token = cookieToken || headerToken;
 
-    const token = authHeader.split(' ')[1];
-    
     if (!token) {
       return next();
     }

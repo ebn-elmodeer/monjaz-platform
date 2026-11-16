@@ -45,4 +45,6 @@ router.post('/forgot-password', passwordResetRateLimiter, authController.forgotP
 
 router.post('/reset-password', passwordResetRateLimiter, authController.resetPassword);
 
+router.post('/logout', authController.logout);
+
 module.exports = router;

@@ -72,20 +72,27 @@ const getDashboardStats = async () => {
 
 const getUsers = async (query = {}) => {
   const { page = 1, limit = 20, role, status, search } = query;
+  const { clampLimit, clampPage, cleanSearch, escapeRegex, allowOne } = require('../utils/security');
+  const safeLimit = clampLimit(limit, 20);
+  const safePage = clampPage(page);
   const filter = {};
 
-  if (role) filter.role = role;
-  if (status) filter.status = status;
-  if (search) {
+  const safeRole = allowOne(role, ['customer', 'provider', 'admin']);
+  if (safeRole) filter.role = safeRole;
+  const safeStatus = allowOne(status, ['active', 'pending', 'suspended']);
+  if (safeStatus) filter.status = safeStatus;
+  const q = cleanSearch(search);
+  if (q) {
+    const safe = escapeRegex(q);
     filter.$or = [
-      { name: { $regex: search, $options: 'i' } },
-      { phone: { $regex: search, $options: 'i' } },
-      { email: { $regex: search, $options: 'i' } }
+      { name: { $regex: safe, $options: 'i' } },
+      { phone: { $regex: safe, $options: 'i' } },
+      { email: { $regex: safe, $options: 'i' } }
     ];
   }
 
-  const skip = (parseInt(page) - 1) * parseInt(limit);
-  const limitNum = parseInt(limit);
+  const skip = (safePage - 1) * safeLimit;
+  const limitNum = safeLimit;
 
   const [users, total] = await Promise.all([
     User.find(filter)
@@ -99,8 +106,8 @@ const getUsers = async (query = {}) => {
   return {
     users,
     pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: safePage,
+      limit: safeLimit,
       total,
       pages: Math.ceil(total / limitNum)
     }
@@ -124,18 +131,24 @@ const updateUserStatus = async (id, status) => {
 
 const getProviders = async (query = {}) => {
   const { page = 1, limit = 20, verificationStatus, search } = query;
+  const { clampLimit, clampPage, cleanSearch, escapeRegex, allowOne } = require('../utils/security');
+  const safeLimit = clampLimit(limit, 20);
+  const safePage = clampPage(page);
   const filter = {};
 
-  if (verificationStatus) filter.verificationStatus = verificationStatus;
-  if (search) {
+  const safeVerification = allowOne(verificationStatus, ['pending', 'approved', 'rejected']);
+  if (safeVerification) filter.verificationStatus = safeVerification;
+  const q = cleanSearch(search);
+  if (q) {
+    const safe = escapeRegex(q);
     filter.$or = [
-      { name: { $regex: search, $options: 'i' } },
-      { phone: { $regex: search, $options: 'i' } }
+      { name: { $regex: safe, $options: 'i' } },
+      { phone: { $regex: safe, $options: 'i' } }
     ];
   }
 
-  const skip = (parseInt(page) - 1) * parseInt(limit);
-  const limitNum = parseInt(limit);
+  const skip = (safePage - 1) * safeLimit;
+  const limitNum = safeLimit;
 
   const [providers, total] = await Promise.all([
     ProviderProfile.find(filter)
@@ -153,10 +166,10 @@ const getProviders = async (query = {}) => {
   return {
     providers: validProviders,
     pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: safePage,
+      limit: safeLimit,
       total,
-      pages: Math.ceil(total / parseInt(limit))
+      pages: Math.ceil(total / safeLimit)
     }
   };
 };
@@ -220,16 +233,19 @@ const updateProviderVerification = async (id, verificationStatus, extra = {}) =>
 // سجل حضور الفنيين — فلترة باليوم اختياري (YYYY-MM-DD)
 const getAttendance = async (query = {}) => {
   const Attendance = require('../models/Attendance');
+  const { clampLimit, clampPage } = require('../utils/security');
   const { page = 1, limit = 20, day } = query;
+  const safeLimit = clampLimit(limit, 20);
+  const safePage = clampPage(page);
   const filter = {};
   if (day && /^\d{4}-\d{2}-\d{2}$/.test(day)) filter.day = day;
-  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const skip = (safePage - 1) * safeLimit;
   const [records, total, presentToday] = await Promise.all([
     Attendance.find(filter)
       .populate('providerId', 'name phone')
       .sort({ day: -1, createdAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit))
+      .limit(safeLimit)
       .lean(),
     Attendance.countDocuments(filter),
     Attendance.countDocuments({ day: new Date().toISOString().slice(0, 10) })
@@ -237,23 +253,27 @@ const getAttendance = async (query = {}) => {
   return {
     records,
     presentToday,
-    pagination: { page: parseInt(page), limit: parseInt(limit), total, pages: Math.ceil(total / parseInt(limit)) || 1 }
+    pagination: { page: safePage, limit: safeLimit, total, pages: Math.ceil(total / safeLimit) || 1 }
   };
 };
 
 // دفتر المديونية: عمولات الكاش المستحقة على الفنيين
 const getLedger = async (query = {}) => {  const ProviderLedger = require('../models/ProviderLedger');
+  const { clampLimit, clampPage, allowOne } = require('../utils/security');
   const { page = 1, limit = 20, providerId, status } = query;
+  const safeLimit = clampLimit(limit, 20);
+  const safePage = clampPage(page);
   const filter = {};
   if (providerId) filter.providerId = providerId;
-  if (status) filter.status = status;
-  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const safeStatus = allowOne(status, ['pending', 'awaiting_confirm', 'paid']);
+  if (safeStatus) filter.status = safeStatus;
+  const skip = (safePage - 1) * safeLimit;
   const [entries, total, pendingTotal] = await Promise.all([
     ProviderLedger.find(filter)
       .populate('providerId', 'name phone')
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit))
+      .limit(safeLimit)
       .lean(),
     ProviderLedger.countDocuments(filter),
     ProviderLedger.aggregate([
@@ -264,7 +284,7 @@ const getLedger = async (query = {}) => {  const ProviderLedger = require('../mo
   return {
     entries,
     pendingTotal: (pendingTotal[0] && pendingTotal[0].total) || 0,
-    pagination: { page: parseInt(page), limit: parseInt(limit), total, pages: Math.ceil(total / parseInt(limit)) || 1 }
+    pagination: { page: safePage, limit: safeLimit, total, pages: Math.ceil(total / safeLimit) || 1 }
   };
 };
 

@@ -202,7 +202,7 @@ const getRecentReviews = async (req, res) => {
 
 const searchProviders = async (req, res) => {
   try {
-    const result = await providerService.searchProviders(req.query);
+    const result = await providerService.searchProviders(req.query, req.user && req.user.userId);
     res.json({ success: true, data: result });
   } catch (error) {
     console.error('Search providers error:', error);
@@ -341,6 +341,44 @@ const uploadVerificationDocs = async (req, res) => {
   }
 };
 
+const getMySchedule = async (req, res) => {
+  try {
+    const schedule = await require('../services/schedule.service').getMySchedule(req.user.userId);
+    res.json({ success: true, data: { schedule } });
+  } catch (error) {
+    console.error('Get my schedule error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+const setMySchedule = async (req, res) => {
+  try {
+    const schedule = await require('../services/schedule.service').setMySchedule(req.user.userId, req.body.schedule);
+    res.json({ success: true, message: 'تم حفظ جدولك', data: { schedule } });
+  } catch (error) {
+    if (error.message.includes('مصفوفة') || error.message.includes('يوم') || error.message.includes('وقت') || error.message.includes('غير')) {
+      return res.status(422).json({ success: false, message: error.message });
+    }
+    console.error('Set my schedule error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+const getProviderSlots = async (req, res) => {
+  try {
+    const { date } = req.query;
+    if (!date) return res.status(422).json({ success: false, message: 'التاريخ مطلوب' });
+    const result = await require('../services/schedule.service').getAvailableSlots(req.params.id, date);
+    res.json({ success: true, data: result });
+  } catch (error) {
+    if (error.message.includes('تاريخ')) {
+      return res.status(422).json({ success: false, message: error.message });
+    }
+    console.error('Get provider slots error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
 module.exports = {
   getProviderById,
   getDashboardStats,
@@ -359,5 +397,8 @@ module.exports = {
   declareDebtPayment,
   checkIn,
   getMyAttendance,
-  uploadVerificationDocs
+  uploadVerificationDocs,
+  getMySchedule,
+  setMySchedule,
+  getProviderSlots
 };

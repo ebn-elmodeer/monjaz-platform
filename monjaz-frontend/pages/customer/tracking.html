@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=3">
+<link rel="stylesheet" href="../../assets/css/style.css?v=10">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script></head>
@@ -15,7 +15,7 @@
 <a href="request-history.html" class="btn btn-sm btn-outline-secondary" data-i18n="tr_my_reqs">← قائمة طلباتي</a></div></nav>
 <div class="container py-4" style="max-width:1100px">
 <div id="freshBox"></div>
-<div id="loader" class="text-center py-5"><div class="spinner-border text-primary"></div><p class="text-muted" data-i18n="tr_loading">جاري تحميل الطلب...</p></div>
+<div id="loader"><div class="monjaz-card mb-2 d-flex gap-2 align-items-center"><div class="skeleton skeleton-avatar"></div><div class="flex-grow-1"><div class="skeleton skeleton-line" style="width:55%"></div><div class="skeleton skeleton-line" style="width:35%"></div></div></div><div class="monjaz-card"><div class="skeleton skeleton-line" style="width:85%"></div><div class="skeleton skeleton-line" style="width:65%"></div><div class="skeleton skeleton-line" style="width:72%"></div><div class="skeleton skeleton-line" style="width:50%"></div></div></div>
 <div id="box" class="d-none">
 <div class="monjaz-card mb-3" style="border-right:4px solid var(--emerald)">
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -43,10 +43,10 @@
 <div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary"></i><div class="small mb-2" data-i18n="tr_support">دعم مُنجَز 24/7 — كلمنا واتساب</div><a id="waSupport" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span data-i18n="tr_wa">واتساب الدعم</span></a></div>
 </div></div>
 </div></div>
-<script src="../../assets/js/config.js?v=3"></script>
-<script src="../../assets/js/api.js?v=3"></script>
-<script src="../../assets/js/auth.js?v=3"></script>
-<script src="../../assets/js/realtime.js?v=3"></script>
+<script src="../../assets/js/config.js?v=10"></script>
+<script src="../../assets/js/api.js?v=10"></script>
+<script src="../../assets/js/auth.js?v=10"></script>
+<script src="../../assets/js/realtime.js?v=10"></script>
 <script>
 (function () {
   const me = AuthManager.requireAuth(["customer", "provider", "admin"]);
@@ -64,12 +64,12 @@
     const x = r.data;
     document.getElementById("loader").classList.add("d-none");
     document.getElementById("box").classList.remove("d-none");
-    document.getElementById("reqNo").innerText = t("tr_req") + Mnjz.shortId(x._id);
+    document.getElementById("reqNo").innerText = t("tr_req") + Mnjz.shortId(x);
     if (x.isUrgent) document.getElementById("reqNo").innerHTML += ' <span class="badge text-bg-warning">⚡ مستعجل</span>';
-    document.getElementById("waSupport").href = CONFIG.waLink(t("tr_wa_q") + Mnjz.shortId(x._id));
+    document.getElementById("waSupport").href = CONFIG.waLink(t("tr_wa_q") + Mnjz.shortId(x));
     document.getElementById("statusLine").innerHTML = statusBadge(x.status);
     if (["PENDING", "ACCEPTED", "ON_THE_WAY", "ARRIVED"].includes(x.status)) document.getElementById("cancelBtn").classList.remove("d-none");
-    if (x.status === "COMPLETED" && x.customerConfirmed) { const rb = document.getElementById("rateBtn"); rb.classList.remove("d-none"); rb.href = "rating-review.html?id=" + x._id; }
+    if (x.status === "COMPLETED" && x.customerConfirmed) { const rb = document.getElementById("rateBtn"); rb.classList.remove("d-none"); rb.href = "rating-review?id=" + x._id; }
     // التأكيد الأول: العميل يؤكد وصول الفني فعلًا
     if (x.status === "ARRIVED" && me.role === "customer" && x.arrivalStatus === "pending") {
       document.getElementById("rejectBox").innerHTML = '<div class="alert alert-info mt-3"><b>' + t("cf_arrive_t") + '</b><br>' + t("cf_arrive_d") + '<br><button class="btn btn-sm btn-success mt-2" id="confirmArriveBtn">' + t("cf_arrive_btn") + '</button></div>';
@@ -92,7 +92,7 @@
       const stState = x.startStatus === "confirmed" ? t("cf_confirmed") : (x.startStatus === "auto" ? t("cf_auto") : (x.startStatus === "pending" ? t("cf_wait") : "—"));
       document.getElementById("rejectBox").innerHTML += '<div class="alert alert-light border small mt-2 mb-0">📍 الوصول: <b>' + arrState + '</b> • 🔧 بدء الشغل: <b>' + stState + '</b></div>';
     }
-    if (x.status === "REJECTED") document.getElementById("rejectBox").innerHTML = '<div class="alert alert-warning mt-3">' + t("tr_rejected") + (x.rejectionReason ? "<br>" + t("tr_reason") + x.rejectionReason : "") + '<br><a class="btn btn-sm btn-primary mt-2" href="providers.html">' + t("tr_other") + '</a> <a class="btn btn-sm btn-outline-secondary mt-2" href="request-history.html">' + t("tr_history") + "</a></div>";
+    if (x.status === "REJECTED") document.getElementById("rejectBox").innerHTML = '<div class="alert alert-warning mt-3">' + t("tr_rejected") + (x.rejectionReason ? "<br>" + t("tr_reason") + esc(x.rejectionReason) : "") + '<br><a class="btn btn-sm btn-primary mt-2" href="providers.html">' + t("tr_other") + '</a> <a class="btn btn-sm btn-outline-secondary mt-2" href="request-history.html">' + t("tr_history") + "</a></div>";
     const idx = STEPS.indexOf(x.status);
     const pct = idx >= 0 ? Math.round(((idx + 1) / STEPS.length) * 100) : 0;
     document.getElementById("timeline").innerHTML = STEPS.map(function (s, i) {
@@ -101,13 +101,13 @@
     }).join("") + '<div class="small text-muted mt-2">' + t("tr_progress") + pct + '%</div>';
     const prov = x.providerId || {};
     document.getElementById("techCard").innerHTML = '<div class="d-flex gap-2 align-items-center">' + avatarHtml(prov.name, null) +
-      "<div><b>" + (prov.name || "") + '</b><br><span class="small text-muted" dir="ltr">' + (prov.phone || "") + "</span></div>" +
-      (prov.phone ? '<a class="btn btn-sm btn-outline-primary ms-auto" href="tel:' + prov.phone + '"><i class="fa-solid fa-phone"></i> ' + t("tr_call") + "</a>" : "") + "</div>";
-    document.getElementById("details").innerHTML = t("tr_svc") + "<b>" + Mnjz.svcName(x.serviceId) + "</b><br>" + t("tr_desc") + x.description +
-      "<br>" + t("tr_addr") + [x.address.governorate, x.address.city, x.address.area, x.address.street, x.address.building].filter(Boolean).join(" - ") +
-      "<br>" + t("tr_time") + new Date(x.preferredTime.date).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US") + " (" + x.preferredTime.timeFrom + "-" + x.preferredTime.timeTo + ")" +
-      "<br>" + t("tr_fee") + "<b>" + x.inspectionFee + " " + t("tr_cash") + "</b>" +
-      (x.images && x.images.length ? "<br>" + x.images.map(function (im) { return '<img src="' + Mnjz.imgUrl(im) + '" width="80" height="80" class="rounded border m-1" style="object-fit:cover">'; }).join("") : "");
+      "<div><b>" + esc(prov.name || "") + '</b><br><span class="small text-muted" dir="ltr">' + esc(prov.phone || "") + "</span></div>" +
+      (prov.phone ? '<a class="btn btn-sm btn-outline-primary ms-auto" href="tel:' + encodeURIComponent(prov.phone) + '"><i class="fa-solid fa-phone"></i> ' + t("tr_call") + "</a>" : "") + "</div>";
+    document.getElementById("details").innerHTML = t("tr_svc") + "<b>" + esc(Mnjz.svcName(x.serviceId)) + "</b><br>" + t("tr_desc") + esc(x.description) +
+      "<br>" + t("tr_addr") + [x.address.governorate, x.address.city, x.address.area, x.address.street, x.address.building].filter(Boolean).map(esc).join(" - ") +
+      "<br>" + t("tr_time") + esc(new Date(x.preferredTime.date).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US") + " (" + (x.preferredTime.timeFrom || "") + "-" + (x.preferredTime.timeTo || "") + ")") +
+      "<br>" + t("tr_fee") + "<b>" + esc(x.inspectionFee) + " " + t("tr_cash") + "</b>" +
+      (x.images && x.images.length ? "<br>" + x.images.map(function (im) { return '<img src="' + esc(Mnjz.imgUrl(im)) + '" width="80" height="80" class="rounded border m-1" style="object-fit:cover">'; }).join("") : "");
     // سياسة الإلغاء حسب حركة الفني: لسه متحركش = مجاني — اتحرك (طريق/وصل) = 10ج للمنصة من المبلغ المحجوز
     const lateCancel = ["ON_THE_WAY", "ARRIVED"].includes(x.status);
     renderPay(x);
@@ -123,8 +123,8 @@
       conversationId = c.data._id;
       return ApiService.getMessages(conversationId);
     }).then(function (m) { renderMsgs(m.data.messages || []); initSocket(); })
-    .catch(function (e) { document.getElementById("msgs").innerHTML = '<span class="text-muted small">' + t("tr_chat_err") + e.message + "</span>"; });
-  }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; });
+    .catch(function (e) { document.getElementById("msgs").innerHTML = '<span class="text-muted small">' + t("tr_chat_err") + esc(e.message) + "</span>"; });
+  }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; });
 
   function renderPay(x) {
     const box = document.getElementById("payBox");
@@ -133,48 +133,51 @@
     let h = "";
     // تنبيه صريح: الفني مش هيقبل قبل دفع الكشف
     if (isCust && x.status === "PENDING" && x.inspectionPaymentStatus === "unpaid") {
-      h += "<div class='alert alert-warning fw-bold'>⚠️ خطوة إجبارية أولًا: ادفع رسوم الكشف " + x.inspectionFee + " " + EG + " على محفظة المنصة <b dir='ltr'>" + CONFIG.PLATFORM_WALLET + "</b> وارفع الإيصال تحت — الفني لا يستطيع قبول طلبك قبل حجز الكشف.</div>";
+      h += "<div class='alert alert-warning fw-bold'>⚠️ خطوة إجبارية أولًا: ادفع رسوم الكشف " + esc(x.inspectionFee) + " " + EG + " على محفظة المنصة <b dir='ltr'>" + esc(CONFIG.PLATFORM_WALLET) + "</b> وارفع الإيصال تحت — الفني لا يستطيع قبول طلبك قبل حجز الكشف.</div>";
     }
     h += "<h6 class='fw-bold'>" + t("tr_pay_t") + "</h6>";
     h += "<div class='small'>" + t("tr_method") + "<b>" + (x.paymentMethod === "wallet" ? t("tr_wallet") : t("tr_cash_m")) + "</b></div>";
     // الكشف إجباري محفظة للمنصة مقدمًا — لكل الطلبات (+ رسم الاستعجال لو مستعجل)
     {
-      const ist = { unpaid: t("tr_insp_unpaid"), awaiting_confirm: t("tr_insp_wait"), held: t("tr_insp_held"), released: t("tr_insp_rel"), refunded: t("tr_insp_ref") }[x.inspectionPaymentStatus] || x.inspectionPaymentStatus;
-      h += "<div class='alert alert-light border small mt-2 mb-2'>💰 " + t("tr_insp_t") + " <b>" + x.inspectionFee + " " + EG + "</b>" + (x.isUrgent ? " + ⚡ <b>" + t("cf_urgent_sub") + "</b>" : "") + " " + t("tr_insp_pre") + " <b>" + ist + "</b>" +
-        (x.inspectionReceipt ? " <a target='_blank' href='" + Mnjz.imgUrl(x.inspectionReceipt) + "'>" + t("tr_receipt") + "</a>" : "") + "</div>";
-      if (x.cancelFee > 0) h += "<div class='alert alert-warning small mt-2 mb-2'>" + t("cf_fee_applied") + " <b>" + x.cancelFee + " " + EG + "</b></div>";
+      const ist = { unpaid: t("tr_insp_unpaid"), awaiting_confirm: t("tr_insp_wait"), held: t("tr_insp_held"), released: t("tr_insp_rel"), refunded: t("tr_insp_ref") }[x.inspectionPaymentStatus] || esc(x.inspectionPaymentStatus);
+      h += "<div class='alert alert-light border small mt-2 mb-2'>💰 " + t("tr_insp_t") + " <b>" + esc(x.inspectionFee) + " " + EG + "</b>" + (x.isUrgent ? " + ⚡ <b>" + t("cf_urgent_sub") + "</b>" : "") + " " + t("tr_insp_pre") + " <b>" + esc(ist) + "</b>" +
+        (x.inspectionReceipt ? " <a target='_blank' href='" + esc(Mnjz.imgUrl(x.inspectionReceipt)) + "'>" + t("tr_receipt") + "</a>" : "") + "</div>";
+      if (x.cancelFee > 0) h += "<div class='alert alert-warning small mt-2 mb-2'>" + t("cf_fee_applied") + " <b>" + esc(x.cancelFee) + " " + EG + "</b></div>";
       if (isCust && x.inspectionPaymentStatus === "unpaid" && ["PENDING", "ACCEPTED", "ON_THE_WAY"].includes(x.status)) {
-        h += "<div class='small text-muted'>" + t("tr_insp_how") + " <b dir='ltr'>" + CONFIG.PLATFORM_WALLET + "</b> " + t("tr_insp_then") + "</div>" +
+        h += "<div class='small text-muted'>" + t("tr_insp_how") + " <b dir='ltr'>" + esc(CONFIG.PLATFORM_WALLET) + "</b> " + t("tr_insp_then") + "</div>" +
           "<div class='input-group mt-2 mb-2'><input id='inspIn' type='file' class='form-control' accept='image/*'><button class='btn btn-primary btn-sm' id='inspBtn'>" + t("tr_insp_btn") + "</button></div>";
       }
     }
     if (x.priceStatus === "none") {
       h += "<div class='small text-muted'>" + t("tr_price_none") + "</div>";
     } else if (x.priceStatus === "offered" && x.lastOfferBy === "customer") {
-      h += "<div class='alert alert-info small mt-2 mb-2'>" + t("tr_your_offer") + " <b>" + x.agreedPrice + " " + EG + "</b> " + t("tr_waiting") + (x.priceChangeReason ? "<br>" + t("tr_your_note") + x.priceChangeReason : "") + "</div>";
+      h += "<div class='alert alert-info small mt-2 mb-2'>" + t("tr_your_offer") + " <b>" + esc(x.agreedPrice) + " " + EG + "</b> " + t("tr_waiting") + (x.priceChangeReason ? "<br>" + t("tr_your_note") + esc(x.priceChangeReason) : "") + "</div>";
     } else if (x.priceStatus === "offered") {
-      h += "<div class='alert alert-warning small mt-2 mb-2'>" + t("tr_offered") + " <b>" + x.agreedPrice + " " + EG + "</b> (" + t("tr_fee_of") + " " + x.platformFee + " " + EG + ")" + (x.priceChangeReason ? "<br>" + t("tr_change_r") + " <b>" + x.priceChangeReason + "</b>" : "") + "</div>";
+      h += "<div class='alert alert-warning small mt-2 mb-2'>" + t("tr_offered") + " <b>" + esc(x.agreedPrice) + " " + EG + "</b> (" + t("tr_fee_of") + " " + esc(x.platformFee) + " " + EG + ")" + (x.priceChangeReason ? "<br>" + t("tr_change_r") + " <b>" + esc(x.priceChangeReason) + "</b>" : "") + "</div>";
       if (isCust) h += "<div class='d-flex gap-2 flex-wrap'><button class='btn btn-sm btn-primary' id='payAccept'>" + t("tr_accept") + "</button><button class='btn btn-sm btn-outline-danger' id='payReject'>" + t("tr_reject") + "</button></div>" +
         "<div class='input-group mt-2'><input id='counterIn' type='number' min='1' class='form-control' placeholder='" + t("tr_counter_ph") + "'><input id='counterNote' class='form-control' placeholder='" + t("tr_note_ph") + "'><button class='btn btn-warning btn-sm' id='counterBtn'>" + t("tr_haggle") + "</button></div>";
-      if (x.priceHistory && x.priceHistory.length) h += "<div class='small text-muted mt-1'>" + t("tr_hist") + x.priceHistory.map(function (p) { return (p.by === "customer" ? t("tr_you") : t("tr_tech")) + p.price + " " + EG + (p.reason ? " (" + p.reason + ")" : ""); }).join(" ← ") + " ← <b>" + x.agreedPrice + " " + EG + " " + t("tr_current") + "</b></div>";
+      if (x.priceHistory && x.priceHistory.length) h += "<div class='small text-muted mt-1'>" + t("tr_hist") + x.priceHistory.map(function (p) { return (p.by === "customer" ? t("tr_you") : t("tr_tech")) + esc(p.price) + " " + EG + (p.reason ? " (" + esc(p.reason) + ")" : ""); }).join(" ← ") + " ← <b>" + esc(x.agreedPrice) + " " + EG + " " + t("tr_current") + "</b></div>";
     } else if (x.priceStatus === "accepted") {
-      h += "<div class='alert alert-success small mt-2 mb-2'>" + t("tr_agreed") + " <b>" + x.agreedPrice + " " + EG + "</b> " + t("tr_to_tech") + " " + x.providerPayout + " " + t("tr_comm") + " " + x.platformFee + "</div>";
+      h += "<div class='alert alert-success small mt-2 mb-2'>" + t("tr_agreed") + " <b>" + esc(x.agreedPrice) + " " + EG + "</b> " + t("tr_to_tech") + " " + esc(x.providerPayout) + " " + t("tr_comm") + " " + esc(x.platformFee) + "</div>";
       if (x.paymentMethod === "wallet") {
         const ps = { unpaid: t("tr_p_unpaid"), awaiting_confirm: t("tr_p_wait"), held: t("tr_p_held"), released: t("tr_p_rel"), refunded: t("tr_p_ref") }[x.paymentStatus] || x.paymentStatus;
-        h += "<div class='small'>" + t("tr_p_status") + "<b>" + ps + "</b></div>";
+        h += "<div class='small'>" + t("tr_p_status") + "<b>" + esc(ps) + "</b></div>";
         if (x.paymentReceipt) h += "<div class='mt-1'><a target='_blank' href='" + Mnjz.imgUrl(x.paymentReceipt) + "'>" + t("tr_show_receipt") + "</a></div>";
         else h += "<div class='small text-muted'>" + t("tr_insp_how") + " <b dir='ltr'>" + CONFIG.PLATFORM_WALLET + "</b> " + t("tr_pay_then") + "</div>";
         if (isCust && x.paymentStatus === "unpaid") h += "<div class='input-group mt-2'><input id='receiptIn' type='file' class='form-control' accept='image/*'><button class='btn btn-primary btn-sm' id='receiptBtn'>" + t("tr_receipt_btn") + "</button></div>";
       }
     } else if (x.priceStatus === "rejected") {
-      h += "<div class='alert alert-danger small mt-2 mb-0'>" + t("tr_price_rej") + " (" + x.agreedPrice + " " + EG + ")" + (x.priceRejectionReason ? " — " + x.priceRejectionReason : "") + "</div>";
+      h += "<div class='alert alert-danger small mt-2 mb-0'>" + t("tr_price_rej") + " (" + esc(x.agreedPrice) + " " + EG + ")" + (x.priceRejectionReason ? " — " + esc(x.priceRejectionReason) : "") + "</div>";
     }
     // صور إثبات الإنجاز + حالة تأكيد الاستلام
     if ((x.completionPhotos && x.completionPhotos.length) || x.status === "COMPLETED" || x.status === "RATED") {
+      const canConfirmReceipt = x.status === "COMPLETED" && !x.customerConfirmed && me.role === "customer";
       h += "<div class='alert alert-light border small mt-2 mb-0'>📸 <b>صور إثبات الإنجاز:</b><br>" +
-        ((x.completionPhotos || []).map(function (im) { return '<a target="_blank" href="' + Mnjz.imgUrl(im) + '"><img src="' + Mnjz.imgUrl(im) + '" width="80" height="80" class="rounded border m-1" style="object-fit:cover"></a>'; }).join("") || "—") +
-        (x.completionNote ? "<br>ملاحظة الفني: " + x.completionNote : "") +
-        "<br>الاستلام: <b>" + (x.customerConfirmed ? "مؤكد من العميل ✓" : "بانتظار تأكيد العميل") + "</b></div>";
+        ((x.completionPhotos || []).map(function (im) { return '<a target="_blank" href="' + esc(Mnjz.imgUrl(im)) + '"><img src="' + esc(Mnjz.imgUrl(im)) + '" width="80" height="80" class="rounded border m-1" style="object-fit:cover"></a>'; }).join("") || "—") +
+        (x.completionNote ? "<br>ملاحظة الفني: " + esc(x.completionNote) : "") +
+        "<br>الاستلام: <b>" + (x.customerConfirmed ? "مؤكد من العميل ✓" : "بانتظار تأكيد العميل") + "</b>" +
+        (canConfirmReceipt ? "<br><button class='btn btn-sm btn-success mt-2' id='confirmReceiptBtn'>✅ تأكيد استلام الشغل</button>" : "") +
+      "</div>";
     }
     box.innerHTML = h;
     const acc = document.getElementById("payAccept");
@@ -200,12 +203,17 @@
       if (!f) return toast(t("tr_enter_receipt"), "error");
       try { await ApiService.uploadPaymentReceipt(x._id, f); toast(t("tr_sent")); location.reload(); } catch (e) { toast(e.message, "error"); }
     };
+    const cr = document.getElementById("confirmReceiptBtn");
+    if (cr) cr.onclick = async () => {
+      try { await ApiService.confirmReceipt(x._id); toast("تم تأكيد استلام الشغل ✓ — جاري تحرير مستحقات الفني"); location.reload(); }
+      catch (e) { toast(e.message, "error"); }
+    };
   }
   // خريطة مكان الفني اللحظي (تظهر أثناء الطريق فقط — يشاركها الفني برضاه)
   let mapTimer = null;
   function mapSrc(lat, lng) {
     const d = 0.025;
-    return "https://www.openstreetmap.org/export/embed.html?bbox=" + (lng - d) + "," + (lat - d) + "," + (lng + d) + "," + (lat + d) + "&layer=mapnik&marker=" + lat + "," + lng;
+    return "https://www.openstreetmap.org/export/embed?bbox=" + (lng - d) + "," + (lat - d) + "," + (lng + d) + "," + (lat + d) + "&layer=mapnik&marker=" + lat + "," + lng;
   }
   function renderMap(x) {
     const card = document.getElementById("mapCard");
@@ -246,7 +254,7 @@
     box.innerHTML = arr.map(function (m) {
       const sid = String((m.senderId && (m.senderId._id || m.senderId)) || "");
       const mine = sid === myId;
-      return '<div class="' + (mine ? "chat-bubble-me align-self-start" : "chat-bubble-other align-self-end") + ' p-2 px-3" style="max-width:85%">' + (m.text || "") + (m.image ? '<br><img src="' + Mnjz.imgUrl(m.image) + '" style="max-width:150px" class="rounded">' : "") + "</div>";
+      return '<div class="' + (mine ? "chat-bubble-me align-self-start" : "chat-bubble-other align-self-end") + ' p-2 px-3" style="max-width:85%">' + esc(m.text || "") + (m.image ? '<br><img src="' + esc(Mnjz.imgUrl(m.image)) + '" style="max-width:150px" class="rounded">' : "") + "</div>";
     }).join("");
     box.scrollTop = box.scrollHeight;
   }
@@ -268,5 +276,5 @@
   }
 })();
 </script>
-</body>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F4C3F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مُنجَز"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
 </html>

@@ -1,4 +1,25 @@
 /* AuthManager + guards + shared UI helpers */
+
+/* ============================================================
+   🛡️ حماية XSS — كل نص جاي من السيرفر/المستخدم لازم يعدّي هنا
+   قبل ما يتحط جوه innerHTML. الاستخدام: esc(القيمة)
+   ============================================================ */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+window.esc = esc;
+window.MnjzEsc = esc;
+
+/* التحقق من مسار إعادة التوجيه — يقبل مسار نسبي داخل الموقع فقط (يمنع Open Redirect / XSS) — يدعم الروابط بدون امتداد وبـ .html */
+function safeNext(v, fallback) {
+  var fb = fallback || "home.html";
+  if (!v || typeof v !== "string") return fb;
+  return /^[\w\-.\/]+(\.html)?(\?[\w=&%.\-\/]*)?$/.test(v) ? v : fb;
+}
+window.safeNext = safeNext;
+
 class AuthManager {
   // تذكرني: true = حفظ دائم (localStorage)، false = جلسة المتصفح فقط (sessionStorage تتمسح بقفل التبويب)
   static saveSession(token, user, remember = true) {
@@ -61,7 +82,7 @@ function toast(msg, type = "success") {
   }
   const el = document.createElement("div");
   el.className = "toast align-items-center text-bg-" + (type === "error" ? "danger" : type === "info" ? "info" : "success") + " border-0 show";
-  el.innerHTML = '<div class="d-flex"><div class="toast-body">' + msg + '</div></div>';
+  el.innerHTML = '<div class="d-flex"><div class="toast-body">' + esc(msg) + '</div></div>';
   c.appendChild(el);
   setTimeout(() => el.remove(), 3500);
 }
@@ -92,7 +113,7 @@ function statusBadge(status) {
 
 function avatarHtml(name, img) {
   const ch = String((name || "؟").trim().charAt(0) || "؟").replace(/["<>]/g, "");
-  if (img) return '<img src="' + Mnjz.imgUrl(img) + '" class="rounded-circle" width="48" height="48" style="object-fit:cover" alt="" data-avname="' + ch + '" onerror="avatarImgFallback(this)">';
+  if (img) return '<img src="' + esc(Mnjz.imgUrl(img)) + '" class="rounded-circle" width="48" height="48" style="object-fit:cover" alt="" data-avname="' + ch + '" onerror="avatarImgFallback(this)">';
   return '<div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width:48px;height:48px">' + ch + "</div>";
 }
 // أي صورة بروفايل مكسورة (مثلًا ملف مش موجود على السيرفر) ترجع للحرف الافتراضي بدل أيقونة مكسورة
@@ -111,7 +132,7 @@ function avatarEditHtml(name, img, size) {
   size = size || 96;
   const safe = String(name || "؟").replace(/[<>&"]/g, "");
   const inner = img
-    ? '<img src="' + Mnjz.imgUrl(img) + '" width="' + size + '" height="' + size + '" alt="">'
+    ? '<img src="' + esc(Mnjz.imgUrl(img)) + '" width="' + size + '" height="' + size + '" alt="">'
     : '<div class="avatar-initial bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width:' + size + "px;height:" + size + "px;font-size:" + Math.round(size / 2.5) + 'px">' + (safe.trim().charAt(0) || "؟") + "</div>";
   return '<span class="avatar-edit" role="button" tabindex="0" title="اضغط لتغيير صورتك">' + inner + '<span class="avatar-overlay"><i class="fa-solid fa-camera"></i></span></span>';
 }
@@ -173,7 +194,7 @@ const I18N = {
     // اللاندنج
     ld_title: "مُنجَز — خدماتك المنزلية أسهل وأسرع وأكثر أمانًا",
     ld_hero: "خدماتك المنزلية… أسهل، أسرع، وأكثر أمانًا",
-    ld_hero_sub: "سباكة • كهرباء • تكييف • نجارة — فنيون موثّقون بالبطاقة والسيلفي، دفع بالمحفظة بضمان المنصة، وضمان 30 يومًا.",
+    ld_hero_sub: "سباكة • كهرباء • تكييف • نجارة — فنيون موثّقون بالبطاقة والسيلفي، دفع بالمحفظة بضمان المنصة.",
     ld_svc_ph: "اختر الخدمة...", ld_q_ph: "ابحث باسم الفني أو المنطقة...",
     ld_search_btn: "ابحث عن فني", ld_techs: "فني معتمد", ld_svcs: "خدمة متاحة", ld_resp: "دقيقة استجابة",
     ld_rate: "متوسط التقييم", ld_avail: "توثيق بالبطاقة والسيلفي وصور الشغل",
@@ -192,9 +213,6 @@ const I18N = {
     ld_t3: "استجابة سريعة", ld_t3d: "متوسط الوصول خلال 30 دقيقة داخل التغطية",
     ld_t4: "تواصل مباشر", ld_t4d: "محادثة فورية واتصال مع الفني لكل طلب",
     ld_t5: "تقييمات حقيقية", ld_t5d: "تقييمات من عملاء نفذوا الخدمة فعلًا",
-    ld_t6: "ضمان ذهبي", ld_t6d: "30 يومًا ضد عيوب الصيانة",
-    ld_guarantee: "ضمان مُنجَز الذهبي — 30 يومًا",
-    ld_guarantee_d: 'فنيون خاضعون لفحص ومراجعة. لا تظهر أي مستندات حساسة للعملاء — فقط شارة "مقدم خدمة موثّق".',
     ld_join: "هل أنت فني محترف؟ انضم لشبكة مُنجَز",
     ld_join_d: "+4500 طلب شهريًا • رضا 98% • مراجعة طلبك خلال 24 ساعة",
     ld_join_btn: "سجل كمقدم خدمة ←",
@@ -221,7 +239,7 @@ const I18N = {
     lg_forgot: "نسيت كلمة المرور؟", lg_btn: "تسجيل الدخول ←",
     lg_secure: "اتصال مشفر وآمن", lg_trusted: "منصة معتمدة",
     lg_no_acc: "ليس لديك حساب؟", lg_new_acc: "إنشاء حساب جديد",
-    lg_city: "القاهرة والجيزة", lg_welcome: "مرحبًا بعودتك",
+    lg_welcome: "مرحبًا بعودتك",
     // البحث عن الفنيين
     pv_title: "نتائج البحث — مُنجَز", pv_crumb: "نتائج البحث",
     pv_h: "الفنيون المعتمدون", pv_note: "كل المعروضين موثّقون بالبطاقة",
@@ -344,7 +362,7 @@ const I18N = {
     cm_retry: "Try again", cm_details: "Details", cm_search: "Search",
     ld_title: "Monjaz — Easier, Faster, Safer Home Services",
     ld_hero: "Home services… easier, faster, and safer",
-    ld_hero_sub: "Plumbing • Electrical • AC • Carpentry — ID-verified technicians, wallet payment with platform guarantee, 30-day warranty.",
+    ld_hero_sub: "Plumbing • Electrical • AC • Carpentry — ID-verified technicians, wallet payment with platform guarantee.",
     ld_svc_ph: "Choose a service...", ld_q_ph: "Search by technician or area...",
     ld_search_btn: "Find a technician", ld_techs: "verified technicians", ld_svcs: "services available", ld_resp: "min response",
     ld_rate: "avg rating", ld_avail: "Verified with ID, selfie & work photos",
@@ -363,9 +381,6 @@ const I18N = {
     ld_t3: "Fast response", ld_t3d: "Average arrival within 30 minutes in coverage",
     ld_t4: "Direct contact", ld_t4d: "Instant chat and calls with the technician",
     ld_t5: "Real reviews", ld_t5d: "Reviews from customers who actually got the service",
-    ld_t6: "Gold warranty", ld_t6d: "30 days against maintenance defects",
-    ld_guarantee: "Monjaz Gold Warranty — 30 days",
-    ld_guarantee_d: 'Technicians are screened and reviewed. No sensitive documents are shown to customers — only a "Verified provider" badge.',
     ld_join: "Are you a pro technician? Join Monjaz",
     ld_join_d: "+4500 monthly requests • 98% satisfaction • review within 24 hours",
     ld_join_btn: "Register as a provider ←",
@@ -392,7 +407,7 @@ const I18N = {
     lg_forgot: "Forgot password?", lg_btn: "Login ←",
     lg_secure: "Encrypted & secure", lg_trusted: "Verified platform",
     lg_no_acc: "No account?", lg_new_acc: "Create new account",
-    lg_city: "Cairo & Giza", lg_welcome: "Welcome back",
+    lg_welcome: "Welcome back",
     pv_title: "Search results — Monjaz", pv_crumb: "Search results",
     pv_h: "Verified technicians", pv_note: "Everyone listed is ID-verified",
     pv_filter: "Filter results", pv_svc: "Service", pv_avail: "Availability",

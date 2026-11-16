@@ -254,6 +254,32 @@ const serviceRequestSchema = new mongoose.Schema({
   inspectionPaidAt: { type: Date },
   inspectionHeldAt: { type: Date },
   inspectionReleasedAt: { type: Date },
+  // --- رقم الطلب الرسمي: MNZ-YYYY-NNNN ---
+  orderNumber: {
+    type: String,
+    trim: true
+  },
+  // --- الكوبون المطبق على الطلب (يُتحقق منه على السيرفر) ---
+  couponCode: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  couponType: {
+    type: String,
+    enum: ['percent', 'flat', 'none'],
+    default: 'none'
+  },
+  couponDiscount: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  couponTarget: {
+    type: String,
+    enum: ['inspectionFee', 'job', 'all', 'none'],
+    default: 'none'
+  },
   status: {
     type: String,
     enum: ['PENDING', 'ACCEPTED', 'ON_THE_WAY', 'ARRIVED', 'STARTED', 'COMPLETED', 'RATED', 'REJECTED', 'CANCELLED'],
@@ -288,6 +314,7 @@ serviceRequestSchema.index({ customerId: 1 });
 serviceRequestSchema.index({ providerId: 1 });
 serviceRequestSchema.index({ status: 1 });
 serviceRequestSchema.index({ createdAt: -1 });
+serviceRequestSchema.index({ orderNumber: 1 }, { unique: true, sparse: true });
 // لوحات الطلبات: طلبات يوزر حسب الحالة والأحدث (تغطي incoming/active/completed/my)
 serviceRequestSchema.index({ customerId: 1, status: 1, createdAt: -1 });
 serviceRequestSchema.index({ providerId: 1, status: 1, createdAt: -1 });

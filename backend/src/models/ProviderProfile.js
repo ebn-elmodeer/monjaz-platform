@@ -91,6 +91,14 @@ const providerProfileSchema = new mongoose.Schema({
     enum: ['available', 'busy', 'unavailable'],
     default: 'available'
   },
+  // الجدول الأسبوعي للفني — كل يوم فيه وقت متاح + تفعيل/تعطيل
+  // day: 0=الأحد … 6=السبت (معيار JS Date.getDay)
+  weeklySchedule: [{
+    day: { type: Number, min: 0, max: 6, required: true },
+    from: { type: String, match: [/^([01]\d|2[0-3]):([0-5]\d)$/, 'صيغة الوقت غير صحيحة (HH:MM)'], default: '09:00' },
+    to: { type: String, match: [/^([01]\d|2[0-3]):([0-5]\d)$/, 'صيغة الوقت غير صحيحة (HH:MM)'], default: '17:00' },
+    available: { type: Boolean, default: true }
+  }],
   profileImage: {
     type: String
   },

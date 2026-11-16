@@ -1,6 +1,8 @@
 const { validationResult } = require('express-validator');
 const authService = require('../services/auth.service');
-const { generateOTP, setOTP, verifyOTP } = require('../utils/otp');
+const { generateOTP, setOTP, verifyOTP, hitAttempt } = require('../utils/otp');
+const { setAuthCookie, clearAuthCookie } = require('../utils/cookies');
+const config = require('../config/env');
 
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
@@ -20,6 +22,7 @@ const handleValidationErrors = (req, res, next) => {
 const registerCustomer = async (req, res) => {
   try {
     const result = await authService.registerCustomer(req.body);
+    setAuthCookie(res, result.token, config);
     
     res.status(201).json({
       success: true,
@@ -50,6 +53,7 @@ const registerCustomer = async (req, res) => {
 const registerProvider = async (req, res) => {
   try {
     const result = await authService.registerProvider(req.body);
+    setAuthCookie(res, result.token, config);
     
     res.status(201).json({
       success: true,
@@ -81,6 +85,7 @@ const login = async (req, res) => {
   try {
     const { phone, password } = req.body;
     const result = await authService.login(phone, password);
+    setAuthCookie(res, result.token, config);
     
     res.json({
       success: true,
@@ -144,8 +149,7 @@ const forgotPassword = async (req, res) => {
     // Store OTP with 10-minute TTL
     setOTP(phone, otp, 10);
     
-    // In production, send via SMS
-    console.log(`OTP for ${phone}: ${otp}`);
+    // في الإنتاج: يُرسل عبر SMS/واتساب — لا يُسجّل في اللوج
     
     res.json({
       success: true,
@@ -164,8 +168,10 @@ const resetPassword = async (req, res) => {
   try {
     const { phone, otp, newPassword } = req.body;
     
-    const { verifyOTP } = require('../utils/otp');
-    
+    const allowed = hitAttempt(phone);
+    if (!allowed) {
+      return res.status(429).json({ success: false, message: 'محاولات كثيرة جدًا — اطلب رمزًا جديدًا بعد 10 دقائق' });
+    }
     if (!verifyOTP(phone, otp)) {
       return res.status(400).json({
         success: false,
@@ -241,6 +247,15 @@ const deleteMyPhoto = async (req, res) => {
   }
 };
 
+const logout = async (req, res) => {
+  try {
+    clearAuthCookie(res);
+    res.json({ success: true, message: 'تم تسجيل الخروج' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
 module.exports = {
   registerCustomer,
   registerProvider,
@@ -250,5 +265,6 @@ module.exports = {
   resetPassword,
   updateMyPhoto,
   deleteMyPhoto,
+  logout,
   handleValidationErrors
 };

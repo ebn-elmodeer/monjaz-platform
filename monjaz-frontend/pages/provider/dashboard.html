@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=3">
+<link rel="stylesheet" href="../../assets/css/style.css?v=10">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -40,19 +40,19 @@
 </ul>
 <div id="list"></div>
 </div>
-<script src="../../assets/js/config.js?v=3"></script>
-<script src="../../assets/js/api.js?v=3"></script>
-<script src="../../assets/js/auth.js?v=3"></script>
+<script src="../../assets/js/config.js?v=10"></script>
+<script src="../../assets/js/api.js?v=10"></script>
+<script src="../../assets/js/auth.js?v=10"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=3"></script>
+<script src="../../assets/js/realtime.js?v=10"></script>
 <script>
 (function () {
   var el = function (id) { return document.getElementById(id); };
   var missing = [];
-  if (typeof CONFIG === "undefined") missing.push("assets/js/config.js?v=3");
-  if (typeof ApiService === "undefined") missing.push("assets/js/api.js?v=3");
-  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js?v=3");
-  if (typeof Mnjz === "undefined") missing.push("assets/js/api.js?v=3 (Mnjz)");
+  if (typeof CONFIG === "undefined") missing.push("assets/js/config.js?v=10");
+  if (typeof ApiService === "undefined") missing.push("assets/js/api.js?v=10");
+  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js?v=10");
+  if (typeof Mnjz === "undefined") missing.push("assets/js/api.js?v=10 (Mnjz)");
   if (missing.length) {
     el("bootErr").innerHTML = '<div class="alert alert-danger">تعذر تحميل ملفات النظام: <b>' + missing.join("، ") + '</b><br>تأكد أنك فاتح الفرونت من المسار الصحيح عبر Live Server ثم اعمل <b>Ctrl+F5</b>.</div>';
     return;
@@ -73,8 +73,8 @@
     el("availPill").innerText = p.availability === "available" ? t("pd_avail_pill") : p.availability;
     el("wAvatar").innerHTML = avatarHtml(p.name, p.profileImage);
     el("wName").innerText = t("pd_hello") + p.name.split(" ")[0] + " 👋";
-    el("wSub").innerHTML = '<span class="verified-pill"><i class="fa-solid fa-badge-check"></i> ' + t("pd_verified") + "</span> " + ((p.services || []).map(function (s) { return (typeof s === "object" ? Mnjz.svcName(s) : (s.name || s)); }).join(" • ")) + " • " + (p.serviceAreas || []).join("، ");
-  }).catch(function (e) { el("availNow").innerHTML = '<span class="text-danger small">' + e.message + "</span>"; });
+    el("wSub").innerHTML = '<span class="verified-pill"><i class="fa-solid fa-badge-check"></i> ' + t("pd_verified") + "</span> " + ((p.services || []).map(function (s) { return esc(typeof s === "object" ? Mnjz.svcName(s) : (s.name || s)); }).join(" • ")) + " • " + (p.serviceAreas || []).map(esc).join("، ");
+  }).catch(function (e) { el("availNow").innerHTML = '<span class="text-danger small">' + esc(e.message) + "</span>"; });
   el("availSel").addEventListener("change", function () {
     ApiService.updateAvailability(el("availSel").value).then(function (r) {
       el("availNow").innerText = r.data.availability;
@@ -116,11 +116,13 @@
   }).catch(function () {});
   ApiService.providerStats().then(function (r) {    var d = r.data;
     el("stats").innerHTML =
-      '<div class="col-6 col-md-3"><div class="monjaz-card kpi"><h3>' + d.requests.pending + "</h3><small class='text-muted'>" + t("pd_k_incoming") + "</small></div></div>" +
-      '<div class="col-6 col-md-3"><div class="monjaz-card kpi"><h3>' + d.requests.active + "</h3><small class='text-muted'>" + t("pd_k_active") + "</small></div></div>" +
-      '<div class="col-6 col-md-3"><div class="monjaz-card kpi"><h3>' + d.requests.completed + "</h3><small class='text-muted'>" + t("pd_k_done") + "</small></div></div>" +
-      '<div class="col-6 col-md-3"><div class="monjaz-card kpi"><h3>' + Number(d.rating.averageRating || 0).toFixed(1) + " ★</h3><small class='text-muted'>" + t("pd_k_rating") + " (" + d.rating.reviewsCount + ")</small></div></div>";
-  }).catch(function (e) { el("stats").innerHTML = '<div class="col-12"><div class="alert alert-danger">' + t("pd_stats_err") + e.message + "</div></div>"; });
+      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card kpi"><h3>' + d.requests.pending + "</h3><small class='text-muted'>" + t("pd_k_incoming") + "</small></div></div>" +
+      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card kpi"><h3>' + d.requests.active + "</h3><small class='text-muted'>" + t("pd_k_active") + "</small></div></div>" +
+      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card kpi"><h3>' + d.requests.completed + "</h3><small class='text-muted'>" + t("pd_k_done") + "</small></div></div>" +
+      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card kpi"><h3>' + esc(Number((d.earnings && d.earnings.thisMonth) || 0)) + " ج.م</h3><small class='text-muted'>أرباحي الشهر ده</small></div></div>" +
+      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card kpi" style="border-right:3px solid #f59e0b"><h3>' + esc(Number((d.earnings && d.earnings.total) || 0)) + " ج.م</h3><small class='text-muted'>إجمالي أرباحي (" + esc((d.earnings && d.earnings.paidJobs) || 0) + " طلب)</small></div></div>" +
+      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card kpi"><h3>' + esc(Number(d.rating.averageRating || 0).toFixed(1)) + " ★</h3><small class='text-muted'>" + t("pd_k_rating") + " (" + esc(d.rating.reviewsCount) + ")</small></div></div>";
+  }).catch(function (e) { el("stats").innerHTML = '<div class="col-12"><div class="alert alert-danger">' + t("pd_stats_err") + esc(e.message) + "</div></div>"; });
   async function load() {
     el("list").innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>';
     try {
@@ -128,7 +130,7 @@
         var rr = await ApiService.providerRecentReviews();
         var rav = rr.data.reviews || [];
         el("list").innerHTML = rav.length ? rav.map(function (x) {
-          return '<div class="monjaz-card mb-2"><b class="text-warning">' + "★".repeat(x.rating) + "</b> " + (x.comment || "") + '<div class="small text-muted">' + ((x.customerId && x.customerId.name) || "") + " • " + new Date(x.createdAt).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US") + "</div></div>";
+          return '<div class="monjaz-card mb-2"><b class="text-warning">' + "★".repeat(Math.max(0, Math.min(5, Number(x.rating) || 0))) + "</b> " + esc(x.comment || "") + '<div class="small text-muted">' + esc((x.customerId && x.customerId.name) || "") + " • " + esc(new Date(x.createdAt).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US")) + "</div></div>";
         }).join("") : '<div class="alert alert-light border text-center">' + t("pd_no_rev") + "</div>";
         return;
       }
@@ -137,16 +139,16 @@
       var reqs = res.data.requests || [];
       if (!reqs.length) { el("list").innerHTML = '<div class="alert alert-light border text-center">' + t("pd_no_reqs") + "</div>"; return; }
       el("list").innerHTML = reqs.map(function (x) {
-        return '<div class="monjaz-card mb-2" style="border-right:4px solid var(--secondary-2)' + (x.isUrgent ? ';border-top:3px solid #f59e0b' : '') + '"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><b>' + Mnjz.shortId(x._id) + " • " + Mnjz.svcName(x.serviceId) + "</b>" + (x.isUrgent ? ' <span class="badge text-bg-warning">⚡ مستعجل</span>' : "") + statusBadge(x.status) + "</div>" +
-          '<div class="small mt-1"><i class="fa-solid fa-user text-muted"></i> ' + ((x.customerId && x.customerId.name) || "") + ' • <span dir="ltr">' + ((x.customerId && x.customerId.phone) || "") + "</span></div>" +
-          '<div class="small text-muted text-truncate">' + x.description + "</div>" +
-          '<div class="d-flex gap-2 mt-2"><a class="btn btn-sm btn-primary" href="request-details.html?id=' + x._id + '">' + t("pd_open") + "</a>" +
-          '<span class="small text-muted align-self-center">' + t("pd_fee") + " " + x.inspectionFee + " " + t("pv_egp") + " • " + (x.paymentMethod === "wallet" ? t("tr_wallet") : t("tr_cash_m")) + "</span></div></div>";
+        return '<div class="monjaz-card mb-2" style="border-right:4px solid var(--secondary-2)' + (x.isUrgent ? ';border-top:3px solid #f59e0b' : '') + '"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><b>' + esc(Mnjz.shortId(x)) + " • " + esc(Mnjz.svcName(x.serviceId)) + "</b>" + (x.isUrgent ? ' <span class="badge text-bg-warning">⚡ مستعجل</span>' : "") + statusBadge(x.status) + "</div>" +
+          '<div class="small mt-1"><i class="fa-solid fa-user text-muted"></i> ' + esc((x.customerId && x.customerId.name) || "") + ' • <span dir="ltr">' + esc((x.customerId && x.customerId.phone) || "") + "</span></div>" +
+          '<div class="small text-muted text-truncate">' + esc(x.description) + "</div>" +
+          '<div class="d-flex gap-2 mt-2"><a class="btn btn-sm btn-primary" href="request-details?id=' + encodeURIComponent(x._id) + '">' + t("pd_open") + "</a>" +
+          '<span class="small text-muted align-self-center">' + t("pd_fee") + " " + esc(x.inspectionFee) + " " + esc(t("pv_egp")) + " • " + (x.paymentMethod === "wallet" ? t("tr_wallet") : t("tr_cash_m")) + "</span></div></div>";
       }).join("");
-    } catch (e) { el("list").innerHTML = '<div class="alert alert-danger">' + t("pd_list_err") + e.message + "</div>"; }
+    } catch (e) { el("list").innerHTML = '<div class="alert alert-danger">' + t("pd_list_err") + esc(e.message) + "</div>"; }
   }
   load();
 })();
 </script>
-</body>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F4C3F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مُنجَز"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
 </html>

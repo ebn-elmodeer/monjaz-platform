@@ -4,8 +4,9 @@ const providerController = require('../controllers/provider.controller');
 const { param } = require('express-validator');
 const { validationResult } = require('express-validator');
 const authMiddleware = require('../middleware/auth.middleware');
+const optionalAuthMiddleware = require('../middleware/optionalAuth.middleware');
 const requireRole = require('../middleware/role.middleware');
-const { updateProfileValidation, updateAvailabilityValidation, getProviderValidation } = require('../validators/provider.validator');
+const { updateProfileValidation, updateAvailabilityValidation, updateScheduleValidation, getSlotsValidation, getProviderValidation } = require('../validators/provider.validator');
 
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
@@ -71,8 +72,15 @@ router.patch(
   providerController.uploadVerificationDocs
 );
 
-// Public search - must be before /:id
-router.get('/', providerController.searchProviders);
+// جدول الفني الأسبوعي (متاح/مواعيد)
+router.get('/me/schedule', authMiddleware, requireRole('provider'), providerController.getMySchedule);
+router.patch('/me/schedule', authMiddleware, requireRole('provider'), updateScheduleValidation, handleValidationErrors, providerController.setMySchedule);
+
+// المواعيد المتاحة لفني في تاريخ محدد — عام
+router.get('/:id([0-9a-fA-F]{24})/slots', getSlotsValidation, handleValidationErrors, providerController.getProviderSlots);
+
+// Public search - اختياري المصادقة (للتحقق من اشتراك النخبة) — must be before /:id
+router.get('/', optionalAuthMiddleware, providerController.searchProviders);
 
 // Public route - anyone can view provider profile
 // :id مقيد بصيغة MongoId حتى لا يبتلع مسارات /dashboard/* الحرفية

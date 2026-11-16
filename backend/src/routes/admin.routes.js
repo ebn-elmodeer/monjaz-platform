@@ -14,7 +14,8 @@ const {
 } = require('../validators/admin.validator');
 const authMiddleware = require('../middleware/auth.middleware');
 const requireRole = require('../middleware/role.middleware');
-const { validationResult } = require('express-validator');
+const { validationResult, param } = require('express-validator');
+const { resolveDisputeValidation } = require('../validators/request.validator');
 
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
@@ -30,6 +31,11 @@ const handleValidationErrors = (req, res, next) => {
   }
   next();
 };
+
+const mongoIdParam = (name) => [
+  param(name).isMongoId().withMessage('المعرف غير صحيح'),
+  handleValidationErrors
+];
 
 // All admin routes require authentication and admin role
 router.use(authMiddleware);
@@ -52,10 +58,19 @@ router.patch('/providers/:id/verification', updateProviderVerificationValidation
 router.get('/ledger', paginationValidation, handleValidationErrors, adminController.getLedger);
 router.patch('/ledger/:id/settle', settleDebtValidation, handleValidationErrors, adminController.settleDebt);
 // تأكيد/رفض إيصال سداد الفني لمديونيته (تسوية جماعية لكل البنود المعلقة)
-router.patch('/ledger/confirm/:providerId', adminController.confirmDebtPayment);
-router.patch('/ledger/reject/:providerId', adminController.rejectDebtPayment);
+router.patch('/ledger/confirm/:providerId', mongoIdParam('providerId'), adminController.confirmDebtPayment);
+router.patch('/ledger/reject/:providerId', mongoIdParam('providerId'), adminController.rejectDebtPayment);
 
 // سجل حضور الفنيين
 router.get('/attendance', paginationValidation, handleValidationErrors, adminController.getAttendance);
+
+// النزاعات — قائمة + حل
+router.get('/disputes', adminController.listDisputes);
+router.patch('/disputes/:id/resolve', resolveDisputeValidation, handleValidationErrors, adminController.resolveDispute);
+
+// كوبونات الخصم
+router.get('/coupons', adminController.listCoupons);
+router.post('/coupons', adminController.createCoupon);
+router.patch('/coupons/:id/toggle', adminController.toggleCoupon);
 
 module.exports = router;

@@ -1,0 +1,18 @@
+{
+  "name": "مُنجَز — منصة الخدمات المنزلية الموثوقة",
+  "short_name": "مُنجَز",
+  "description": "فنيون معتمدون عندك في البيت — سباكة وكهرباء وتكييف ونجارة وأكثر. دفع بحجز المبلغ عبر محفظة المنصة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "display": "standalone",
+  "start_url": "/",
+  "theme_color": "#0F4C3F",
+  "background_color": "#FAF7F0",
+  "scope": "/",
+  "categories": ["business", "shopping", "utilities"],
+  "icons": [
+    { "src": "/assets/img/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/assets/img/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" },
+    { "src": "/assets/img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

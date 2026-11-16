@@ -13,6 +13,12 @@ const createRequestValidation = [
     .isMongoId()
     .withMessage('معرف الخدمة غير صحيح'),
   
+  body('couponCode')
+    .optional()
+    .trim()
+    .isLength({ max: 32 })
+    .withMessage('كود الكوبون لا يتجاوز 32 حرفًا'),
+
   body('description')
     .trim()
     .notEmpty()
@@ -226,6 +232,76 @@ const createRatingValidation = [
     .optional()
 ];
 
+const openDisputeValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+
+  body('reason')
+    .notEmpty()
+    .withMessage('سبب النزاع مطلوب')
+    .isIn(['price', 'work_quality', 'no_show', 'behavior', 'payment', 'other'])
+    .withMessage('سبب النزاع غير صحيح'),
+
+  body('details')
+    .trim()
+    .notEmpty()
+    .withMessage('تفاصيل النزاع مطلوبة')
+    .isLength({ min: 10, max: 1000 })
+    .withMessage('التفاصيل يجب أن تكون بين 10 و 1000 حرف')
+];
+
+const providerRateValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+
+  body('rating')
+    .notEmpty()
+    .withMessage('التقييم مطلوب')
+    .isInt({ min: 1, max: 5 })
+    .withMessage('التقييم يجب أن يكون رقمًا صحيحًا بين 1 و 5'),
+
+  body('comment')
+    .optional()
+    .trim()
+    .isLength({ max: 1000 })
+    .withMessage('التعليق لا يتجاوز 1000 حرف')
+];
+
+const resolveDisputeValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف النزاع غير صحيح'),
+
+  body('outcome')
+    .notEmpty()
+    .withMessage('نتيجة الحل مطلوبة')
+    .isIn(['resolved_customer', 'resolved_provider', 'rejected'])
+    .withMessage('نتيجة الحل غير صحيحة'),
+
+  body('note')
+    .optional()
+    .trim()
+    .isLength({ max: 1000 })
+    .withMessage('ملاحظة الحل لا تتجاوز 1000 حرف')
+];
+
+const checkCouponValidation = [
+  body('providerId')
+    .notEmpty()
+    .withMessage('معرف مقدم الخدمة مطلوب')
+    .isMongoId()
+    .withMessage('معرف مقدم الخدمة غير صحيح'),
+
+  body('couponCode')
+    .trim()
+    .notEmpty()
+    .withMessage('كود الكوبون مطلوب')
+    .isLength({ max: 32 })
+    .withMessage('كود الكوبون لا يتجاوز 32 حرفًا')
+];
+
 const getRequestValidation = [
   param('id')
     .isMongoId()
@@ -300,6 +376,10 @@ module.exports = {
   cancelRequestValidation,
   createRatingValidation,
   getRequestValidation,
+  openDisputeValidation,
+  providerRateValidation,
+  resolveDisputeValidation,
+  checkCouponValidation,
   priceOfferValidation,
   priceResponseValidation,
   priceCounterValidation,

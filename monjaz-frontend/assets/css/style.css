@@ -82,7 +82,6 @@ body { font-family: "IBM Plex Sans Arabic", "Cairo", sans-serif; background: var
 .avail-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); position: relative; }
 .avail-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; background: rgba(16, 185, 129, 0.4); animation: ping 1.6s infinite; }
 @keyframes ping { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
-.guarantee-strip { background: linear-gradient(135deg, #00685f, #00473f); color: #fff; border-radius: 16px; }
 
 /* ===== Hero (landing _1) ===== */
 .hero { background: linear-gradient(135deg, #00685f 0%, #00473f 100%); color: #fff; border-radius: 20px; position: relative; overflow: hidden; }
@@ -97,10 +96,10 @@ body { font-family: "IBM Plex Sans Arabic", "Cairo", sans-serif; background: var
 .stepper { display: flex; align-items: flex-start; overflow: hidden; }
 .step-item { flex: 1; text-align: center; position: relative; }
 /* RTL: الخط يوصل كل نقطة باللي قبلها يمينًا (أول عنصر يمينًا بلا خط) */
-.step-item::before { content: ""; position: absolute; top: 13px; left: 50%; width: 100%; height: 3px; background: var(--border); z-index: 0; }
+.step-item::before { content: ""; position: absolute; top: 19px; left: 50%; width: 100%; height: 4px; background: var(--border); z-index: 0; }
 .step-item:first-child::before { display: none; }
 .step-item.done::before { background: var(--emerald); }
-.step-dot { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; position: relative; z-index: 1; }
+.step-dot { width: 40px; height: 40px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; position: relative; z-index: 1; }
 .step-done { background: var(--emerald); color: #fff; }
 .step-active { background: var(--primary); color: #fff; box-shadow: 0 0 0 5px var(--teal-glow); }
 .step-todo { background: var(--border); color: var(--muted); }
@@ -228,3 +227,195 @@ body { animation: pageIn 0.3s ease both; }
 .avatar-edit .avatar-overlay { position: absolute; inset: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.5); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; opacity: 0; transition: opacity 0.2s ease; }
 .avatar-edit:hover .avatar-overlay, .avatar-edit:focus-visible .avatar-overlay { opacity: 1; }
 .avatar-edit:focus-visible { outline: 3px solid var(--teal-glow); }
+
+/* ============================================================
+   🎨 SENJ Design Layer — طبقة التصميم المحسّن (v4)
+   تضاف فوق نظام "Reliable Flow" — تحسينات بصرية فقط بدون تغيير البنية
+   ============================================================ */
+
+/* ---- 1) توكنز إضافية ---- */
+:root {
+  --grad-hero: radial-gradient(1200px 600px at 85% -10%, rgba(45,212,191,0.28), transparent 55%),
+               radial-gradient(900px 500px at -10% 110%, rgba(16,185,129,0.18), transparent 55%),
+               linear-gradient(150deg, #00796b 0%, #00594f 45%, #00473f 100%);
+  --grad-brand: linear-gradient(135deg, #008378 0%, #00685f 60%, #005049 100%);
+  --grad-brand-soft: linear-gradient(135deg, #e6f7f5 0%, #f0fdf9 100%);
+  --grad-cta: linear-gradient(135deg, #00473f 0%, #00594f 55%, #00796b 100%);
+  --ring: 0 0 0 3px rgba(13,148,136,0.35);
+  --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  --radius-lg: 20px;
+}
+
+/* ---- 2) خلفية الصفحة: شبكة نقاط خفيفة ---- */
+body {
+  background-image: radial-gradient(circle, rgba(13,148,136,0.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+[data-theme="dark"] body {
+  background-image: radial-gradient(circle, rgba(45,212,191,0.04) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* ---- 3) النافبار: زجاجي + ضبابية ---- */
+.navbar {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255,255,255,0.85) !important;
+}
+[data-theme="dark"] .navbar {
+  background: rgba(20,29,51,0.8) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.navbar .nav-link { position: relative; padding: 10px 14px !important; }
+.navbar .nav-link::after {
+  content: ""; position: absolute; bottom: 4px; right: 14px; left: 14px;
+  height: 3px; border-radius: 3px; background: var(--teal-bright);
+  transform: scaleX(0); transform-origin: center; transition: transform 0.25s var(--ease-spring);
+}
+.navbar .nav-link:hover::after { transform: scaleX(1); }
+html[dir="ltr"] .navbar .nav-link::after { right: 14px; left: 14px; }
+
+/* ---- 4) الهيرو: تدرّج حقيقي + نمط شبكة + توهج ---- */
+.hero {
+  background: var(--grad-hero) !important;
+  box-shadow: var(--shadow-3);
+  isolation: isolate;
+}
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 70% 20%, black 0%, transparent 65%);
+  -webkit-mask-image: radial-gradient(ellipse at 70% 20%, black 0%, transparent 65%);
+}
+.hero > * { position: relative; z-index: 1; }
+.hero h1 { letter-spacing: -0.5px !important; text-shadow: 0 2px 24px rgba(0,0,0,0.25); }
+.hero .stat-num { color: #5eead4; font-size: 1.8rem; }
+.hero .float-badge { backdrop-filter: blur(8px); background: rgba(255,255,255,0.92); border: 1px solid rgba(255,255,255,0.6); }
+
+/* زر طارئ مميز (نبض) */
+.btn-emergency { box-shadow: 0 4px 16px -4px rgba(234,88,12,0.5); }
+
+/* ---- 5) الأزرار: تدرّج + رفع عند المرور + تركيز مرئي ---- */
+.btn-primary {
+  background: var(--grad-brand) !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px -6px rgba(0,104,95,0.55);
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #00937f, #00796b 60%, #006052) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -8px rgba(0,104,95,0.6);
+}
+.btn:focus-visible, .chip-toggle:focus-visible, .role-card:focus-visible { outline: none; box-shadow: var(--ring) !important; }
+
+/* ---- 6) الكروت: رفع + دائرة أيكونة ملونة ---- */
+.monjaz-card { transition: transform 0.25s var(--ease-spring), box-shadow 0.25s var(--ease-spring), border-color 0.25s ease; }
+.srv-icon {
+  width: 56px; height: 56px; border-radius: 16px; display: inline-flex;
+  align-items: center; justify-content: center; font-size: 26px;
+  background: var(--grad-brand-soft); border: 1px solid #d7efea; margin-bottom: 6px;
+  transition: transform 0.3s var(--ease-spring);
+}
+.monjaz-card.hoverable:hover .srv-icon { transform: scale(1.12) rotate(-4deg); }
+
+/* بطاقة الخطوات: دائرة مرقمة متدرجة */
+.step-token {
+  width: 46px; height: 46px; border-radius: 14px; display: flex;
+  align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: #fff;
+  background: var(--grad-brand); box-shadow: 0 6px 14px -6px rgba(0,104,95,0.6); margin: 0 auto 10px;
+}
+
+/* ---- 7) كروت الثقة: أيكونة داخل دائرة هادئة ---- */
+.why-icon {
+  width: 52px; height: 52px; border-radius: 50%; display: inline-flex;
+  align-items: center; justify-content: center; font-size: 22px;
+  background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; margin-bottom: 8px;
+}
+
+/* ---- 8) بطاقات الثقة: أيكونة داخل دائرة هادئة (why-icon) ---- */
+
+/* ---- 9) الـ CTA للفنيين: شبكة + توهج ---- */
+.provider-cta {
+  background: var(--grad-cta) !important; position: relative; overflow: hidden; border: 0 !important;
+  box-shadow: 0 20px 40px -18px rgba(0,71,63,0.6);
+  color: #fff !important;
+}
+.provider-cta p, .provider-cta .opacity-75 { color: rgba(255,255,255,0.82) !important; }
+.provider-cta::after {
+  content: ""; position: absolute; width: 340px; height: 340px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(45,212,191,0.35), transparent 70%);
+  top: -120px; left: -120px; pointer-events: none;
+}
+
+/* ---- 10) عناوين الأقسام: حد سفلي متدرج ---- */
+.section-title { display: flex; align-items: center; gap: 10px; }
+.section-title::before {
+  content: ""; width: 5px; height: 26px; border-radius: 4px;
+  background: var(--grad-brand); display: inline-block;
+}
+
+/* ---- 11) حالات التحميل: skeleton shimmer ---- */
+.skeleton {
+  background: linear-gradient(90deg, #e8edf5 25%, #f4f7fb 40%, #e8edf5 60%);
+  background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 12px;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+[data-theme="dark"] .skeleton {
+  background: linear-gradient(90deg, #1a2740 25%, #243552 40%, #1a2740 60%);
+  background-size: 200% 100%;
+}
+
+/* ---- 12) حقول محسّنة ---- */
+.form-control:focus, .form-select:focus {
+  box-shadow: 0 0 0 4px rgba(13,148,136,0.18) !important;
+  border-color: var(--teal-bright) !important;
+}
+
+/* ---- 13) KPI / الأرقام: تدرّج نصي ---- */
+.kpi-grad {
+  font-size: 1.9rem; font-weight: 800;
+  background: var(--grad-brand); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---- 14) شريط الأدوار ---- */
+.role-card:hover { border-color: var(--teal-bright); transform: translateY(-2px); }
+
+/* ---- 15) Toast محسّن ---- */
+.toast { border-radius: 14px !important; overflow: hidden; box-shadow: var(--shadow-2) !important; }
+
+/* ---- 16) focus-visible عام ---- */
+:focus-visible { outline: 3px solid rgba(13,148,136,0.4); outline-offset: 2px; border-radius: 6px; }
+
+/* ---- 17) scrollbar أنيق ---- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #c9d6d3; border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---- 18) تذييل أنظف ---- */
+.footer { border-top: 1px solid #1f2937; }
+.footer a:hover { color: #5eead4; }
+
+/* ---- 19) حركات إضافية ---- */
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  50% { transform: translate(-18px,-22px) scale(1.06); }
+}
+.hero-orb {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+  filter: blur(2px); animation: orbFloat 7s ease-in-out infinite;
+}
+.hero-orb-1 { width: 220px; height: 220px; background: radial-gradient(circle, rgba(94,234,212,0.35), transparent 70%); top: -60px; right: -60px; }
+.hero-orb-2 { width: 180px; height: 180px; background: radial-gradient(circle, rgba(251,191,36,0.25), transparent 70%); bottom: -50px; left: -50px; animation-delay: 2s; }
+
+/* ===== Skeleton loaders ===== */
+.skeleton { background: #ECE8DD; border-radius: 12px; overflow: hidden; position: relative; }
+.skeleton::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); animation: skel 1.3s infinite; }
+@keyframes skel { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.skeleton-line { height: 14px; margin: .35rem 0; }
+.skeleton-card { padding: .9rem 1rem; }
+.skeleton-avatar { width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0; }

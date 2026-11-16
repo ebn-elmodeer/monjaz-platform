@@ -1,19 +1,19 @@
 const { verifyToken } = require('../utils/jwt');
+const { extractToken } = require('../utils/cookies');
 const User = require('../models/User');
 
 const authMiddleware = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
-    
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const token = extractToken(req);
+    const hasBearer = (req.headers.authorization || '').startsWith('Bearer ');
+
+    if (!token && !hasBearer) {
       return res.status(401).json({
         success: false,
         message: 'يجب تسجيل الدخول أولاً'
       });
     }
 
-    const token = authHeader.split(' ')[1];
-    
     if (!token) {
       return res.status(401).json({
         success: false,

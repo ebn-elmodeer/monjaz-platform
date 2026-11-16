@@ -37,29 +37,41 @@ const startServer = async () => {
   io.on('connection', (socket) => {
     console.log(`Socket connected: ${socket.id} (user: ${socket.user.userId}, role: ${socket.user.role})`);
 
+    // حد بسيط للرسائل: أقصى 30 رسالة/دقيقة لكل اتصال — يمنع إغراق قاعدة البيانات
+    const msgTimestamps = [];
+    const isMessageRateLimited = () => {
+      const now = Date.now();
+      while (msgTimestamps.length && now - msgTimestamps[0] > 60000) msgTimestamps.shift();
+      if (msgTimestamps.length >= 30) return true;
+      msgTimestamps.push(now);
+      return false;
+    };
+
     // غرفة التنبيهات الخاصة بالمستخدم — يستقبل notification:new لحظيًا
     try { socket.join(`user:${socket.user.userId}`); } catch (e) {}
 
     // Join conversation
     socket.on('conversation:join', async (data, callback) => {
       try {
+        data = data || {};
         const { conversationId } = data;
-        
+
         if (!conversationId) {
-          return callback({ success: false, error: 'معرف المحادثة مطلوب' });
+          return typeof callback === 'function' && callback({ success: false, error: 'معرف المحادثة مطلوب' });
         }
-        
+
         const result = await joinConversation(socket, conversationId);
-        callback(result);
+        if (typeof callback === 'function') callback(result);
       } catch (error) {
         console.error('Conversation join error:', error);
-        callback({ success: false, error: 'حدث خطأ في الانضمام للمحادثة' });
+        if (typeof callback === 'function') callback({ success: false, error: 'حدث خطأ في الانضمام للمحادثة' });
       }
     });
 
     // Leave conversation
     socket.on('conversation:leave', async (data) => {
       try {
+        data = data || {};
         const { conversationId } = data;
         if (conversationId) {
           await leaveConversation(socket, conversationId);
@@ -72,17 +84,22 @@ const startServer = async () => {
     // Send message
     socket.on('message:send', async (data, callback) => {
       try {
+        data = data || {};
         const { conversationId, text } = data;
-        
+
         if (!conversationId || !text) {
-          return callback({ success: false, error: 'معرف المحادثة والنص مطلوبان' });
+          return typeof callback === 'function' && callback({ success: false, error: 'معرف المحادثة والنص مطلوبان' });
         }
-        
+
+        if (isMessageRateLimited()) {
+          return typeof callback === 'function' && callback({ success: false, error: 'رسائل كثيرة جدًا — استنى لحظة' });
+        }
+
         const result = await sendMessage(socket, conversationId, text);
-        callback(result);
+        if (typeof callback === 'function') callback(result);
       } catch (error) {
         console.error('Message send error:', error);
-        callback({ success: false, error: 'حدث خطأ في إرسال الرسالة' });
+        if (typeof callback === 'function') callback({ success: false, error: 'حدث خطأ في إرسال الرسالة' });
       }
     });
 

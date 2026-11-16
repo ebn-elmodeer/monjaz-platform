@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=3">
+<link rel="stylesheet" href="../../assets/css/style.css?v=10">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -52,7 +52,8 @@
 <div class="col-md-4 mb-2"><label class="form-label fw-bold">التاريخ *</label><input id="date" type="date" class="form-control" required></div>
 <div class="col-md-4 mb-2"><label class="form-label fw-bold">من *</label><input id="tf" type="time" class="form-control" required value="14:00"></div>
 <div class="col-md-4 mb-2"><label class="form-label fw-bold">إلى *</label><input id="tt" type="time" class="form-control" required value="16:00"></div>
-</div></div>
+</div>
+<div id="slotBox" class="mb-1 d-none"><label class="form-label fw-bold small">⏰ المواعيد المتاحة عند الفني (اختاري موعد)</label><select id="slot" class="form-select"><option value="">— اختاري موعد من جدول الفني —</option></select><div id="slotReason" class="small text-muted mt-1 d-none"></div></div></div>
 <div id="reviewBox" class="monjaz-card d-none mb-3" style="border-right:4px solid var(--primary)"></div>
 </div>
 <div class="col-lg-4">
@@ -60,6 +61,10 @@
 <div id="pInfo" class="d-flex gap-2 align-items-center mb-3"><div class="spinner-border spinner-border-sm text-primary"></div><span class="small text-muted">جاري تحميل بيانات الفني...</span></div>
 <hr><h6 class="fw-bold">ملخص التكلفة والدفع</h6>
 <div class="d-flex justify-content-between"><span class="text-muted">قيمة الكشف</span><b id="sumFee">—</b></div>
+<div class="d-flex justify-content-between d-none" id="sumDiscRow"><span class="text-muted">خصم الكوبون 🎟️</span><b id="sumDisc" class="text-success">—</b></div>
+<div class="mt-2"><label class="form-label fw-bold small">كوبون خصم (اختياري)</label>
+<div class="input-group input-group-sm"><input id="couponCode" class="form-control" maxlength="32" autocomplete="off" placeholder="اكتبي كود الخصم" style="text-transform:uppercase"><button type="button" id="couponApply" class="btn btn-outline-primary">تطبيق</button></div>
+<div id="couponMsg" class="small mt-1"></div></div>
 <div class="d-flex justify-content-between"><span class="text-muted">قطع الغيار والمصنعية</span><b>بالاتفاق بعد المعاينة</b></div>
 <div class="mt-2"><label class="form-label fw-bold small">دفع أجر الشغل *</label>
 <div class="alert alert-success small mb-0">📱 محفظة بضمان المنصة — بدون أي عمولة في مرحلة الإطلاق 🎉</div>
@@ -72,9 +77,9 @@
 <button id="sendBtn" type="submit" class="btn btn-primary w-100 d-none">تأكيد وإرسال الطلب الآن ✓</button>
 </div></div>
 </div></form></div>
-<script src="../../assets/js/config.js?v=3"></script>
-<script src="../../assets/js/api.js?v=3"></script>
-<script src="../../assets/js/auth.js?v=3"></script>
+<script src="../../assets/js/config.js?v=10"></script>
+<script src="../../assets/js/api.js?v=10"></script>
+<script src="../../assets/js/auth.js?v=10"></script>
 <script>
 AuthManager.requireAuth(["customer"]);
 const providerId = new URLSearchParams(location.search).get("providerId");
@@ -85,14 +90,15 @@ let provider = null;
     const r = await ApiService.getProviderById(providerId);
     provider = r.data;
     document.getElementById("pInfo").innerHTML = avatarHtml(provider.name, provider.profileImage) +
-      "<div><b>" + provider.name + "</b><br>" + starsHtml(provider.averageRating) + "</div>";
+      "<div><b>" + esc(provider.name) + "</b><br>" + starsHtml(provider.averageRating) + "</div>";
     document.getElementById("sumFee").innerText = provider.inspectionFee + " ج.م";
+    baseFeeValue = Number(provider.inspectionFee) || 0;
     const svcs = provider.services || [];
-    document.getElementById("service").innerHTML = svcs.map(s => '<option value="' + (s._id || s) + '">' + (s.name || s) + "</option>").join("");
+    document.getElementById("service").innerHTML = svcs.map(s => '<option value="' + esc(s._id || s) + '">' + esc(s.name || s) + "</option>").join("");
     const pre = new URLSearchParams(location.search).get("serviceId");
     if (pre) document.getElementById("service").value = pre;
     else { try { const d = JSON.parse(localStorage.getItem("monjaz_req_draft_" + providerId) || "null"); if (d && d.service) document.getElementById("service").value = d.service; } catch (e) {} }
-  } catch (e) { document.getElementById("pInfo").innerHTML = '<span class="text-danger small">' + e.message + "</span>"; }
+  } catch (e) { document.getElementById("pInfo").innerHTML = '<span class="text-danger small">' + esc(e.message) + "</span>"; }
 })();
 // المسودة: حفظ تلقائي لكل الحقول النصية — لو رحت للاشتراك ورجعت تلاقي كلامك زي ما هو (الصور فقط تُعاد لسبب أمان المتصفح)
 const DRAFT_KEY = "monjaz_req_draft_" + providerId;
@@ -146,7 +152,87 @@ document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("clic
   document.getElementById("date").valueAsDate = d;
   if (b.dataset.preset === "tomorrow-m") { document.getElementById("tf").value = "10:00"; document.getElementById("tt").value = "12:00"; }
   else if (b.dataset.preset === "tomorrow-e") { document.getElementById("tf").value = "19:00"; document.getElementById("tt").value = "21:00"; }
+  loadSlots();
 }));
+// المواعيد المتاحة من جدول الفني — تُحمّل حسب التاريخ المختار (لو الفني ضبط أوقاته)
+const slotBox = document.getElementById("slotBox");
+const slotSel = document.getElementById("slot");
+const slotReason = document.getElementById("slotReason");
+let slotsReq = 0;
+async function loadSlots() {
+  const d = document.getElementById("date").value;
+  if (!d || !providerId) return;
+  const myReq = ++slotsReq;
+  try {
+    const r = await ApiService.getProviderSlots(providerId, d);
+    if (myReq !== slotsReq) return;
+    const slots = (r.data && r.data.slots) || [];
+    slotBox.classList.remove("d-none");
+    slotReason.classList.add("d-none");
+    if (r.data && r.data.reason) {
+      slotSel.innerHTML = '<option value="">— الفني غير متاح في هذا اليوم —</option>';
+      slotReason.textContent = r.data.reason; slotReason.classList.remove("d-none");
+      return;
+    }
+    if (!slots.length) {
+      slotSel.innerHTML = '<option value="">— لا توجد مواعيد متاحة في هذا اليوم —</option>';
+      slotReason.textContent = "عدّت مواعيد هذا اليوم (أو لا تتوفر مواعيد الآن) — اختر تاريخًا آخر من الأعلى ⏳";
+      slotReason.classList.remove("d-none");
+      return;
+    }
+    slotSel.innerHTML = '<option value="">— اختاري موعد من جدول الفني —</option>' +
+      slots.map(s => '<option value="' + s.from + "|" + s.to + '">' + s.from + " — " + s.to + "</option>").join("");
+  } catch (e) {
+    if (myReq !== slotsReq) return;
+    slotBox.classList.add("d-none"); // لو الجدول مش مضبوط — نكتفي بالاختيار اليدوي
+  }
+}
+document.getElementById("date").addEventListener("change", loadSlots);
+slotSel.addEventListener("change", function () {
+  if (!this.value) return;
+  const parts = this.value.split("|");
+  document.getElementById("tf").value = parts[0];
+  document.getElementById("tt").value = parts[1];
+});
+if (!document.getElementById("date").value) document.getElementById("date").valueAsDate = new Date();
+loadSlots();
+// الكوبون: تحقق لحظي قبل الإرسال — الخصم يُحتسب على رسوم الكشف
+let appliedCoupon = "";
+let baseFeeValue = null;
+const couponInput = document.getElementById("couponCode");
+const couponMsg = document.getElementById("couponMsg");
+const discRow = document.getElementById("sumDiscRow");
+const discEl = document.getElementById("sumDisc");
+const feeEl = document.getElementById("sumFee");
+function resetCouponUI() {
+  appliedCoupon = "";
+  discRow.classList.add("d-none");
+  couponMsg.textContent = "";
+  if (baseFeeValue !== null) feeEl.innerText = baseFeeValue + " ج.م";
+}
+couponInput.addEventListener("input", function () { this.value = this.value.toUpperCase(); if (appliedCoupon) resetCouponUI(); });
+document.getElementById("couponApply").addEventListener("click", async function () {
+  const code = couponInput.value.trim().toUpperCase();
+  if (!code) return;
+  this.disabled = true;
+  couponMsg.textContent = "جاري التحقق..."; couponMsg.className = "small mt-1 text-muted";
+  try {
+    const r = await ApiService.checkCoupon(providerId, code);
+    const d = r.data || {};
+    appliedCoupon = code;
+    baseFeeValue = d.baseFee;
+    feeEl.innerText = (d.finalFee !== undefined ? d.finalFee : d.baseFee) + " ج.م";
+    discEl.innerText = "- " + d.discount + " ج.م";
+    discRow.classList.remove("d-none");
+    couponMsg.textContent = "تم تطبيق الكوبون ✓ (وفّرتِ " + d.discount + " ج.م)";
+    couponMsg.className = "small mt-1 text-success fw-bold";
+  } catch (e) {
+    appliedCoupon = "";
+    discRow.classList.add("d-none");
+    couponMsg.textContent = e.message || "الكوبون غير صالح";
+    couponMsg.className = "small mt-1 text-danger fw-bold";
+  } finally { this.disabled = false; }
+});
 function collect() {
   return {
     providerId, serviceId: document.getElementById("service").value, description: document.getElementById("desc").value.trim(),
@@ -154,6 +240,7 @@ function collect() {
     preferredTime: { date: document.getElementById("date").value, timeFrom: document.getElementById("tf").value, timeTo: document.getElementById("tt").value },
     imageFiles: [...document.getElementById("imgs").files],
     paymentMethod: "wallet",
+    couponCode: appliedCoupon || undefined,
   };
 }
 // الأولوية المستعجلة: للمشترك (نشط/منتظر) تلقائيًا — وغير المشترك يعلّم صح فيتوجه للاشتراك ويرجع يكمل
@@ -183,8 +270,8 @@ try {
   }).catch(function () {});
 } catch (e) {}
 function renderUrgentGo() {
-  const next = "request-service.html" + location.search + (location.search.includes("urgent=") ? "" : "&urgent=1");
-  document.getElementById("urgentGo").innerHTML = '<div class="alert alert-warning small mt-2 mb-0">' + t("rq_urgent_need") + '<br><a class="btn btn-warning btn-sm mt-2 fw-bold" href="subscribe.html?next=' + encodeURIComponent(next) + '">' + t("rq_urgent_go") + '</a></div>';
+  const next = "request-service" + location.search + (location.search.includes("urgent=") ? "" : "&urgent=1");
+  document.getElementById("urgentGo").innerHTML = '<div class="alert alert-warning small mt-2 mb-0">' + t("rq_urgent_need") + '<br><a class="btn btn-warning btn-sm mt-2 fw-bold" href="subscribe?next=' + encodeURIComponent(next) + '">' + t("rq_urgent_go") + '</a></div>';
   document.getElementById("urgentChk").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 document.getElementById("reviewBtn").onclick = () => {
@@ -198,11 +285,11 @@ document.getElementById("reviewBtn").onclick = () => {
   const box = document.getElementById("reviewBox");
   box.classList.remove("d-none");
   box.innerHTML = "<h5 class='fw-bold'>تأكيد ومطابقة تفاصيل الزيارة (2. مراجعة الطلب)</h5>" +
-    "الفني: <b>" + provider.name + "</b> " + starsHtml(provider.averageRating) +
-    "<br>الوصف: " + d.description +
-    "<br>الموعد: <b>" + d.preferredTime.date + "</b> (" + d.preferredTime.timeFrom + " - " + d.preferredTime.timeTo + ")" +
-    "<br>العنوان: " + [d.address.governorate, d.address.city, d.address.area, d.address.street, d.address.building].filter(Boolean).join(" - ") +
-    "<br>الحساب: <b>" + provider.inspectionFee + " ج.م كشف محفظة مقدمًا</b>" + ((document.getElementById("urgentChk") || {}).checked ? " + ⚡ <b>أولوية مستعجلة</b>" : "") + " + التنفيذ بالاتفاق بعد المعاينة" +
+    "الفني: <b>" + esc(provider.name) + "</b> " + starsHtml(provider.averageRating) +
+    "<br>الوصف: " + esc(d.description) +
+    "<br>الموعد: <b>" + esc(d.preferredTime.date) + "</b> (" + esc(d.preferredTime.timeFrom) + " - " + esc(d.preferredTime.timeTo) + ")" +
+    "<br>العنوان: " + [d.address.governorate, d.address.city, d.address.area, d.address.street, d.address.building].filter(Boolean).map(esc).join(" - ") +
+    "<br>الحساب: <b>" + esc(document.getElementById("sumFee").innerText) + " كشف محفظة مقدمًا" + (appliedCoupon ? " (بعد خصم الكوبون ✓)" : "") + "</b>" + ((document.getElementById("urgentChk") || {}).checked ? " + ⚡ <b>أولوية مستعجلة</b>" : "") + " + التنفيذ بالاتفاق بعد المعاينة" +
     "<br>الدفع: <b>📱 محفظة بضمان المنصة (بدون عمولة)</b>";
   document.getElementById("sendBtn").classList.remove("d-none");
   box.scrollIntoView({ behavior: "smooth" });
@@ -214,10 +301,10 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     const res = await ApiService.createRequest(collect());
     try { localStorage.removeItem("monjaz_req_draft_" + providerId); } catch (e) {}
     toast("تم إرسال الطلب بنجاح");
-    location.href = "tracking.html?id=" + res.data._id + "&fresh=1";
+    location.href = "tracking?id=" + res.data._id + "&fresh=1";
   } catch (err) { showAlert("alert", err.message); }
   finally { setLoading(btn, false); }
 });
 </script>
-</body>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F4C3F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مُنجَز"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
 </html>

@@ -19,9 +19,24 @@ router.post(
   subscriptionController.subscribe
 );
 
+const { param, validationResult } = require('express-validator');
+
+const handleValidationErrors = (req, res, next) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(422).json({ success: false, message: 'بيانات غير صحيحة' });
+  }
+  next();
+};
+
+const mongoIdParam = (name) => [
+  param(name).isMongoId().withMessage('المعرف غير صحيح'),
+  handleValidationErrors
+];
+
 // الإدارة: طابور الاشتراكات + التفعيل + الرفض
 router.get('/pending', requireRole('admin'), subscriptionController.adminList);
-router.patch('/confirm/:userId', requireRole('admin'), subscriptionController.adminConfirm);
-router.patch('/reject/:userId', requireRole('admin'), subscriptionController.adminReject);
+router.patch('/confirm/:userId', requireRole('admin'), mongoIdParam('userId'), subscriptionController.adminConfirm);
+router.patch('/reject/:userId', requireRole('admin'), mongoIdParam('userId'), subscriptionController.adminReject);
 
 module.exports = router;

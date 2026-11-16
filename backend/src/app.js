@@ -77,10 +77,23 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/site-reviews', siteReviewRoutes);
 app.use('/api/subscriptions', subscriptionRoutes);
 
+// تقسيم مصر (المحافظة → المناطق) — عام، بدون مصادقة
+app.get('/api/geo', (req, res) => res.json({ success: true, data: require('./data/egypt-geo').EGYPT_GEO }));
+
+// نبض الاستضافة + معلومات المراقبة (بدون كشف أسرار ولا بيانات)
+const startedAt = Date.now();
+const pkg = (() => { try { return require('../package.json'); } catch { return {}; } })();
 app.get('/api/health', (req, res) => {
+  const mongoose = require('mongoose');
+  const dbState = ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState] || 'unknown';
   res.json({
     success: true,
+    status: dbState === 'connected' ? 'ok' : 'degraded',
     message: 'Server is running',
+    version: pkg.version || '1.0.0',
+    uptimeSeconds: Math.round((Date.now() - startedAt) / 1000),
+    db: dbState,
+    env: process.env.NODE_ENV || 'development',
     timestamp: new Date().toISOString()
   });
 });

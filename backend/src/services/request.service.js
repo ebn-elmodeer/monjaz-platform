@@ -5,6 +5,7 @@ const ProviderProfile = require('../models/ProviderProfile');
 const Notification = require('../models/Notification');
 const Review = require('../models/Review');
 const { getFileUrl } = require('../middleware/upload.middleware');
+const { clampLimit, clampPage, allowOne } = require('../utils/security');
 
 // --- التأكيد المزدوج: مهلة التأكيد التلقائي (حماية للفني من العميل الصامت) ---
 const ARRIVAL_AUTO_MINUTES = 30;
@@ -60,7 +61,7 @@ const applyAutoConfirms = async (request) => {
 const arrivalConfirmed = (request) => ['confirmed', 'auto'].includes(request.arrivalStatus);
 
 const createRequest = async (customerId, requestData) => {
-  const { providerId, serviceId, description, images, address, preferredTime } = requestData;
+  const { providerId, serviceId, description, images, address, preferredTime, couponCode } = requestData;
   
   // Verify provider exists and is a provider
   const provider = await User.findById(providerId);
@@ -100,11 +101,31 @@ const createRequest = async (customerId, requestData) => {
   // الأولوية المستعجلة للمشتركين (نشط + منتظر بايصال مرفوع) — تُمنح تلقائيًا (لا رسم لكل طلب)
   const { hasUrgentAccess } = require('./subscription.service');
   const subscriber = await hasUrgentAccess(customerId);
-  const inspectionFee = providerProfile.inspectionFee;
-  
+
+  // الكوبون: يُتحقق منه على السيرفر قبل احتساب رسوم الكشف
+  const { validateCoupon, calcDiscount, incrementUsage } = require('./coupon.service');
+  const baseInspectionFee = providerProfile.inspectionFee;
+  let appliedCoupon = null;
+  let couponDiscount = 0;
+  let couponType = 'none';
+  let couponTarget = 'none';
+  let couponCodeClean = '';
+  if (couponCode && String(couponCode).trim()) {
+    appliedCoupon = await validateCoupon(couponCode); // يرمي خطأ عربي لو مش صالح
+    couponDiscount = calcDiscount(appliedCoupon, baseInspectionFee);
+    couponType = appliedCoupon.type;
+    couponTarget = appliedCoupon.appliesTo === 'job' ? 'job' : 'inspectionFee';
+    couponCodeClean = appliedCoupon.code;
+  }
+  const inspectionFee = Math.max(0, baseInspectionFee - couponDiscount);
+
+  // رقم الطلب الرسمي: MNZ-YYYY-NNNN
+  const { nextOrderNumber } = require('../utils/counter');
+  const orderNumber = await nextOrderNumber();
+
   // Convert uploaded image filenames to URLs
   const imageUrls = (images || []).map(img => getFileUrl(img));
-  
+
   // Create the request (الدفع محفظة فقط — الأولوية المستعجلة للمشتركين مجانًا ضمن اشتراكهم)
   const request = await ServiceRequest.create({
     customerId,
@@ -115,6 +136,11 @@ const createRequest = async (customerId, requestData) => {
     address,
     preferredTime,
     inspectionFee,
+    orderNumber,
+    couponCode: couponCodeClean,
+    couponType,
+    couponDiscount,
+    couponTarget,
     paymentMethod: 'wallet',
     isUrgent: subscriber,
     urgentFee: 0,
@@ -127,7 +153,12 @@ const createRequest = async (customerId, requestData) => {
       changedAt: new Date()
     }]
   });
-  
+
+  // احتساب استخدام الكوبون بعد نجاح إنشاء الطلب فقط (استخدام = طلب مكتمل الإنشاء)
+  if (appliedCoupon) {
+    try { await incrementUsage(appliedCoupon.code); } catch (e) { console.error('Coupon increment error:', e.message); }
+  }
+
   // Create notification for provider (طلب المشترك يظهر بشارة أولوية)
   await Notification.create({
     userId: providerId,
@@ -144,8 +175,10 @@ const createRequest = async (customerId, requestData) => {
 
 const getUserRequests = async (userId, userRole, query = {}) => {
   const { status, page = 1, limit = 10 } = query;
+  const safeLimit = clampLimit(limit, 10);
+  const safePage = clampPage(page);
   const filter = {};
-  
+
   if (userRole === 'customer') {
     filter.customerId = userId;
   } else if (userRole === 'provider') {
@@ -155,12 +188,13 @@ const getUserRequests = async (userId, userRole, query = {}) => {
     if (query.customerId) filter.customerId = query.customerId;
     if (query.providerId) filter.providerId = query.providerId;
   }
-  
-  if (status) {
-    filter.status = status;
+
+  const safeStatus = allowOne(status, ['PENDING', 'ACCEPTED', 'ON_THE_WAY', 'ARRIVED', 'STARTED', 'COMPLETED', 'RATED', 'REJECTED', 'CANCELLED']);
+  if (safeStatus) {
+    filter.status = safeStatus;
   }
-  
-  const skip = (page - 1) * limit;
+
+  const skip = (safePage - 1) * safeLimit;
   
   const populateFields = userRole === 'admin' 
     ? [
@@ -178,17 +212,17 @@ const getUserRequests = async (userId, userRole, query = {}) => {
       .populate(populateFields)
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(parseInt(limit)),
+      .limit(safeLimit),
     ServiceRequest.countDocuments(filter)
   ]);
   
   return {
     requests,
     pagination: {
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: safePage,
+      limit: safeLimit,
       total,
-      pages: Math.ceil(total / limit)
+      pages: Math.ceil(total / safeLimit)
     }
   };
 };
@@ -620,7 +654,7 @@ const createRating = async (requestId, customerId, rating, comment) => {
   }
   
   // Check if already rated (before checking status)
-  const existingReview = await Review.findOne({ requestId });
+  const existingReview = await Review.findOne({ requestId, direction: 'customer_to_provider' });
   if (existingReview) {
     throw new Error('تم تقييم هذا الطلب مسبقًا');
   }
@@ -656,10 +690,10 @@ const createRating = async (requestId, customerId, rating, comment) => {
   
   await request.save();
   
-  // Update provider's average rating and review count
+  // Update provider's average rating and review count (تقييمات العملاء للفني فقط)
   const providerProfile = await ProviderProfile.findOne({ userId: providerId });
   if (providerProfile) {
-    const allReviews = await Review.find({ providerId });
+    const allReviews = await Review.find({ providerId, direction: 'customer_to_provider' });
     const totalRating = allReviews.reduce((sum, r) => sum + r.rating, 0);
     providerProfile.averageRating = totalRating / allReviews.length;
     providerProfile.reviewsCount = allReviews.length;
@@ -678,7 +712,50 @@ const createRating = async (requestId, customerId, rating, comment) => {
   return review;
 };
 
-const PLATFORM_FEE_PERCENT = 0; // مرحلة النمو: الموقع فري بدون عمولة — تُرفع لاحقًا أو تُستبدل باشتراك شهري للفنيين
+// الفني يقيّم العميل (بعد بدء الشغل) — لبناء سمعة الطرفين
+const rateCustomer = async (requestId, providerId, rating, comment) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لتقييم هذا العميل');
+  if (!['STARTED', 'COMPLETED', 'RATED'].includes(request.status)) throw new Error('التقييم متاح بعد بدء الشغل فقط');
+
+  const r = Number(rating);
+  if (!Number.isInteger(r) || r < 1 || r > 5) throw new Error('التقييم يجب أن يكون رقمًا صحيحًا بين 1 و 5');
+
+  const existing = await Review.findOne({ requestId, direction: 'provider_to_customer' });
+  if (existing) throw new Error('قيّمت هذا العميل مسبقًا لهذا الطلب');
+
+  const review = await Review.create({
+    requestId,
+    customerId: request.customerId,
+    providerId,
+    rating: r,
+    comment: String(comment || '').slice(0, 1000),
+    direction: 'provider_to_customer'
+  });
+
+  await Notification.create({
+    userId: request.customerId, type: 'NEW_RATING', title: 'تقييم جديد من الفني',
+    message: `يقيم الفني تجربته معك بـ ${r} من 5 ⭐`,
+    relatedRequestId: request._id
+  });
+
+  return review;
+};
+
+// مراجعات الطلب في الاتجاهين (لصفحة تفاصيل الطلب)
+const getRequestReviews = async (requestId, userId, userRole) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) throw new Error('الطلب غير موجود');
+  const isCustomer = request.customerId.toString() === userId;
+  const isProvider = request.providerId.toString() === userId;
+  if (!isCustomer && !isProvider && userRole !== 'admin') throw new Error('ليس لديك صلاحية لعرض هذه المراجعات');
+  return Review.find({ requestId }).select('rating comment direction createdAt').lean();
+};
+
+// عمولة المنصة % — تُضبط من متغير البيئة PLATFORM_FEE_PERCENT (0 في مرحلة الإطلاق)
+const config = require('../config/env');
+const PLATFORM_FEE_PERCENT = config.platformFeePercent || 0;
 const LATE_CANCEL_FEE = 10; // رسم الإلغاء المتأخر (رمزي — إيراد المنصة، يُخصم من المبلغ المحجوز)
 // الأولوية المستعجلة ميزة للمشتركين الشهريين فقط (لا رسم لكل طلب)
 
@@ -705,12 +782,14 @@ const offerPrice = async (requestId, providerId, agreedPrice, reason) => {
     request.priceHistory = request.priceHistory || [];
     request.priceHistory.push({ price: request.agreedPrice, by: request.lastOfferBy || 'provider', reason: request.priceChangeReason || '', changedAt: request.priceOfferedAt || new Date() });
     request.priceChangeReason = cleanReason;
-    // المبلغ اتغير = أي حجز قديم باطل ولازم العميل يحول من جديد
-    if (['awaiting_confirm', 'held'].includes(request.paymentStatus)) {
+    // المبلغ اتغير = أي حجز قديم باطل. لو كان held عند المنصة يرجع بانتظار تأكيد الإدارة (مش بيتمسح) — حماية للفلوس
+    if (request.paymentStatus === 'held') {
+      request.paymentStatus = 'awaiting_confirm';
+      request.heldAt = undefined;
+    } else if (request.paymentStatus === 'awaiting_confirm') {
       request.paymentStatus = 'unpaid';
       request.paymentReceipt = '';
       request.paidAt = undefined;
-      request.heldAt = undefined;
     }
   } else if (cleanReason) {
     request.priceChangeReason = cleanReason;
@@ -762,11 +841,14 @@ const counterPrice = async (requestId, customerId, price, reason) => {
   request.negotiationRound = (request.negotiationRound || 0) + 1;
   request.priceRejectionReason = undefined;
   request.priceOfferedAt = new Date();
-  if (['awaiting_confirm', 'held'].includes(request.paymentStatus)) {
+  // حماية الفلوس: held يرجع بانتظار التأكيد بدل المسح (نفس حماية offerPrice)
+  if (request.paymentStatus === 'held') {
+    request.paymentStatus = 'awaiting_confirm';
+    request.heldAt = undefined;
+  } else if (request.paymentStatus === 'awaiting_confirm') {
     request.paymentStatus = 'unpaid';
     request.paymentReceipt = '';
     request.paidAt = undefined;
-    request.heldAt = undefined;
   }
   await request.save();
   await Notification.create({
@@ -865,8 +947,25 @@ const releasePayment = async (requestId) => {
   if (!request) throw new Error('الطلب غير موجود');
   if (!['COMPLETED', 'RATED'].includes(request.status)) throw new Error('التحويل للفني بعد إتمام الخدمة فقط');
   if (request.paymentStatus !== 'held') throw new Error('المبلغ غير محجوز للحجز');
-  // المقاصة التلقائية: لو على الفني مديونية تُخصم من مستحقاته مباشرة (الأقدم أولًا) والباقي يتحول له
+  if (!request.customerConfirmed) throw new Error('لا يمكن تحويل المستحقات قبل تأكيد العميل استلام الشغل');
+  // تجميد التحويل لو فيه نزاع مفتوح على الطلب — القرار بيد الإدارة بعد الحسم
+  const { assertNoOpenDispute } = require('./dispute.service');
+  await assertNoOpenDispute(request._id);
+  // تسجيل عمولة المنصة في دفتر المديونية — تُخصم تلقائيًا من مستحقات الفني
+  const config = require('../config/env');
+  const feePercent = config.platformFeePercent || 0;
   const ProviderLedger = require('../models/ProviderLedger');
+  if (feePercent > 0 && request.platformFee > 0) {
+    await ProviderLedger.create({
+      providerId: request.providerId,
+      requestId: request._id,
+      kind: 'commission_debt',
+      amount: request.platformFee,
+      status: 'pending',
+      notes: `عمولة المنصة ${feePercent}% على طلب ${request._id}`
+    });
+  }
+  // المقاصة التلقائية: لو على الفني مديونية تُخصم من مستحقاته مباشرة (الأقدم أولًا) والباقي يتحول له
   const debts = await ProviderLedger.find({ providerId: request.providerId, status: 'pending' }).sort({ createdAt: 1 });
   let settled = 0;
   let payout = request.providerPayout || 0;
@@ -990,6 +1089,9 @@ const releaseInspectionPayment = async (requestId) => {
   if (!request) throw new Error('الطلب غير موجود');
   if (!['ARRIVED', 'STARTED', 'COMPLETED', 'RATED'].includes(request.status)) throw new Error('الإفراج عن الكشف بعد إتمام المعاينة فقط');
   if (request.inspectionPaymentStatus !== 'held') throw new Error('الكشف غير محجوز للإفراج');
+  // تجميد الإفراج لو فيه نزاع مفتوح على الطلب — القرار بيد الإدارة بعد الحسم
+  const { assertNoOpenDispute } = require('./dispute.service');
+  await assertNoOpenDispute(request._id);
   request.inspectionPaymentStatus = 'released';
   request.inspectionReleasedAt = new Date();
   await request.save();
@@ -1023,6 +1125,8 @@ module.exports = {
   updateRequestStatus,
   cancelRequest,
   createRating,
+  rateCustomer,
+  getRequestReviews,
   offerPrice,
   respondPrice,
   counterPrice,

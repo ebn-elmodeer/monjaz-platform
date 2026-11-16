@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (service) queryParams.append("service", service);
       if (area) queryParams.append("area", area);
 
-      window.location.href = `pages/customer/providers.html?${queryParams.toString()}`;
+      window.location.href = `pages/customer/providers?${queryParams.toString()}`;
     });
   }
 });

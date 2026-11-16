@@ -14,6 +14,10 @@ const Review = require('./models/Review');
 const Notification = require('./models/Notification');
 const Service = require('./models/Service');
 const { hashPassword } = require('./utils/password');
+
+// كلمات المرور للعرض — تُضبط من متغيرات البيئة في أي بيئة غير محلية
+const DEMO_PASSWORD = process.env.SEED_DEMO_PASSWORD || '123456';
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || 'admin123';
 const requestService = require('./services/request.service');
 const adminService = require('./services/admin.service');
 
@@ -47,7 +51,7 @@ function dummyReceipt(name) {
   // 2. أدمن العرض
   let admin = await User.findOne({ phone: '01000000001' });
   if (!admin) {
-    admin = await User.create({ name: 'إدارة مُنجَز', phone: '01000000001', passwordHash: await hashPassword('admin123'), role: 'admin', status: 'active' });
+    admin = await User.create({ name: 'إدارة مُنجَز', phone: '01000000001', passwordHash: await hashPassword(ADMIN_PASSWORD), role: 'admin', status: 'active' });
   }
 
   // 3. خدمات أساسية (تُبنى تلقائيًا لو الداتا فاضية — مهم لأول نشر سحابي)
@@ -73,10 +77,10 @@ function dummyReceipt(name) {
   if (!svc) throw new Error('مفيش خدمات مفعلة — ضيف خدمة من لوحة الأدمن الأول');
 
   // 4. عميل العرض
-  const customer = await User.create({ name: 'عميل العرض', phone: '01011112222', passwordHash: await hashPassword('123456'), role: 'customer', status: 'active' });
+  const customer = await User.create({ name: 'عميل العرض', phone: '01011112222', passwordHash: await hashPassword(DEMO_PASSWORD), role: 'customer', status: 'active' });
 
   // 5. فني العرض (موثّق + محفظة + صورة شخصية — شرط الاعتماد)
-  const providerUser = await User.create({ name: 'فني العرض', phone: '01033334444', passwordHash: await hashPassword('123456'), role: 'provider', status: 'pending' });
+  const providerUser = await User.create({ name: 'فني العرض', phone: '01033334444', passwordHash: await hashPassword(DEMO_PASSWORD), role: 'provider', status: 'pending' });
   await ProviderProfile.create({
     userId: providerUser._id, bio: 'سباك محترف — خبرة في التأسيس والتشطيب',
     experienceYears: 7, serviceIds: [svc._id], serviceAreas: ['مدينة نصر', 'المعادي'],
@@ -88,7 +92,7 @@ function dummyReceipt(name) {
   await adminService.updateProviderVerification(providerUser._id, 'approved');
 
   // 6. فني قيد المراجعة (لطابور الاعتماد)
-  const pendUser = await User.create({ name: 'فني جديد', phone: '01055556666', passwordHash: await hashPassword('123456'), role: 'provider', status: 'pending' });
+  const pendUser = await User.create({ name: 'فني جديد', phone: '01055556666', passwordHash: await hashPassword(DEMO_PASSWORD), role: 'provider', status: 'pending' });
   await ProviderProfile.create({
     userId: pendUser._id, bio: 'كهربائي', experienceYears: 3,
     serviceIds: [svc._id], serviceAreas: ['التجمع'], inspectionFee: 60,
@@ -149,10 +153,10 @@ function dummyReceipt(name) {
 
   await mongoose.disconnect();
   console.log('\n===== داتا العرض جاهزة =====');
-  console.log('أدمن    : 01000000001 / admin123');
-  console.log('عميل    : 01011112222 / 123456');
-  console.log('فني     : 01033334444 / 123456 (موثّق)');
-  console.log('فني جديد: 01055556666 / 123456 (قيد المراجعة)');
+  console.log('أدمن    : 01000000001 / (SEED_ADMIN_PASSWORD أو admin123 محليًا)');
+  console.log('عميل    : 01011112222 / (SEED_DEMO_PASSWORD أو 123456 محليًا)');
+  console.log('فني     : 01033334444 / (SEED_DEMO_PASSWORD) (موثّق)');
+  console.log('فني جديد: 01055556666 / (SEED_DEMO_PASSWORD) (قيد المراجعة)');
   console.log('طلب فصال (محفظة/ARRIVED/عرض 1000): ' + r1._id);
   console.log('طلب مكتمل (محفظة/COMPLETED للتقييم لايف): ' + r2._id);
 })().catch(e => { console.error('SEED_FAIL:', e.message); process.exit(1); });

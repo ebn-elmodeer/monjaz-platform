@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=3">
+<link rel="stylesheet" href="../../assets/css/style.css?v=10">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -50,12 +50,12 @@
 <a href="request-history.html" class="btn btn-primary">الانتقال إلى سجل الطلبات ←</a>
 <a href="home.html" class="btn btn-outline-secondary">العودة للرئيسية</a>
 </div>
-<p class="small text-muted mt-3 mb-0"><i class="fa-solid fa-award text-warning"></i> ضمان 30 يومًا سارٍ على خدمتك</p>
+<p class="small text-muted mt-3 mb-0"><i class="fa-solid fa-star text-warning"></i> تقييمك بيساعدنا نختار أفضل الفنيين لمنطقتك</p>
 </div></div>
 </div>
-<script src="../../assets/js/config.js?v=3"></script>
-<script src="../../assets/js/api.js?v=3"></script>
-<script src="../../assets/js/auth.js?v=3"></script>
+<script src="../../assets/js/config.js?v=10"></script>
+<script src="../../assets/js/api.js?v=10"></script>
+<script src="../../assets/js/auth.js?v=10"></script>
 <script>
 (function () {
   AuthManager.requireAuth(["customer"]);
@@ -84,11 +84,11 @@
       document.getElementById("info").innerHTML = '<span class="text-warning">التقييم متاح فقط بعد اكتمال الخدمة (الحالة: ' + x.status + ")</span>";
       document.getElementById("send").disabled = true; return;
     }
-    document.getElementById("info").innerHTML = "طلب <b>" + Mnjz.shortId(x._id) + "</b>";
+    document.getElementById("info").innerHTML = "طلب <b>" + esc(Mnjz.shortId(x) || "—") + "</b>";
     document.getElementById("sideTech").innerHTML = avatarHtml(x.providerId && x.providerId.name, null) +
       "<b class='d-block mt-2'>" + ((x.providerId && x.providerId.name) || "") + "</b>" +
       '<span class="verified-pill">مقدم خدمة موثّق</span><div class="small text-muted mt-2">' + ((x.serviceId && x.serviceId.name) || "") + "</div>";
-  }).catch(function (e) { document.getElementById("info").innerHTML = '<span class="text-danger">' + e.message + "</span>"; });
+  }).catch(function (e) { document.getElementById("info").innerHTML = '<span class="text-danger">' + esc(e.message) + "</span>"; });
   document.getElementById("send").onclick = async () => {
     showAlert("alert", null); setLoading(document.getElementById("send"), true, "جاري إرسال التقييم...");
     try {
@@ -106,5 +106,5 @@
   };
 })();
 </script>
-</body>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F4C3F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مُنجَز"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
 </html>

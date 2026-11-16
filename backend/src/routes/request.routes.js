@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const requestController = require('../controllers/request.controller');
-const { createRequestValidation, acceptRequestValidation, rejectRequestValidation, updateStatusValidation, cancelRequestValidation, createRatingValidation, getRequestValidation, priceOfferValidation, priceResponseValidation, priceCounterValidation, providerPriceResponseValidation } = require('../validators/request.validator');
+const { createRequestValidation, acceptRequestValidation, rejectRequestValidation, updateStatusValidation, cancelRequestValidation, createRatingValidation, getRequestValidation, priceOfferValidation, priceResponseValidation, priceCounterValidation, providerPriceResponseValidation, openDisputeValidation, providerRateValidation, checkCouponValidation } = require('../validators/request.validator');
 const authMiddleware = require('../middleware/auth.middleware');
 const requireRole = require('../middleware/role.middleware');
+const { authRateLimiter } = require('../middleware/rateLimiter');
 const { uploadRequestImages, uploadAvatar, handleMulterError } = require('../middleware/upload.middleware');
 const { validationResult } = require('express-validator');
 
@@ -218,5 +219,35 @@ router.patch('/:id/payment/refund', requireRole('admin'), requestController.refu
 router.patch('/:id/inspection/confirm', requireRole('admin'), requestController.confirmInspectionPayment);
 router.patch('/:id/inspection/release', requireRole('admin'), requestController.releaseInspectionPayment);
 router.patch('/:id/inspection/refund', requireRole('admin'), requestController.refundInspectionPayment);
+
+// التحقق من كوبون قبل الإنشاء (حد أقصى 20 محاولة / 15 دقيقة للحماية من التخمين)
+router.post(
+  '/check-coupon',
+  authRateLimiter,
+  checkCouponValidation,
+  handleValidationErrors,
+  requestController.checkCoupon
+);
+
+// الفني يقيّم العميل بعد بدء الشغل
+router.post(
+  '/:id/provider-rate',
+  requireRole('provider'),
+  providerRateValidation,
+  handleValidationErrors,
+  requestController.rateCustomer
+);
+
+// مراجعات الطلب في الاتجاهين (لصفحة تفاصيل الطلب)
+router.get('/:id/reviews', getRequestValidation, handleValidationErrors, requestController.getRequestReviews);
+
+// فتح نزاع على الطلب — متاح للعميل أو الفني المشارك في الطلب (لا يحتاج دورًا محددًا لأن الملكية تُتحقق في الخدمة)
+router.post(
+  '/:id/dispute',
+  openDisputeValidation,
+  handleValidationErrors,
+  requestController.openDispute
+);
+router.get('/:id/dispute', getRequestValidation, handleValidationErrors, requestController.getDispute);
 
 module.exports = router;

@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="ld_title">مُنجَز — خدماتك المنزلية أسهل وأسرع وأكثر أمانًا</title>
-<meta name="description" content="منجز — منصة الخدمات المنزلية الموثوقة في مصر: سباكة وكهرباء وتكييف ونجارة. فنيون موثقون، أسعار شفافة، دفع بضمان، وضمان ذهبي 30 يومًا.">
+<meta name="description" content="منجز — منصة الخدمات المنزلية الموثوقة في مصر: سباكة وكهرباء وتكييف ونجارة. فنيون موثقون، أسعار شفافة، دفع بحجز المنصة، وحجز آمن بالمحفظة.">
 <meta name="keywords" content="منجز, منجَز, صنايعي, فني, سباكة, كهرباء, تكييف, نجارة, خدمات منزلية, صيانة, مصر">
 <meta property="og:title" content="مُنجَز — خدماتك المنزلية أسهل وأسرع">
-<meta property="og:description" content="فنيون موثقون بالبطاقة • دفع بضمان المنصة • فصال في السعر • ضمان 30 يومًا">
+<meta property="og:description" content="فنيون موثقون بالبطاقة • دفع بحجز المنصة • فصال في السعر">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_EG">
 <meta property="og:image" content="https://monjaz-platform-monjaz-frontend.vercel.app/assets/img/og-cover.png">
@@ -16,8 +16,8 @@
 <meta name="twitter:image" content="https://monjaz-platform-monjaz-frontend.vercel.app/assets/img/og-cover.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=3">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/css/style.css?v=10">
 <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 </head>
@@ -41,10 +41,12 @@
 <div class="container py-4">
 <!-- Hero (_1) -->
 <div class="hero p-4 p-md-5 mb-3">
+<div class="hero-orb hero-orb-1"></div>
+<div class="hero-orb hero-orb-2"></div>
 <div class="row align-items-center g-4">
 <div class="col-md-7">
 <h1 class="fw-bold display-6 mb-2" data-i18n="ld_hero">خدماتك المنزلية… أسهل، أسرع، وأكثر أمانًا</h1>
-<p class="mb-3 opacity-75" data-i18n="ld_hero_sub">سباكة • كهرباء • تكييف • نجارة — فنيون موثّقون بالبطاقة والسيلفي، دفع نقدي بعد المعاينة، وضمان 30 يومًا.</p>
+<p class="mb-3 opacity-75" data-i18n="ld_hero_sub">سباكة • كهرباء • تكييف • نجارة — فنيون موثّقون بالبطاقة والسيلفي، دفع بحجز المبلغ عبر محفظة المنصة حتى اكتمال الخدمة.</p>
 <form id="heroSearch" class="hero-search row g-2 align-items-center">
 <div class="col-md-4"><select id="heroService" class="form-select"><option value="" data-i18n="ld_svc_ph">اختر الخدمة...</option></select></div>
 <div class="col-md-5"><input id="heroQ" class="form-control" data-i18n-ph="ld_q_ph" placeholder="ابحث باسم الفني أو المنطقة..."></div>
@@ -75,28 +77,24 @@
 <!-- How it works -->
 <h4 class="section-title" data-i18n="ld_how">كيف تعمل منصة مُنجَز؟</h4>
 <div class="row g-3 mb-5">
-<div class="col-md-3"><div class="monjaz-card text-center h-100"><div class="step-dot step-done mx-auto mb-2">1</div><b data-i18n="ld_s1">اختر الخدمة</b><p class="small text-muted mb-0" data-i18n="ld_s1d">ابحث وقارن حتى 3 فنيين موثّقين</p></div></div>
-<div class="col-md-3"><div class="monjaz-card text-center h-100"><div class="step-dot step-done mx-auto mb-2">2</div><b data-i18n="ld_s2">أرسل الطلب</b><p class="small text-muted mb-0" data-i18n="ld_s2d">وصف + صور + عنوان + موعد</p></div></div>
-<div class="col-md-3"><div class="monjaz-card text-center h-100"><div class="step-dot step-done mx-auto mb-2">3</div><b data-i18n="ld_s3">تابع التنفيذ</b><p class="small text-muted mb-0" data-i18n="ld_s3d">تتبع حي ومحادثة مع الفني</p></div></div>
-<div class="col-md-3"><div class="monjaz-card text-center h-100"><div class="step-dot step-done mx-auto mb-2">4</div><b data-i18n="ld_s4">ادفع نقدًا</b><p class="small text-muted mb-0" data-i18n="ld_s4d">كاش يدًا بيد بعد الاتفاق والمعاينة</p></div></div>
+<div class="col-md-3"><div class="monjaz-card text-center h-100"><div class="step-token">1</div><b data-i18n="ld_s1">اختر الخدمة</b><p class="small text-muted mb-0" data-i18n="ld_s1d">ابحث وقارن حتى 3 فنيين موثّقين</p></div></div>
+<div class="col-md-3"><div class="monjaz-card text-center h-100"><div class="step-token">2</div><b data-i18n="ld_s2">أرسل الطلب</b><p class="small text-muted mb-0" data-i18n="ld_s2d">وصف + صور + عنوان + موعد</p></div></div>
+<div class="col-md-3"><div class="monjaz-card text-center h-100"><div class="step-token">3</div><b data-i18n="ld_s3">تابع التنفيذ</b><p class="small text-muted mb-0" data-i18n="ld_s3d">تتبع حي ومحادثة مع الفني</p></div></div>
+<div class="col-md-3"><div class="monjaz-card text-center h-100"><div class="step-token">4</div><b data-i18n="ld_s4">ادفع بالمحفظة</b><p class="small text-muted mb-0" data-i18n="ld_s4d">تحويل بضمان المنصة بعد الاتفاق</p></div></div>
 </div>
 
 <!-- Trust -->
 <h4 class="section-title" data-i18n="ld_why">لماذا يثق فينا الآلاف؟</h4>
 <div class="row g-3 mb-4">
-<div class="col-md-4"><div class="monjaz-card h-100 text-center"><i class="fa-solid fa-id-card-clip text-primary fs-4 mb-1"></i><b class="d-block mt-2" data-i18n="ld_t1">فنيون موثّقون</b><p class="small text-muted mb-0" data-i18n="ld_t1d">فحص هوية ومراجعة إدارية قبل التفعيل</p></div></div>
-<div class="col-md-4"><div class="monjaz-card h-100 text-center"><i class="fa-solid fa-money-bill-wave text-primary fs-4 mb-1"></i><b class="d-block mt-2" data-i18n="ld_t2">أسعار شفافة</b><p class="small text-muted mb-0" data-i18n="ld_t2d">رسوم المعاينة معلنة والدفع كاش بعد الاتفاق</p></div></div>
-<div class="col-md-4"><div class="monjaz-card h-100 text-center"><i class="fa-solid fa-bolt text-primary fs-4 mb-1"></i><b class="d-block mt-2" data-i18n="ld_t3">استجابة سريعة</b><p class="small text-muted mb-0" data-i18n="ld_t3d">متوسط الوصول خلال 30 دقيقة داخل التغطية</p></div></div>
-<div class="col-md-4"><div class="monjaz-card h-100 text-center"><i class="fa-solid fa-comments text-primary fs-4 mb-1"></i><b class="d-block mt-2" data-i18n="ld_t4">تواصل مباشر</b><p class="small text-muted mb-0" data-i18n="ld_t4d">محادثة فورية واتصال مع الفني لكل طلب</p></div></div>
-<div class="col-md-4"><div class="monjaz-card h-100 text-center"><i class="fa-solid fa-star text-primary fs-4 mb-1"></i><b class="d-block mt-2" data-i18n="ld_t5">تقييمات حقيقية</b><p class="small text-muted mb-0" data-i18n="ld_t5d">تقييمات من عملاء نفذوا الخدمة فعلًا</p></div></div>
-<div class="col-md-4"><div class="monjaz-card h-100 text-center"><i class="fa-solid fa-shield-halved text-primary fs-4 mb-1"></i><b class="d-block mt-2" data-i18n="ld_t6">ضمان ذهبي</b><p class="small text-muted mb-0" data-i18n="ld_t6d">30 يومًا ضد عيوب الصيانة</p></div></div>
-</div>
-<div class="guarantee-strip p-4 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-<div><h5 class="fw-bold mb-1"><i class="fa-solid fa-award"></i> <span data-i18n="ld_guarantee">ضمان مُنجَز الذهبي — 30 يومًا</span></h5><p class="mb-0 small opacity-75" data-i18n="ld_guarantee_d">فنيون خاضعون لفحص ومراجعة. لا تظهر أي مستندات حساسة للعملاء — فقط شارة "مقدم خدمة موثّق".</p></div>
+<div class="col-md-4"><div class="monjaz-card h-100 text-center"><span class="why-icon"><i class="fa-solid fa-id-card-clip"></i></span><b class="d-block mt-2" data-i18n="ld_t1">فنيون موثّقون</b><p class="small text-muted mb-0" data-i18n="ld_t1d">فحص هوية ومراجعة إدارية قبل التفعيل</p></div></div>
+<div class="col-md-4"><div class="monjaz-card h-100 text-center"><span class="why-icon"><i class="fa-solid fa-money-bill-wave"></i></span><b class="d-block mt-2" data-i18n="ld_t2">أسعار شفافة</b><p class="small text-muted mb-0" data-i18n="ld_t2d">رسوم المعاينة معلنة والدفع كاش بعد الاتفاق</p></div></div>
+<div class="col-md-4"><div class="monjaz-card h-100 text-center"><span class="why-icon"><i class="fa-solid fa-bolt"></i></span><b class="d-block mt-2" data-i18n="ld_t3">استجابة سريعة</b><p class="small text-muted mb-0" data-i18n="ld_t3d">متوسط الوصول خلال 30 دقيقة داخل التغطية</p></div></div>
+<div class="col-md-4"><div class="monjaz-card h-100 text-center"><span class="why-icon"><i class="fa-solid fa-comments"></i></span><b class="d-block mt-2" data-i18n="ld_t4">تواصل مباشر</b><p class="small text-muted mb-0" data-i18n="ld_t4d">محادثة فورية واتصال مع الفني لكل طلب</p></div></div>
+<div class="col-md-4"><div class="monjaz-card h-100 text-center"><span class="why-icon"><i class="fa-solid fa-star"></i></span><b class="d-block mt-2" data-i18n="ld_t5">تقييمات حقيقية</b><p class="small text-muted mb-0" data-i18n="ld_t5d">تقييمات من عملاء نفذوا الخدمة فعلًا</p></div></div>
 </div>
 
 <!-- Provider CTA -->
-<div class="monjaz-card mb-4 text-center py-4" style="background:#00473f;color:#fff;border:0">
+<div class="monjaz-card mb-4 text-center py-4 provider-cta">
 <h4 class="fw-bold" data-i18n="ld_join">هل أنت فني محترف؟ انضم لشبكة مُنجَز</h4>
 <p class="opacity-75" data-i18n="ld_join_d">+4500 طلب شهريًا • رضا 98% • مراجعة طلبك خلال 24 ساعة</p>
 <a href="pages/auth/register-provider.html" class="btn btn-light fw-bold px-4" data-i18n="ld_join_btn">سجل كمقدم خدمة ←</a>
@@ -125,23 +123,23 @@
 <footer class="footer py-5"><div class="container"><div class="row g-4">
 <div class="col-md-3"><h6 data-i18n="app_name">مُنجَز</h6><p class="small" data-i18n="ld_f_about">منصة الخدمات المنزلية الموثوقة في مصر — سباكة وكهرباء وتكييف والمزيد.</p></div>
 <div class="col-md-3"><h6 data-i18n="ld_f_services">خدماتنا</h6><div class="d-flex flex-column gap-1 small"><a href="pages/customer/providers.html">سباكة</a><a href="pages/customer/providers.html">كهرباء</a><a href="pages/customer/providers.html">تكييف</a><a href="pages/customer/providers.html">نجارة</a></div></div>
-<div class="col-md-3"><h6 data-i18n="ld_f_links">روابط</h6><div class="d-flex flex-column gap-1 small"><a href="pages/auth/login.html" data-i18n="nav_login">تسجيل الدخول</a><a href="pages/auth/register-customer.html" data-i18n="nav_register">حساب جديد</a><a href="pages/auth/register-provider.html" data-i18n="ld_join_btn">انضم كفني</a><a href="pages/privacy.html">سياسة الخصوصية والشروط</a></div></div>
+<div class="col-md-3"><h6 data-i18n="ld_f_links">روابط</h6><div class="d-flex flex-column gap-1 small"><a href="pages/auth/login.html" data-i18n="nav_login">تسجيل الدخول</a><a href="pages/auth/register-customer.html" data-i18n="nav_register">حساب جديد</a><a href="pages/auth/register-provider.html" data-i18n="ld_join_btn">انضم كفني</a><a href="pages/terms.html">الشروط والأحكام</a><a href="pages/privacy.html">سياسة الخصوصية</a><a href="pages/refund-policy.html">سياسة الاسترجاع</a><a href="pages/provider-agreement.html">اتفاقية الفنيين</a></div></div>
 <div class="col-md-3"><h6 data-i18n="ld_f_contact">تواصل</h6><p class="small mb-2" data-i18n="ld_f_pay">الدفع نقدي مباشرة بين العميل والفني</p><a id="waFooter" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span dir="ltr">01555972489</span></a></div>
 </div><hr class="border-secondary"><p class="text-center small mb-0" data-i18n="ld_rights">مُنجَز © 2026 — جميع الحقوق محفوظة</p></div></footer>
 <script>
 document.getElementById("waFooter").href = "https://wa.me/201555972489?text=" + encodeURIComponent("أحتاج مساعدة في منصة مُنجَز");
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="assets/js/config.js?v=3"></script>
-<script src="assets/js/api.js?v=3"></script>
-<script src="assets/js/auth.js?v=3"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+<script src="assets/js/config.js?v=10"></script>
+<script src="assets/js/api.js?v=10"></script>
+<script src="assets/js/auth.js?v=10"></script>
 <script>
 (function(){
   var missing = [];
-  if (typeof CONFIG === "undefined") missing.push("assets/js/config.js?v=3");
-  if (typeof ApiService === "undefined") missing.push("assets/js/api.js?v=3");
-  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js?v=3");
+  if (typeof CONFIG === "undefined") missing.push("assets/js/config.js?v=10");
+  if (typeof ApiService === "undefined") missing.push("assets/js/api.js?v=10");
+  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js?v=10");
   if (missing.length) {
     document.getElementById("servicesGrid").innerHTML = '<div class="alert alert-danger">تعذر تحميل ملفات النظام (' + missing.join("، ") + '). افتح الفرونت من المسار الصحيح عبر Live Server ثم اعمل <b>Ctrl+F5</b>.</div>';
     return;
@@ -150,7 +148,7 @@ document.getElementById("waFooter").href = "https://wa.me/201555972489?text=" + 
     var u = AuthManager.getUser();
     if (u) {
       document.getElementById("navAuth").innerHTML =
-        '<span class="small fw-bold">' + t("ld_hello") + u.name + '</span>' +
+        '<span class="small fw-bold">' + t("ld_hello") + esc(u.name) + '</span>' +
         (u.role === "customer" ? ' <a href="pages/customer/home.html" class="btn btn-primary btn-sm">' + t("nav_dashboard") + '</a>' :
          u.role === "provider" ? ' <a href="pages/provider/dashboard.html" class="btn btn-primary btn-sm">' + t("nav_tech_dash") + '</a>' :
          ' <a href="pages/admin/dashboard.html" class="btn btn-primary btn-sm">' + t("nav_admin") + '</a>') +
@@ -162,14 +160,14 @@ document.getElementById("waFooter").href = "https://wa.me/201555972489?text=" + 
     var list = r.data || [];
     try { document.getElementById("statServices").textContent = list.filter(function(s){ return s.isActive !== false; }).length; } catch (e) {}
     document.getElementById("heroService").innerHTML = '<option value="">' + t("ld_svc_ph") + "</option>" +
-      list.map(function (s) { return '<option value="' + s._id + '">' + Mnjz.svcName(s) + "</option>"; }).join("");
+      list.map(function (s) { return '<option value="' + esc(s._id) + '">' + esc(Mnjz.svcName(s)) + "</option>"; }).join("");
     document.getElementById("servicesGrid").innerHTML = list.map(function (s) {
-      return '<div class="col-12 col-md-4 col-lg-3"><a href="pages/customer/providers.html?serviceId=' + s._id + '" class="text-decoration-none">' +
-      '<div class="monjaz-card hoverable text-center h-100"><div class="fs-2">' + (s.icon || "🔧") + "</div>" +
-      '<div class="fw-bold">' + Mnjz.svcName(s) + '</div><div class="small text-muted">' + Mnjz.svcDesc(s) + "</div></div></a></div>";
+      return '<div class="col-12 col-md-4 col-lg-3"><a href="pages/customer/providers?serviceId=' + encodeURIComponent(s._id) + '" class="text-decoration-none">' +
+      '<div class="monjaz-card hoverable text-center h-100"><div class="srv-icon">' + esc(s.icon || "🔧") + "</div>" +
+      '<div class="fw-bold">' + esc(Mnjz.svcName(s)) + '</div><div class="small text-muted">' + esc(Mnjz.svcDesc(s)) + "</div></div></a></div>";
     }).join("") || '<div class="alert alert-warning">' + t("cm_no_results") + '</div>';
   }).catch(function () {
-    document.getElementById("servicesGrid").innerHTML = '<div class="alert alert-danger">' + t("cm_load_err") + ' — http://localhost:5000</div>';
+    document.getElementById("servicesGrid").innerHTML = '<div class="alert alert-danger">' + t("cm_load_err") + ' — ' + CONFIG.API_BASE_URL + '</div>';
   });
   // إحصائيات حقيقية من الداتا (تتصفّر لو مفيش داتا)
   ApiService.searchProviders({ limit: 50 }).then(function (r) {
@@ -191,7 +189,7 @@ document.getElementById("waFooter").href = "https://wa.me/201555972489?text=" + 
     var p = new URLSearchParams();
     if (document.getElementById("heroService").value) p.set("serviceId", document.getElementById("heroService").value);
     if (document.getElementById("heroQ").value.trim()) p.set("search", document.getElementById("heroQ").value.trim());
-    window.location.href = "pages/customer/providers.html?" + p.toString();
+    window.location.href = "pages/customer/providers?" + p.toString();
   });
   // آراء الناس — من المستخدمين مش مننا
   (function () {
@@ -209,12 +207,13 @@ document.getElementById("waFooter").href = "https://wa.me/201555972489?text=" + 
     function loadTs() {
       ApiService.getSiteReviews(6).then(function (r) {
         var d = r.data || {};
-        document.getElementById("tsAvg").innerHTML = (d.count || 0) > 0 ? "<b>" + d.average + " ★</b> (" + d.count + ")" : "";
+        document.getElementById("tsAvg").innerHTML = (d.count || 0) > 0 ? "<b>" + esc(d.average) + " ★</b> (" + esc(d.count) + ")" : "";
         var arr = d.reviews || [];
         document.getElementById("tsList").innerHTML = arr.length ? arr.map(function (x) {
-          return '<div class="col-md-4"><div class="monjaz-card h-100"><div class="text-warning fw-bold">' + "★".repeat(x.rating) + "☆".repeat(5 - x.rating) + "</div>" +
-            "<p class='small mb-1'>" + (x.comment || "") + "</p>" +
-            '<div class="small text-muted">— ' + ((x.userId && x.userId.name) || "") + "</div></div></div>";
+          var rr = Math.max(0, Math.min(5, Number(x.rating) || 0));
+          return '<div class="col-md-4"><div class="monjaz-card h-100"><div class="text-warning fw-bold">' + "★".repeat(rr) + "☆".repeat(5 - rr) + "</div>" +
+            "<p class='small mb-1'>" + esc(x.comment || "") + "</p>" +
+            '<div class="small text-muted">— ' + esc((x.userId && x.userId.name) || "") + "</div></div></div>";
         }).join("") : "";
       }).catch(function () {});
     }
@@ -235,5 +234,5 @@ document.getElementById("waFooter").href = "https://wa.me/201555972489?text=" + 
   })();
 })();
 </script>
-</body>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F4C3F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مُنجَز"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
 </html>

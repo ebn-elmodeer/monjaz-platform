@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=3">
+<link rel="stylesheet" href="../../assets/css/style.css?v=10">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -36,10 +36,18 @@
 <div class="mb-2"><label class="form-label fw-bold">التخصصات</label><div id="svcs" class="border rounded p-2" style="border-radius:12px"></div></div>
 <div class="alert alert-warning small">حالة التوثيق يحددها فريق الإدارة فقط — لا يمكنك تعديلها بنفسك.</div>
 <button id="btn" class="btn btn-primary w-100">حفظ التعديلات</button>
-</form></div></div></div>
-<script src="../../assets/js/config.js?v=3"></script>
-<script src="../../assets/js/api.js?v=3"></script>
-<script src="../../assets/js/auth.js?v=3"></script>
+</form></div>
+<div class="monjaz-card mt-3">
+<h6 class="fw-bold"><i class="fa-solid fa-calendar-week text-primary"></i> جدولي الأسبوعي (العملاء يرون مواعيدي المتاحة)</h6>
+<p class="small text-muted">فعّل الأيام اللي بتشتغل فيها وحدد من/إلى — العميل هيقدر يحجز موعد متاح من عندك مباشرة.</p>
+<div id="schedAlert" class="alert alert-danger d-none"></div>
+<div id="schedOk" class="alert alert-success d-none"></div>
+<div id="schedRows"></div>
+<button id="schedSave" class="btn btn-primary w-100 mt-2">حفظ جدولي</button>
+</div></div></div>
+<script src="../../assets/js/config.js?v=10"></script>
+<script src="../../assets/js/api.js?v=10"></script>
+<script src="../../assets/js/auth.js?v=10"></script>
 <script>
 (function () {
   AuthManager.requireAuth(["provider"]);
@@ -54,9 +62,46 @@
     $("areas").value = (d.serviceAreas || []).join("، ");
     const mine = new Set((d.services || []).map(x => String(x._id || x)));
     $("svcs").innerHTML = (s.data || []).map(function (x) {
-      return '<div class="form-check"><input class="form-check-input sc" type="checkbox" value="' + x._id + '" ' + (mine.has(String(x._id)) ? "checked" : "") + '> ' + x.name + "</div>";
+      return '<div class="form-check"><input class="form-check-input sc" type="checkbox" value="' + esc(x._id) + '" ' + (mine.has(String(x._id)) ? "checked" : "") + '> ' + esc(x.name) + "</div>";
     }).join("");
+    loadSchedule();
   }).catch(e => showAlert("alert", e.message));
+  // الجدول الأسبوعي: 7 أيام (عرض يبدأ بالسبت)
+  const DAYS = [{ d: 6, n: "السبت" }, { d: 0, n: "الأحد" }, { d: 1, n: "الاثنين" }, { d: 2, n: "الثلاثاء" }, { d: 3, n: "الأربعاء" }, { d: 4, n: "الخميس" }, { d: 5, n: "الجمعة" }];
+  async function loadSchedule() {
+    try {
+      const r = await ApiService.getMySchedule();
+      const map = new Map((((r.data || {}).schedule) || []).map(x => [x.day, x]));
+      $("schedRows").innerHTML = DAYS.map(function (row) {
+        const s = map.get(row.d) || { day: row.d, from: "09:00", to: "17:00", available: true };
+        return '<div class="d-flex align-items-center gap-2 py-1 border-bottom sched-row" data-day="' + row.d + '">' +
+          '<div class="form-check m-0" style="min-width:88px"><input class="form-check-input sched-avail" type="checkbox" id="av' + row.d + '"' + (s.available ? " checked" : "") + '><label class="form-check-label fw-bold small" for="av' + row.d + '">' + esc(row.n) + "</label></div>" +
+          '<input type="time" class="form-control form-control-sm sched-from" style="max-width:110px" value="' + esc(s.from) + '">' +
+          '<span class="small text-muted">إلى</span>' +
+          '<input type="time" class="form-control form-control-sm sched-to" style="max-width:110px" value="' + esc(s.to) + '">' +
+          "</div>";
+      }).join("");
+    } catch (e) { $("schedRows").innerHTML = '<div class="alert alert-warning small mb-0">تعذر تحميل جدولك — ' + esc(e.message) + "</div>"; }
+  }
+  $("schedSave").addEventListener("click", async function () {
+    const btn = this;
+    $("schedAlert").classList.add("d-none"); $("schedOk").classList.add("d-none");
+    const rows = [...document.querySelectorAll(".sched-row")];
+    const schedule = rows.map(function (row) {
+      return {
+        day: Number(row.getAttribute("data-day")),
+        from: row.querySelector(".sched-from").value || "09:00",
+        to: row.querySelector(".sched-to").value || "17:00",
+        available: row.querySelector(".sched-avail").checked
+      };
+    });
+    setLoading(btn, true, "جاري الحفظ...");
+    try {
+      await ApiService.setMySchedule(schedule);
+      $("schedOk").innerText = "تم حفظ جدولك ✓ — العملاء هيشوفوا المواعيد المتاحة"; $("schedOk").classList.remove("d-none"); toast("تم حفظ الجدول");
+    } catch (e) { $("schedAlert").innerText = e.message; $("schedAlert").classList.remove("d-none"); }
+    finally { setLoading(btn, false); }
+  });
   function bindAvatarClick() {
     const av = $("pAvatar").querySelector(".avatar-edit");
     if (!av) return;
@@ -88,7 +133,7 @@
       $("photoFile").value = "";
       msg.innerHTML = '<span class="text-success small">تم تحديث صورتك — تظهر الآن للعملاء ✓</span>';
       toast("تم تحديث الصورة الشخصية");
-    } catch (e) { msg.innerHTML = '<span class="text-danger small">' + e.message + "</span>"; }
+    } catch (e) { msg.innerHTML = '<span class="text-danger small">' + esc(e.message) + "</span>"; }
   }
   $("photoPick").addEventListener("click", () => $("photoFile").click());
   $("photoDel").addEventListener("click", async () => {
@@ -98,7 +143,7 @@
       renderAvatarAfter("");
       $("photoMsg").innerHTML = '<span class="text-success small">تم مسح الصورة ✓</span>';
       toast("تم مسح الصورة");
-    } catch (e) { $("photoMsg").innerHTML = '<span class="text-danger small">' + e.message + "</span>"; }
+    } catch (e) { $("photoMsg").innerHTML = '<span class="text-danger small">' + esc(e.message) + "</span>"; }
   });
   $("f").addEventListener("submit", async (e) => {    e.preventDefault(); showAlert("alert", null); $("ok").classList.add("d-none");
     setLoading($("btn"), true, "جاري الحفظ...");
@@ -112,5 +157,5 @@
   });
 })();
 </script>
-</body>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F4C3F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مُنجَز"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
 </html>

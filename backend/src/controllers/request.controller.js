@@ -15,7 +15,8 @@ const createRequest = async (req, res) => {
       images: images,
       address: JSON.parse(req.body.address),
       preferredTime: JSON.parse(req.body.preferredTime),
-      paymentMethod: 'wallet'
+      paymentMethod: 'wallet',
+      couponCode: req.body.couponCode || undefined
     };
     
     const request = await requestService.createRequest(customerId, requestData);
@@ -451,6 +452,100 @@ const updateLocation = async (req, res) => {
   }
 };
 
+// التحقق من كوبون قبل إنشاء الطلب (لا يكشف المزيد من التفاصيل إلا الكوبون نفسه)
+const checkCoupon = async (req, res) => {
+  try {
+    const { providerId, couponCode } = req.body;
+    if (!providerId || !couponCode) {
+      return res.status(422).json({ success: false, message: 'رقم مقدم الخدمة وكود الكوبون مطلوبان' });
+    }
+    const { validateCoupon, calcDiscount } = require('../services/coupon.service');
+    const providerProfile = await require('../models/ProviderProfile').findOne({ userId: providerId }).lean();
+    if (!providerProfile) {
+      return res.status(404).json({ success: false, message: 'ملف مقدم الخدمة غير موجود' });
+    }
+    const coupon = await validateCoupon(couponCode);
+    const baseFee = providerProfile.inspectionFee;
+    const discount = calcDiscount(coupon, baseFee);
+    res.json({
+      success: true,
+      data: {
+        baseFee,
+        discount,
+        finalFee: Math.max(0, baseFee - discount),
+        type: coupon.type,
+        appliesTo: coupon.appliesTo
+      }
+    });
+  } catch (error) {
+    const known = ['غير موجود', 'مفعل', 'صلاحية', 'استُنفدت', 'ينطبق'];
+    if (known.some(k => error.message.includes(k))) {
+      return res.status(422).json({ success: false, message: error.message });
+    }
+    console.error('Check coupon error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+// الفني يقيّم العميل (بعد بدء الشغل)
+const rateCustomer = async (req, res) => {
+  try {
+    const review = await requestService.rateCustomer(req.params.id, req.user.userId, req.body.rating, req.body.comment);
+    res.status(201).json({ success: true, message: 'تم تسجيل تقييمك للعميل', data: review });
+  } catch (error) {
+    const known = ['غير موجود', 'صلاحية', 'مسبقًا', 'التقييم متاح'];
+    if (known.some(k => error.message.includes(k))) {
+      return res.status(error.message.includes('غير موجود') ? 404 : 409).json({ success: false, message: error.message });
+    }
+    if (error.message.includes('يجب أن يكون')) {
+      return res.status(422).json({ success: false, message: error.message });
+    }
+    console.error('Rate customer error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+// مراجعات الطلب في الاتجاهين
+const getRequestReviews = async (req, res) => {
+  try {
+    const reviews = await requestService.getRequestReviews(req.params.id, req.user.userId, req.user.role);
+    res.json({ success: true, data: { reviews } });
+  } catch (error) {
+    if (error.message.includes('غير موجود')) return res.status(404).json({ success: false, message: error.message });
+    if (error.message.includes('صلاحية')) return res.status(403).json({ success: false, message: error.message });
+    console.error('Get request reviews error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+// فتح نزاع على طلب — متاح للعميل أو الفني المشارك في الطلب
+const openDispute = async (req, res) => {
+  try {
+    const dispute = await require('../services/dispute.service').openDispute(req.params.id, req.user.userId, req.body.reason, req.body.details);
+    res.status(201).json({ success: true, message: 'تم فتح النزاع — ستراجع الإدارة التفاصيل', data: dispute });
+  } catch (error) {
+    const known = ['غير موجود', 'صلاحية', 'بالفعل', 'غير صحيح', 'تفاصيل أكثر'];
+    if (known.some(k => error.message.includes(k))) {
+      return res.status(error.message.includes('غير موجود') ? 404 : 409).json({ success: false, message: error.message });
+    }
+    console.error('Open dispute error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+// عرض نزاع الطلب (الطرفان + الأدمن)
+const getDispute = async (req, res) => {
+  try {
+    const dispute = await require('../services/dispute.service').getDispute(req.params.id, req.user.userId, req.user.role);
+    res.json({ success: true, data: { dispute } });
+  } catch (error) {
+    if (error.message.includes('غير موجود')) return res.status(404).json({ success: false, message: error.message });
+    if (error.message.includes('صلاحية')) return res.status(403).json({ success: false, message: error.message });
+    console.error('Get dispute error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
 module.exports = {
   createRequest,
   getMyRequests,
@@ -460,6 +555,11 @@ module.exports = {
   updateRequestStatus,
   cancelRequest,
   createRating,
+  rateCustomer,
+  getRequestReviews,
+  openDispute,
+  getDispute,
+  checkCoupon,
   offerPrice,
   respondPrice,
   counterPrice,

@@ -7,7 +7,7 @@ const isDev = process.env.NODE_ENV !== 'production';
 // Rate limiter for authentication endpoints
 const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: isDev ? 100 : 10,
+  max: isDev ? 100 : 20,
   message: {
     success: false,
     message: 'محاولات كثيرة جداً، يرجى المحاولة لاحقاً'
@@ -20,7 +20,7 @@ const authRateLimiter = rateLimit({
 // Stricter rate limiter for login attempts
 const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: isDev ? 50 : 5,
+  max: isDev ? 50 : 8,
   message: {
     success: false,
     message: 'محاولات تسجيل دخول كثيرة جداً، يرجى المحاولة بعد 15 دقيقة'
@@ -42,10 +42,11 @@ const passwordResetRateLimiter = rateLimit({
   legacyHeaders: false
 });
 
+// في الإنتاج 400/15د لكل IP — كافٍ للاستخدام الطبيعي ويمنع الاستنزاف
 // General API rate limiter (مرخي بما يكفي لشبكات الموبايل المشتركة — آلاف المستخدمين خلف IP واحد)
 const apiRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: isDev ? 1000 : 1000,
+  max: isDev ? 1000 : 400,
   message: {
     success: false,
     message: 'طلبات كثيرة جداً، يرجى المحاولة لاحقاً'

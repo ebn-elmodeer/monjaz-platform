@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=3">
+<link rel="stylesheet" href="../../assets/css/style.css?v=10">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -51,11 +51,11 @@
 </div>
 <div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary fs-3"></i><b class="d-block mt-1" data-i18n="hm_help">تحتاج مساعدة؟</b><p class="text-muted small mb-2" data-i18n="hm_help_d">فريق الدعم متاح على مدار الساعة — كلمنا واتساب</p><a id="waHome" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span data-i18n="hm_wa">واتساب الدعم</span></a></div>
 </div>
-<script src="../../assets/js/config.js?v=3"></script>
-<script src="../../assets/js/api.js?v=3"></script>
-<script src="../../assets/js/auth.js?v=3"></script>
+<script src="../../assets/js/config.js?v=10"></script>
+<script src="../../assets/js/api.js?v=10"></script>
+<script src="../../assets/js/auth.js?v=10"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=3"></script>
+<script src="../../assets/js/realtime.js?v=10"></script>
 <script>
 (function () {
   var u = AuthManager.requireAuth(["customer"]);
@@ -67,19 +67,19 @@
   }
   ApiService.getServices().then(function (r) {
     var list = r.data || [];
-    document.getElementById("svc").innerHTML = '<option value="">' + t("hm_all_svc") + '</option>' + list.map(function (s) { return '<option value="' + s._id + '">' + Mnjz.svcName(s) + "</option>"; }).join("");
+    document.getElementById("svc").innerHTML = '<option value="">' + t("hm_all_svc") + '</option>' + list.map(function (s) { return '<option value="' + esc(s._id) + '">' + esc(Mnjz.svcName(s)) + "</option>"; }).join("");
     document.getElementById("grid").innerHTML = list.map(function (s) {
-      return '<div class="col-12 col-md-3"><a class="text-decoration-none text-body" href="providers.html?serviceId=' + s._id + '"><div class="monjaz-card hoverable text-center h-100"><div class="fs-2">' + (s.icon || "🔧") + "</div><b>" + Mnjz.svcName(s) + "</b><div class='small text-muted'>" + Mnjz.svcDesc(s) + "</div></div></a></div>";
+      return '<div class="col-12 col-md-3"><a class="text-decoration-none text-body" href="providers?serviceId=' + encodeURIComponent(s._id) + '"><div class="monjaz-card hoverable text-center h-100"><div class="srv-icon">' + esc(s.icon || "🔧") + "</div><b>" + esc(Mnjz.svcName(s)) + "</b><div class='small text-muted'>" + esc(Mnjz.svcDesc(s)) + "</div></div></a></div>";
     }).join("");
-  }).catch(function (e) { document.getElementById("grid").innerHTML = '<div class="alert alert-danger">' + e.message + "</div>"; });
+  }).catch(function (e) { document.getElementById("grid").innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; });
   ApiService.searchProviders({ limit: 3, availability: "available", sort: "rating" }).then(function (r) {
     var arr = r.data.providers || [];
     document.getElementById("nearby").innerHTML = arr.map(function (p) {
       var pid = p._id || p.id;
       return '<div class="col-md-4"><div class="monjaz-card hoverable h-100"><div class="d-flex gap-2 align-items-center mb-2">' + avatarHtml(p.name, p.profileImage) +
-        '<div><b>' + p.name + '</b><br><span class="verified-pill">موثّق ✓</span></div></div>' +
-        '<div class="mb-2">' + starsHtml(p.rating ?? p.averageRating) + ' <span class="small text-muted">(' + (p.reviewsCount || 0) + ")</span></div>" +
-        '<div class="d-flex gap-2"><a href="provider-details.html?id=' + pid + '" class="btn btn-outline-primary btn-sm flex-fill">الملف</a><a href="request-service.html?providerId=' + pid + '" class="btn btn-primary btn-sm flex-fill">طلب فحص ←</a></div></div></div>';
+        '<div><b>' + esc(p.name) + '</b><br><span class="verified-pill">موثّق ✓</span></div></div>' +
+        '<div class="mb-2">' + starsHtml(p.rating ?? p.averageRating) + ' <span class="small text-muted">(' + esc(p.reviewsCount || 0) + ")</span></div>" +
+        '<div class="d-flex gap-2"><a href="provider-details?id=' + encodeURIComponent(pid) + '" class="btn btn-outline-primary btn-sm flex-fill">الملف</a><a href="request-service?providerId=' + encodeURIComponent(pid) + '" class="btn btn-primary btn-sm flex-fill">طلب فحص ←</a></div></div></div>';
     }).join("") || '<div class="alert alert-light border">لا يوجد فنيون متاحون حاليًا.</div>';
   }).catch(function () {});
   ApiService.getMyRequests({}).then(function (r) {
@@ -90,9 +90,9 @@
     document.getElementById("statDone").innerText = done;
     if (!act.length) return;
     var x = act[0];
-    document.getElementById("active").innerHTML = '<div class="monjaz-card" style="border-right:4px solid var(--secondary-2)"><div class="d-flex justify-content-between align-items-center"><div><span class="verified-pill" style="background:#fff7ed;color:#9a3412;border-color:#fed7aa">طلب جارٍ ' + Mnjz.shortId(x._id) + "</span> " + statusBadge(x.status) +
-      '<div class="small text-muted mt-1">' + ((x.serviceId && x.serviceId.name) || "") + "</div></div>" +
-      '<a class="btn btn-primary btn-sm" href="tracking.html?id=' + x._id + '">متابعة حية ←</a></div></div>';
+    document.getElementById("active").innerHTML = '<div class="monjaz-card" style="border-right:4px solid var(--secondary-2)"><div class="d-flex justify-content-between align-items-center"><div><span class="verified-pill" style="background:#fff7ed;color:#9a3412;border-color:#fed7aa">طلب جارٍ ' + esc(Mnjz.shortId(x)) + "</span> " + statusBadge(x.status) +
+      '<div class="small text-muted mt-1">' + esc((x.serviceId && x.serviceId.name) || "") + "</div></div>" +
+      '<a class="btn btn-primary btn-sm" href="tracking?id=' + encodeURIComponent(x._id) + '">متابعة حية ←</a></div></div>';
   }).catch(function () {});
   ApiService.getNotifications({ limit: 50 }).then(function (r) {
     var unread = (r.data.notifications || []).filter(function (n) { return !n.isRead; }).length;
@@ -109,9 +109,9 @@
     var p = new URLSearchParams();
     if (document.getElementById("svc").value) p.set("serviceId", document.getElementById("svc").value);
     if (document.getElementById("q").value.trim()) p.set("search", document.getElementById("q").value.trim());
-    location.href = "providers.html?" + p.toString();
+    location.href = "providers?" + p.toString();
   });
 })();
 </script>
-</body>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F4C3F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مُنجَز"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
 </html>

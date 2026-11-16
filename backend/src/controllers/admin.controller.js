@@ -150,6 +150,70 @@ const rejectDebtPayment = async (req, res) => {
   }
 };
 
+// قائمة النزاعات المفتوحة (أو حسب الحالة)
+const listDisputes = async (req, res) => {
+  try {
+    const data = await require('../services/dispute.service').listDisputesAdmin(req.query);
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('List disputes error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+// حل نزاع — النتيجة وإشعار الطرفين
+const resolveDispute = async (req, res) => {
+  try {
+    const dispute = await require('../services/dispute.service').resolveDispute(req.params.id, req.user.userId, req.body.outcome, req.body.note);
+    res.json({ success: true, message: 'تم حل النزاع وإشعار الطرفين', data: dispute });
+  } catch (error) {
+    if (error.message.includes('غير موجود')) return res.status(404).json({ success: false, message: error.message });
+    if (error.message.includes('غلق') || error.message.includes('غير صحيحة')) {
+      return res.status(409).json({ success: false, message: error.message });
+    }
+    console.error('Resolve dispute error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+// كوبونات — القائمة
+const listCoupons = async (req, res) => {
+  try {
+    const coupons = await require('../services/coupon.service').listCoupons();
+    res.json({ success: true, data: { coupons } });
+  } catch (error) {
+    console.error('List coupons error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+// إنشاء كوبون (أدمن)
+const createCoupon = async (req, res) => {
+  try {
+    const coupon = await require('../services/coupon.service').createCoupon({ ...req.body, createdBy: req.user.userId });
+    res.status(201).json({ success: true, message: 'تم إنشاء الكوبون', data: coupon });
+  } catch (error) {
+    if (['مطلوب', 'موجود', 'صحيحة', 'أقل', 'أكبر', 'لا يمكن'].some(k => error.message.includes(k))) {
+      return res.status(422).json({ success: false, message: error.message });
+    }
+    console.error('Create coupon error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+// تفعيل / تعطيل كوبون
+const toggleCoupon = async (req, res) => {
+  try {
+    const active = req.body.isActive === true || req.body.isActive === 'true';
+    const coupon = await require('../services/coupon.service').toggleCoupon(req.params.id, active);
+    if (!coupon) return res.status(404).json({ success: false, message: 'الكوبون غير موجود' });
+    res.json({ success: true, message: coupon.isActive ? 'تم تفعيل الكوبون' : 'تم تعطيل الكوبون', data: coupon });
+  } catch (error) {
+    console.error('Toggle coupon error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
 module.exports = {
   getDashboardStats,
   getUsers,
@@ -162,5 +226,10 @@ module.exports = {
   getAttendance,
   settleDebt,
   confirmDebtPayment,
-  rejectDebtPayment
+  rejectDebtPayment,
+  listDisputes,
+  resolveDispute,
+  listCoupons,
+  createCoupon,
+  toggleCoupon
 };
