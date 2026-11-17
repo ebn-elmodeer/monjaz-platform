@@ -575,6 +575,11 @@
         method: "POST", headers: authHeaders(false), body: fd,
       }).then(parse);
     },
+    delete(path) {
+      return fetch(base() + path, {
+        method: "DELETE", headers: authHeaders(),
+      }).then(parse);
+    },
     patch(path, body) {
       return fetch(base() + path, {
         method: "PATCH", headers: authHeaders(), body: JSON.stringify(body || {}),

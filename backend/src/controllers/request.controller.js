@@ -587,6 +587,16 @@ const confirmMaterial = async (req, res) => {
   }
 };
 
+/* ---------- حذف بند (أدمن) ---------- */
+const deleteMaterial = async (req, res) => {
+  try {
+    const r = await require('../services/material.service').deleteMaterial(req.params.id, req.params.itemId);
+    res.json({ success: true, message: 'تم حذف البند', data: r.extraItems });
+  } catch (e) {
+    res.status(e.message.includes('غير موجود') ? 404 : 409).json({ success: false, message: e.message });
+  }
+};
+
 module.exports = {
   createRequest,
   getMyRequests,
@@ -605,6 +615,7 @@ module.exports = {
   respondMaterial,
   payMaterial,
   confirmMaterial,
+  deleteMaterial,
   offerPrice,
   respondPrice,
   counterPrice,

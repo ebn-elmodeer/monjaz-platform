@@ -85,6 +85,15 @@ const confirmMaterial = async (requestId, itemId, note) => {
   return r;
 };
 
+/// الأدمن يحذف بند (لتنظيف بيانات اختبار أو بند مضاف بالغلط)
+const deleteMaterial = async (requestId, itemId) => {
+  const r = await requireOwner(requestId);
+  if (!r.extraItems || !r.extraItems.id(itemId)) throw new Error('البند غير موجود');
+  r.extraItems.pull(itemId);
+  await r.save();
+  return r;
+};
+
 /// ملخص البنود: المبلغ المضاف للمستحقات - المبلغ المردود للعميل
 const summarize = (requestDoc) => {
   const items = (requestDoc.extraItems || []).filter(i => ['confirmed', 'refunded'].includes(i.status));
@@ -96,4 +105,4 @@ const summarize = (requestDoc) => {
   return { extrasForProvider, refundToCustomer };
 };
 
-module.exports = { addMaterial, respondMaterial, payMaterial, confirmMaterial, summarize };
+module.exports = { addMaterial, respondMaterial, payMaterial, confirmMaterial, deleteMaterial, summarize };

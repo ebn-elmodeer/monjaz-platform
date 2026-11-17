@@ -225,6 +225,7 @@ router.post('/:id/materials', authMiddleware, requireRole('provider'), uploadReq
 router.patch('/:id/materials/:itemId/respond', authMiddleware, requireRole('customer'), requestController.respondMaterial);
 router.post('/:id/materials/:itemId/pay', authMiddleware, requireRole('customer'), uploadRequestImages.single('receipt'), requestController.payMaterial);
 router.patch('/:id/materials/:itemId/confirm', authMiddleware, requireRole('admin'), requestController.confirmMaterial);
+router.delete('/:id/materials/:itemId', authMiddleware, requireRole('admin'), requestController.deleteMaterial);
 
 // التحقق من كوبون قبل الإنشاء (حد أقصى 20 محاولة / 15 دقيقة للحماية من التخمين)
 router.post(
