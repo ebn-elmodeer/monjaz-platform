@@ -318,9 +318,9 @@
       }).then(parse);
     },
     // اتفاق السعر بعد المعاينة + ضمان المحفظة
-    offerPrice(id, agreedPrice, reason) {
+    offerPrice(id, agreedPrice, reason, materialsIncluded) {
       return fetch(base() + "/requests/" + id + "/price-offer", {
-        method: "POST", headers: authHeaders(), body: JSON.stringify({ agreedPrice: Number(agreedPrice), reason: reason || undefined }),
+        method: "POST", headers: authHeaders(), body: JSON.stringify({ agreedPrice: Number(agreedPrice), reason: reason || undefined, materialsIncluded: !!materialsIncluded }),
       }).then(parse);
     },
     respondPrice(id, accept, reason) {
@@ -557,6 +557,29 @@
       }).then(parse);
     },
     /* ---------- Coupons / Disputes / Cross-ratings ---------- */
+    /* ---------- بنود/مواد إضافية ---------- */
+    addMaterial(requestId, name, price, kind, file) {
+      const fd = new FormData();
+      fd.append("name", name);
+      fd.append("price", price);
+      fd.append("kind", kind);
+      if (file) fd.append("receipt", file);
+      return fetch(base() + "/requests/" + requestId + "/materials", {
+        method: "POST", headers: authHeaders(false), body: fd,
+      }).then(parse);
+    },
+    uploadMaterialReceipt(requestId, itemId, file) {
+      const fd = new FormData();
+      fd.append("receipt", file);
+      return fetch(base() + "/requests/" + requestId + "/materials/" + itemId + "/pay", {
+        method: "POST", headers: authHeaders(false), body: fd,
+      }).then(parse);
+    },
+    patch(path, body) {
+      return fetch(base() + path, {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify(body || {}),
+      }).then(parse);
+    },
     checkCoupon(providerId, couponCode) {
       return fetch(base() + "/requests/check-coupon", {
         method: "POST", headers: authHeaders(), body: JSON.stringify({ providerId, couponCode }),

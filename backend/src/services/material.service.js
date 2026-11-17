@@ -1,0 +1,99 @@
+// البنود/المواد الإضافية — شفافية كاملة وتجنب النزاع على "مين دفع القطعة"
+const ServiceRequest = require('../models/ServiceRequest');
+const { getFileUrl } = require('../middleware/upload.middleware');
+
+const requireOwner = (requestId, userId, role) => {
+  return ServiceRequest.findById(requestId).then(r => {
+    if (!r) throw new Error('الطلب غير موجود');
+    return r;
+  });
+};
+
+/// الفني يضيف بند بعد ما يوصل للموقع
+const addMaterial = async (requestId, providerId, data, filename) => {
+  const r = await requireOwner(requestId, providerId);
+  if (r.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لإضافة بند لهذا الطلب');
+  if (!['ARRIVED', 'STARTED'].includes(r.status)) throw new Error('البنود الإضافية تُضاف بعد الوصول للموقع فقط');
+  const name = String(data.name || '').trim();
+  const price = Number(data.price);
+  const kind = String(data.kind || '');
+  if (!name) throw new Error('اسم البند مطلوب');
+  if (!Number.isFinite(price) || price < 0) throw new Error('سعر البند غير صحيح');
+  if (!['provider_sold', 'customer_requested', 'customer_optional'].includes(kind)) throw new Error('نوع البند غير صحيح');
+
+  r.extraItems = r.extraItems || [];
+  r.extraItems.push({
+    name: name.slice(0, 120),
+    price,
+    kind,
+    receiptImage: filename ? getFileUrl(filename) : '',
+    addedBy: providerId,
+    status: 'pending',
+  });
+  await r.save();
+  return r;
+};
+
+/// العميل يوافق أو يرفض البند
+const respondMaterial = async (requestId, itemId, customerId, accept, note) => {
+  const r = await requireOwner(requestId, customerId);
+  if (r.customerId.toString() !== customerId) throw new Error('ليس لديك صلاحية للرد على هذا البند');
+  const item = r.extraItems && r.extraItems.id(itemId);
+  if (!item) throw new Error('البند غير موجود');
+  if (item.status !== 'pending') throw new Error('تم الرد على هذا البند مسبقًا');
+  item.customerNote = String(note || '').slice(0, 500);
+  if (!accept) {
+    item.status = 'rejected';
+  } else if (item.kind === 'customer_optional') {
+    item.status = 'noted'; // زيادة اختيارية على حساب العميل — تسجيل بس
+  } else {
+    item.status = 'approved';
+  }
+  await r.save();
+  return r;
+};
+
+/// العميل يرفع إيصال دفع بند "الفني اشترى وباع"
+const payMaterial = async (requestId, itemId, customerId, filename) => {
+  const r = await requireOwner(requestId, customerId);
+  if (r.customerId.toString() !== customerId) throw new Error('ليس لديك صلاحية');
+  const item = r.extraItems && r.extraItems.id(itemId);
+  if (!item) throw new Error('البند غير موجود');
+  if (item.kind !== 'provider_sold' || item.status !== 'approved') throw new Error('هذا البند لا يتطلب دفعًا إضافيًا');
+  if (!filename) throw new Error('ارفع إيصال الدفع');
+  item.paymentReceipt = getFileUrl(filename);
+  item.status = 'paid';
+  await r.save();
+  return r;
+};
+
+/// الأدمن: تأكيد دفع البند أو إقرار رد مبلغ "العميل اشترى بطلب من الفني"
+const confirmMaterial = async (requestId, itemId, note) => {
+  const r = await requireOwner(requestId);
+  const item = r.extraItems && r.extraItems.id(itemId);
+  if (!item) throw new Error('البند غير موجود');
+  const cleanNote = String(note || '').slice(0, 500);
+  if (item.kind === 'provider_sold' && item.status === 'paid') {
+    item.status = 'confirmed';
+  } else if (item.kind === 'customer_requested' && item.status === 'approved') {
+    item.status = 'refunded'; // يُرد للعميل من مستحقات الفني عند التحرير
+  } else {
+    throw new Error('البند مش في الحالة الصحيحة للمراجعة');
+  }
+  item.adminNote = cleanNote;
+  await r.save();
+  return r;
+};
+
+/// ملخص البنود: المبلغ المضاف للمستحقات - المبلغ المردود للعميل
+const summarize = (requestDoc) => {
+  const items = (requestDoc.extraItems || []).filter(i => ['confirmed', 'refunded'].includes(i.status));
+  let extrasForProvider = 0, refundToCustomer = 0;
+  for (const i of items) {
+    if (i.kind === 'provider_sold' && i.status === 'confirmed') extrasForProvider += Number(i.price) || 0;
+    if (i.kind === 'customer_requested' && i.status === 'refunded') refundToCustomer += Number(i.price) || 0;
+  }
+  return { extrasForProvider, refundToCustomer };
+};
+
+module.exports = { addMaterial, respondMaterial, payMaterial, confirmMaterial, summarize };

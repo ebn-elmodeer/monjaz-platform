@@ -220,6 +220,12 @@ router.patch('/:id/inspection/confirm', requireRole('admin'), requestController.
 router.patch('/:id/inspection/release', requireRole('admin'), requestController.releaseInspectionPayment);
 router.patch('/:id/inspection/refund', requireRole('admin'), requestController.refundInspectionPayment);
 
+// بنود/مواد إضافية — بعد الوصول
+router.post('/:id/materials', authMiddleware, requireRole('provider'), uploadRequestImages.single('receipt'), handleValidationErrors, requestController.addMaterial);
+router.patch('/:id/materials/:itemId/respond', authMiddleware, requireRole('customer'), requestController.respondMaterial);
+router.post('/:id/materials/:itemId/pay', authMiddleware, requireRole('customer'), uploadRequestImages.single('receipt'), requestController.payMaterial);
+router.patch('/:id/materials/:itemId/confirm', authMiddleware, requireRole('admin'), requestController.confirmMaterial);
+
 // التحقق من كوبون قبل الإنشاء (حد أقصى 20 محاولة / 15 دقيقة للحماية من التخمين)
 router.post(
   '/check-coupon',

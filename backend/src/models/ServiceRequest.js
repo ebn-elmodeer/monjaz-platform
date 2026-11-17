@@ -114,6 +114,28 @@ const serviceRequestSchema = new mongoose.Schema({
     default: 'wallet'
   },
   // --- الطلب المستعجل (ميزة مدفوعة للمنصة) + رسم الإلغاء المتأخر (تعويض الفني) ---
+  // --- بنود/مواد إضافية (شفافية وتجنب النزاع) ---
+  materialsIncluded: { type: Boolean, default: true }, // السعر المتفق شامل المواد؟
+  extraItems: [{
+    name: { type: String, trim: true, maxlength: 120 },
+    price: { type: Number, min: 0, default: 0 },
+    kind: {
+      type: String,
+      enum: ['provider_sold', 'customer_requested', 'customer_optional'],
+      required: true
+    },
+    receiptImage: { type: String, default: '' },
+    paymentReceipt: { type: String, default: '' },
+    status: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected', 'paid', 'confirmed', 'refunded', 'noted'],
+      default: 'pending'
+    },
+    addedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    customerNote: { type: String, default: '' },
+    adminNote: { type: String, default: '' },
+    createdAt: { type: Date, default: Date.now }
+  }],
   isUrgent: {
     type: Boolean,
     default: false

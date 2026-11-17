@@ -771,7 +771,7 @@ const calcFees = (agreedPrice) => {
 };
 
 // الفني يعرض السعر النهائي بعد المعاينة (حالة ARRIVED) — ويسمح بالتعديل بسبب موثق
-const offerPrice = async (requestId, providerId, agreedPrice, reason) => {
+const offerPrice = async (requestId, providerId, agreedPrice, reason, materialsIncluded) => {
   const request = await ServiceRequest.findById(requestId);
   if (!request) throw new Error('الطلب غير موجود');
   if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لتسعير هذا الطلب');
@@ -806,6 +806,7 @@ const offerPrice = async (requestId, providerId, agreedPrice, reason) => {
   request.platformFeePercent = PLATFORM_FEE_PERCENT;
   request.platformFee = fee;
   request.providerPayout = payout;
+  if (materialsIncluded !== undefined) request.materialsIncluded = materialsIncluded === true || materialsIncluded === 'true';
   request.priceStatus = 'offered';
   request.lastOfferBy = 'provider';
   request.negotiationRound = (request.negotiationRound || 0) + 1;
@@ -975,6 +976,18 @@ const releasePayment = async (requestId) => {
   const debts = await ProviderLedger.find({ providerId: request.providerId, status: 'pending' }).sort({ createdAt: 1 });
   let settled = 0;
   let payout = request.providerPayout || 0;
+  // البنود الإضافية: زيادة للمحفظة بتاعت الفني + رد للعميل لو اشترى بطلب منه
+  const { extrasForProvider, refundToCustomer } = require('./material.service').summarize(request);
+  payout = Math.max(0, payout + extrasForProvider - refundToCustomer);
+  if (refundToCustomer > 0) {
+    const Notification = require('../models/Notification');
+    await Notification.create({
+      userId: request.customerId, type: 'MATERIAL_REFUND',
+      title: 'رد مبلغ مواد إضافية 💰',
+      message: `قررت الإدارة رد ${refundToCustomer} ج.م لك — القطعة كانت على حساب الفني حسب الاتفاق.`,
+      relatedRequestId: request._id,
+    });
+  }
   for (const d of debts) {
     if (payout <= 0) break;
     const take = Math.min(d.amount, payout);

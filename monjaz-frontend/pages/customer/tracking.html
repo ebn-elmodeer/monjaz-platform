@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=12">
+<link rel="stylesheet" href="../../assets/css/style.css?v=13">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script></head>
@@ -31,6 +31,7 @@
 <iframe id="mapFrame" width="100%" height="260" style="border:0;border-radius:12px" loading="lazy"></iframe>
 <div class="d-flex justify-content-between align-items-center mt-2"><span class="small text-muted" id="mapTime"></span><button class="btn btn-sm btn-outline-primary" id="mapRefresh">↻ <span data-i18n="loc_refresh">تحديث الموقع</span></button></div></div>
 <div class="monjaz-card mb-3" id="payBox"></div>
+<div class="monjaz-card mb-3 d-none" id="matBox"><h6 class="fw-bold">🧰 بنود/مواد إضافية</h6><div id="matList" class="small"></div><div id="matForm" class="mt-2"></div></div>
 <div class="monjaz-card"><h6 class="fw-bold" data-i18n="tr_details">تفاصيل طلب الصيانة</h6><div id="details" class="small"></div></div>
 </div>
 <div class="col-md-5">
@@ -43,10 +44,10 @@
 <div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary"></i><div class="small mb-2" data-i18n="tr_support">دعم مُنجَز 24/7 — كلمنا واتساب</div><a id="waSupport" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span data-i18n="tr_wa">واتساب الدعم</span></a></div>
 </div></div>
 </div></div>
-<script src="../../assets/js/config.js?v=12"></script>
-<script src="../../assets/js/api.js?v=12"></script>
-<script src="../../assets/js/auth.js?v=12"></script>
-<script src="../../assets/js/realtime.js?v=12"></script>
+<script src="../../assets/js/config.js?v=13"></script>
+<script src="../../assets/js/api.js?v=13"></script>
+<script src="../../assets/js/auth.js?v=13"></script>
+<script src="../../assets/js/realtime.js?v=13"></script>
 <script>
 (function () {
   const me = AuthManager.requireAuth(["customer", "provider", "admin"]);
@@ -111,6 +112,7 @@
     // سياسة الإلغاء حسب حركة الفني: لسه متحركش = مجاني — اتحرك (طريق/وصل) = 10ج للمنصة من المبلغ المحجوز
     const lateCancel = ["ON_THE_WAY", "ARRIVED"].includes(x.status);
     renderPay(x);
+    renderMaterials(x);
     renderMap(x);
     document.getElementById("cancelBtn").onclick = async () => {
       const reason = prompt(t("tr_cancel_p")) || "";
@@ -125,6 +127,68 @@
     }).then(function (m) { renderMsgs(m.data.messages || []); initSocket(); })
     .catch(function (e) { document.getElementById("msgs").innerHTML = '<span class="text-muted small">' + t("tr_chat_err") + esc(e.message) + "</span>"; });
   }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; });
+
+  function renderMaterials(x) {
+    const box = document.getElementById("matBox");
+    const items = x.extraItems || [];
+    const isProv = me.role === "provider", isCust = me.role === "customer", isAdmin = me.role === "admin";
+    if (!items.length && !isProv) { box.classList.add("d-none"); return; }
+    box.classList.remove("d-none");
+    const kindLabel = { provider_sold: "فني اشترى وباع", customer_requested: "عميل اشترى بطلب من الفني", customer_optional: "زيادة اختيارية من العميل" };
+    const stLabel = { pending: "بانتظار موافقة العميل", approved: "موافق عليه", rejected: "مرفوض", paid: "إيصال دفع مرفوع", confirmed: "مؤكد ✅", refunded: "ردّ للعميل 💰", noted: "مسجّل — على حساب العميل" };
+    let h = items.length ? items.map(function (it) {
+      const iid = String(it._id);
+      let actions = "";
+      if (isCust && it.status === "pending") actions = '<div class="d-flex gap-2 mt-1"><button class="btn btn-sm btn-success" data-mresp="' + iid + '" data-ok="1">موافق ✓</button><button class="btn btn-sm btn-outline-danger" data-mresp="' + iid + '" data-ok="0">رفض</button></div>';
+      if (isCust && it.kind === "provider_sold" && it.status === "approved") actions = '<div class="input-group mt-1"><input type="file" class="form-control" accept="image/*" data-mpay-file="' + iid + '"><button class="btn btn-sm btn-primary" data-mpay="' + iid + '">رفع إيصال الدفع</button></div>';
+      if (isAdmin && ((it.kind === "provider_sold" && it.status === "paid") || (it.kind === "customer_requested" && it.status === "approved"))) actions = '<button class="btn btn-sm btn-outline-primary mt-1" data-mconf="' + iid + '">' + (it.kind === "provider_sold" ? "تأكيد الدفع" : "إقرار الرد للعميل") + '</button>';
+      return '<div class="border-bottom py-2"><div class="d-flex justify-content-between"><b>' + esc(it.name) + '</b><b>' + esc(it.price) + ' ج.م</b></div>' +
+        '<div class="text-muted">' + esc(kindLabel[it.kind] || it.kind) + ' — <span class="fw-bold">' + esc(stLabel[it.status] || it.status) + '</span></div>' +
+        (it.receiptImage ? '<a target="_blank" href="' + esc(Mnjz.imgUrl(it.receiptImage)) + '">إيصال البند 📷</a> ' : "") +
+        (it.paymentReceipt ? '<a target="_blank" href="' + esc(Mnjz.imgUrl(it.paymentReceipt)) + '">إيصال الدفع 📷</a>' : "") +
+        actions + '</div>';
+    }).join("") : '<div class="text-muted">لا توجد بنود إضافية حتى الآن.</div>';
+    if (isProv && ["ARRIVED", "STARTED"].includes(x.status)) {
+      h += '<hr><div class="row g-2"><div class="col-md-4"><input id="matName" class="form-control form-control-sm" placeholder="اسم الحاجة (مثال: خلاط)"></div>' +
+        '<div class="col-md-2"><input id="matPrice" type="number" min="0" class="form-control form-control-sm" placeholder="السعر"></div>' +
+        '<div class="col-md-3"><select id="matKind" class="form-select form-select-sm"><option value="provider_sold">اشتريتها وبعتها</option><option value="customer_requested">العميل اشترى بطلبي</option><option value="customer_optional">زيادة اختيارية</option></select></div>' +
+        '<div class="col-md-2"><input id="matReceipt" type="file" accept="image/*" class="form-control form-control-sm"></div>' +
+        '<div class="col-md-1"><button class="btn btn-sm btn-primary" id="matAdd">+</button></div></div>';
+    }
+    document.getElementById("matList").innerHTML = h;
+
+    document.querySelectorAll("[data-mresp]").forEach(function (b) {
+      b.onclick = async function () {
+        try { await ApiService.patch("/requests/" + x._id + "/materials/" + b.getAttribute("data-mresp") + "/respond", { accept: b.getAttribute("data-ok") === "1" }); toast("تم تسجيل ردك"); location.reload(); }
+        catch (e) { toast(e.message, "error"); }
+      };
+    });
+    document.querySelectorAll("[data-mpay]").forEach(function (b) {
+      b.onclick = async function () {
+        const iid = b.getAttribute("data-mpay");
+        const f = document.querySelector('[data-mpay-file="' + iid + '"]').files[0];
+        if (!f) return toast("ارفع الإيصال أولًا", "error");
+        try { await ApiService.uploadMaterialReceipt(x._id, iid, f); toast("تم رفع الإيصال — بانتظار الإدارة"); location.reload(); }
+        catch (e) { toast(e.message, "error"); }
+      };
+    });
+    document.querySelectorAll("[data-mconf]").forEach(function (b) {
+      b.onclick = async function () {
+        try { await ApiService.patch("/requests/" + x._id + "/materials/" + b.getAttribute("data-mconf") + "/confirm", {}); toast("تمت المراجعة ✓"); location.reload(); }
+        catch (e) { toast(e.message, "error"); }
+      };
+    });
+    const add = document.getElementById("matAdd");
+    if (add) add.onclick = async function () {
+      const name = document.getElementById("matName").value.trim();
+      const price = Number(document.getElementById("matPrice").value);
+      const kind = document.getElementById("matKind").value;
+      const f = document.getElementById("matReceipt").files[0];
+      if (!name || !Number.isFinite(price)) return toast("اكتب الاسم والسعر", "error");
+      try { await ApiService.addMaterial(x._id, name, price, kind, f); toast("تمت إضافة البند — بانتظار العميل"); location.reload(); }
+      catch (e) { toast(e.message, "error"); }
+    };
+  }
 
   function renderPay(x) {
     const box = document.getElementById("payBox");

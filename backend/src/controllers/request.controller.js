@@ -240,7 +240,7 @@ const createRating = async (req, res) => {
 
 const offerPrice = async (req, res) => {
   try {
-    const request = await requestService.offerPrice(req.params.id, req.user.userId, req.body.agreedPrice, req.body.reason);
+    const request = await requestService.offerPrice(req.params.id, req.user.userId, req.body.agreedPrice, req.body.reason, req.body.materialsIncluded);
     res.json({ success: true, message: 'تم إرسال عرض السعر للعميل', data: request });
   } catch (error) {
     const code = error.message.includes('غير موجود') ? 404 : 409;
@@ -547,6 +547,46 @@ const getDispute = async (req, res) => {
   }
 };
 
+/* ---------- البنود/المواد الإضافية ---------- */
+const addMaterial = async (req, res) => {
+  try {
+    const r = await require('../services/material.service').addMaterial(
+      req.params.id, req.user.userId, req.body, req.file ? req.file.filename : null
+    );
+    res.status(201).json({ success: true, message: 'تمت إضافة البند — بانتظار موافقة العميل', data: r.extraItems });
+  } catch (e) {
+    res.status(e.message.includes('غير موجود') ? 404 : 409).json({ success: false, message: e.message });
+  }
+};
+const respondMaterial = async (req, res) => {
+  try {
+    const r = await require('../services/material.service').respondMaterial(
+      req.params.id, req.params.itemId, req.user.userId, req.body.accept === true || req.body.accept === 'true', req.body.note
+    );
+    res.json({ success: true, message: 'تم تسجيل ردك على البند', data: r.extraItems });
+  } catch (e) {
+    res.status(409).json({ success: false, message: e.message });
+  }
+};
+const payMaterial = async (req, res) => {
+  try {
+    const r = await require('../services/material.service').payMaterial(
+      req.params.id, req.params.itemId, req.user.userId, req.file ? req.file.filename : null
+    );
+    res.json({ success: true, message: 'تم رفع إيصال البند — بانتظار تأكيد الإدارة', data: r.extraItems });
+  } catch (e) {
+    res.status(400).json({ success: false, message: e.message });
+  }
+};
+const confirmMaterial = async (req, res) => {
+  try {
+    const r = await require('../services/material.service').confirmMaterial(req.params.id, req.params.itemId, req.body.note);
+    res.json({ success: true, message: 'تمت مراجعة البند ✓', data: r.extraItems });
+  } catch (e) {
+    res.status(409).json({ success: false, message: e.message });
+  }
+};
+
 module.exports = {
   createRequest,
   getMyRequests,
@@ -561,6 +601,10 @@ module.exports = {
   openDispute,
   getDispute,
   checkCoupon,
+  addMaterial,
+  respondMaterial,
+  payMaterial,
+  confirmMaterial,
   offerPrice,
   respondPrice,
   counterPrice,
