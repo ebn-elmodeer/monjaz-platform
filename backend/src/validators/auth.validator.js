@@ -123,8 +123,9 @@ const registerProviderValidation = [
     .withMessage('المهنة لا يمكن أن تتجاوز 120 حرفًا'),
 
   body('nationalId')
-    .optional({ checkFalsy: true })
     .trim()
+    .notEmpty()
+    .withMessage('الرقم القومي مطلوب')
     .matches(/^[0-9]{14}$/)
     .withMessage('الرقم القومي يجب أن يكون 14 رقمًا'),
 
