@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=16">
+<link rel="stylesheet" href="../../assets/css/style.css?v=17">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -61,9 +61,9 @@
 <hr><div class="d-flex gap-3 text-center"><div><b class="text-primary">+4500</b><div class="small text-muted">طلب شهري</div></div><div><b class="text-primary">98%</b><div class="small text-muted">رضا العملاء</div></div><div><b class="text-primary">24h</b><div class="small text-muted">مراجعة الطلب</div></div></div></div>
 <div class="monjaz-card"><h6 class="fw-bold">المستندات المطلوبة لاحقًا</h6><p class="small text-muted mb-0">صورة البطاقة وش وضهر • سيلفي بالبطاقة • صور شغل سابق (اختياري). تُراجع يدويًا ولا تظهر للعملاء أبدًا.</p></div>
 </div></div></div>
-<script src="../../assets/js/config.js?v=16"></script>
-<script src="../../assets/js/api.js?v=16"></script>
-<script src="../../assets/js/auth.js?v=16"></script>
+<script src="../../assets/js/config.js?v=17"></script>
+<script src="../../assets/js/api.js?v=17"></script>
+<script src="../../assets/js/auth.js?v=17"></script>
 <script>
 ApiService.getServices().then(function (r) {
   var services = r.data || [];
@@ -76,11 +76,12 @@ document.getElementById("f").addEventListener("submit", async (e) => {
   e.preventDefault();
   showAlert("alert", null);
   const serviceIds = [...document.querySelectorAll(".svc:checked")].map(x => x.value);
-  if (!serviceIds.length) return showAlert("alert", "يجب اختيار خدمة واحدة على الأقل");
+  const profession = document.getElementById("profession").value.trim();
+  if (!serviceIds.length && !profession) return showAlert("alert", "اكتب تخصصك أو اختر خدمة واحدة على الأقل");
   const nationalId = document.getElementById("nationalId").value.trim();
-  if (!/^[0-9]{14}$/.test(nationalId)) return showAlert("alert", "الرقم القومي يجب أن يكون 14 رقمًا");
+  if (nationalId && !/^[0-9]{14}$/.test(nationalId)) return showAlert("alert", "الرقم القومي يجب أن يكون 14 رقمًا");
   const walletNumber = document.getElementById("walletNumber").value.trim();
-  if (!/^01[0-9]{9}$/.test(walletNumber)) return showAlert("alert", "رقم المحفظة غير صحيح");
+  if (walletNumber && !/^01[0-9]{9}$/.test(walletNumber)) return showAlert("alert", "رقم المحفظة غير صحيح");
   const fFront = document.getElementById("idFront").files[0];
   const fBack = document.getElementById("idBack").files[0];
   const fSelfie = document.getElementById("selfie").files[0];
@@ -88,11 +89,13 @@ document.getElementById("f").addEventListener("submit", async (e) => {
   const btn = document.getElementById("btn");
   setLoading(btn, true, "جاري الإرسال...");
   try {
-    const d = { name: document.getElementById("name").value.trim(), phone: document.getElementById("phone").value.trim(), email: document.getElementById("email").value.trim(), password: document.getElementById("password").value, confirmPassword: document.getElementById("confirmPassword").value,
+    const email = document.getElementById("email").value.trim();
+    const d = { name: document.getElementById("name").value.trim(), phone: document.getElementById("phone").value.trim(), password: document.getElementById("password").value, confirmPassword: document.getElementById("confirmPassword").value,
       experienceYears: document.getElementById("exp").value, serviceIds, serviceAreas: document.getElementById("areas").value.split(/،|,/).map(s => s.trim()).filter(Boolean),
       inspectionFee: document.getElementById("fee").value, bio: document.getElementById("bio").value.trim(),
-      profession: document.getElementById("profession").value.trim(),
-      nationalId, walletType: document.getElementById("walletType").value, walletNumber };
+      profession,
+      nationalId: nationalId || undefined, walletType: walletNumber ? document.getElementById("walletType").value : undefined, walletNumber: walletNumber || undefined };
+    if (email) d.email = email;
     if (d.password !== d.confirmPassword) throw new Error("كلمة المرور غير متطابقة");
     const res = await ApiService.registerProvider(d);
     AuthManager.saveSession(res.data.token, res.data.user);

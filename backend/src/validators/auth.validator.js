@@ -16,7 +16,7 @@ const registerCustomerValidation = [
     .withMessage('رقم الهاتف غير صحيح (مثال: 01000000000)'),
   
   body('email')
-    .optional()
+    .optional({ checkFalsy: true })
     .trim()
     .isEmail()
     .withMessage('البريد الإلكتروني غير صحيح')
@@ -55,7 +55,7 @@ const registerProviderValidation = [
     .withMessage('رقم الهاتف غير صحيح (مثال: 01000000000)'),
   
   body('email')
-    .optional()
+    .optional({ checkFalsy: true })
     .trim()
     .isEmail()
     .withMessage('البريد الإلكتروني غير صحيح')
@@ -84,8 +84,12 @@ const registerProviderValidation = [
     .withMessage('سنوات الخبرة يجب أن تكون رقمًا صحيحًا غير سالب'),
   
   body('serviceIds')
-    .isArray({ min: 1 })
-    .withMessage('يجب اختيار خدمة واحدة على الأقل'),
+    .custom((value, { req }) => {
+      if (Array.isArray(value) && value.length > 0) return true;
+      // لو الفني كتب تخصصه الحر، اختيار الخدمات مش إلزامي
+      return String(req.body.profession || '').trim().length > 0;
+    })
+    .withMessage('اكتب تخصصك أو اختر خدمة واحدة على الأقل'),
   
   body('serviceIds.*')
     .isMongoId()
@@ -119,18 +123,18 @@ const registerProviderValidation = [
     .withMessage('المهنة لا يمكن أن تتجاوز 120 حرفًا'),
 
   body('nationalId')
-    .optional()
+    .optional({ checkFalsy: true })
     .trim()
     .matches(/^[0-9]{14}$/)
     .withMessage('الرقم القومي يجب أن يكون 14 رقمًا'),
 
   body('walletType')
-    .optional()
+    .optional({ checkFalsy: true })
     .isIn(['vodafone_cash', 'orange_cash', 'etisalat_cash', 'instapay', 'fawry', 'other'])
     .withMessage('نوع المحفظة غير صحيح'),
 
   body('walletNumber')
-    .optional()
+    .optional({ checkFalsy: true })
     .trim()
     .matches(/^01[0-9]{9}$/)
     .withMessage('رقم المحفظة غير صحيح (مثال: 01000000000)')
