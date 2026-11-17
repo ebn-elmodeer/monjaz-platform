@@ -45,8 +45,11 @@ async function render() {
     '<span class="verified-pill"><i class="fa-solid fa-badge-check"></i> موثّق ✓</span></div>' +
     '<div class="text-center mb-2">' + starsHtml(rating) + ' <span class="small text-muted">(' + esc(p.reviewsCount || 0) + ")</span></div>" +
     '<div class="border-top pt-2 small">' +
+    "<div class='d-flex justify-content-between py-1'><span class='text-muted'>التخصص</span><b>" + esc(p.profession || "—") + "</b></div>" +
     "<div class='d-flex justify-content-between py-1'><span class='text-muted'>رسوم الكشف</span><b>" + esc(p.inspectionFee) + " ج.م</b></div>" +
     "<div class='d-flex justify-content-between py-1'><span class='text-muted'>الخبرة</span><b>" + esc(p.experienceYears) + " سنوات</b></div>" +
+    "<div class='d-flex justify-content-between py-1'><span class='text-muted'>التوب</span><b>" + (p.topProvider ? "🏆 الأعلى تقييمًا" : "—") + "</b></div>" +
+    "<div class='d-flex justify-content-between py-1'><span class='text-muted'>سرعة الرد</span><b>" + (p.avgResponseMinutes ? esc(p.avgResponseMinutes) + " دقيقة" : "—") + "</b></div>" +
     "<div class='d-flex justify-content-between py-1'><span class='text-muted'>التوفر</span><b>" + esc(p.availability === "available" ? "متاح الآن" : (p.availability || "—")) + "</b></div>" +
     "<div class='d-flex justify-content-between py-1'><span class='text-muted'>النطاق</span><b>" + esc((p.serviceAreas || []).join("، ") || "—") + "</b></div>" +
     "<div class='d-flex justify-content-between py-1'><span class='text-muted'>الدفع</span><b>محفظة بضمان</b></div></div>" +

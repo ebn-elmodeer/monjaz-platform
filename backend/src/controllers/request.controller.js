@@ -455,7 +455,7 @@ const updateLocation = async (req, res) => {
 // التحقق من كوبون قبل إنشاء الطلب (لا يكشف المزيد من التفاصيل إلا الكوبون نفسه)
 const checkCoupon = async (req, res) => {
   try {
-    const { providerId, couponCode } = req.body;
+    const { providerId, couponCode, subscriber } = req.body;
     if (!providerId || !couponCode) {
       return res.status(422).json({ success: false, message: 'رقم مقدم الخدمة وكود الكوبون مطلوبان' });
     }
@@ -464,7 +464,7 @@ const checkCoupon = async (req, res) => {
     if (!providerProfile) {
       return res.status(404).json({ success: false, message: 'ملف مقدم الخدمة غير موجود' });
     }
-    const coupon = await validateCoupon(couponCode);
+    const coupon = await validateCoupon(couponCode, subscriber === true);
     const baseFee = providerProfile.inspectionFee;
     const discount = calcDiscount(coupon, baseFee);
     res.json({
@@ -474,7 +474,8 @@ const checkCoupon = async (req, res) => {
         discount,
         finalFee: Math.max(0, baseFee - discount),
         type: coupon.type,
-        appliesTo: coupon.appliesTo
+        appliesTo: coupon.appliesTo,
+        subscriberOnly: !!coupon.subscriberOnly
       }
     });
   } catch (error) {

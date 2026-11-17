@@ -50,21 +50,24 @@
     document.getElementById("loader").classList.add("d-none");
     document.getElementById("content").classList.remove("d-none");
     document.getElementById("pName").innerText = p.name;
-    document.getElementById("pVer").innerHTML = p.verificationStatus === "approved" ? '<span class="verified-pill"><i class="fa-solid fa-badge-check"></i> فني معتمد — موثّق ✓</span>' : "";
+    document.getElementById("pVer").innerHTML = (p.verificationStatus === "approved" ? '<span class="verified-pill"><i class="fa-solid fa-badge-check"></i> فني معتمد — موثّق ✓</span>' : "") +
+      (p.topProvider ? ' <span class="badge text-bg-warning">🏆 الأعلى تقييمًا</span>' : "");
     document.getElementById("pStars").innerHTML = starsHtml(p.averageRating) + ' <span class="small text-muted">(' + esc(p.reviewsCount || 0) + " تقييم)</span>";
     document.getElementById("av").innerHTML = avatarHtml(p.name, p.profileImage);
     document.getElementById("pStats").innerHTML =
       '<div class="col-4"><b>' + esc(p.experienceYears) + '</b><div class="small text-muted">سنوات خبرة</div></div>' +
       '<div class="col-4"><b>' + esc(p.reviewsCount || 0) + '</b><div class="small text-muted">تقييم</div></div>' +
-      '<div class="col-4"><b>' + esc(Number(p.averageRating || 0).toFixed(1)) + '</b><div class="small text-muted">متوسط</div></div>';
+      '<div class="col-4"><b>' + esc(Number(p.averageRating || 0).toFixed(1)) + '</b><div class="small text-muted">متوسط</div></div>' +
+      '<div class="col-4"><b>' + (p.avgResponseMinutes ? esc(p.avgResponseMinutes) + " د" : "—") + '</b><div class="small text-muted">متوسط الرد</div></div>';
     document.getElementById("pBio").innerText = p.bio || "لا توجد نبذة تعريفية.";
+    if (p.profession) document.getElementById("pBio").innerHTML = '<b class="text-warning">🎯 ' + esc(p.profession) + '</b><br>' + esc(p.bio || "");
     document.getElementById("wFee").innerText = p.inspectionFee;
     document.getElementById("wAvail").innerHTML = p.availability === "available" ? '<span class="avail-dot"></span> <b class="text-success">متاح الآن — خلال 30 دقيقة</b>' : '<b class="text-muted">الحالة: ' + esc(p.availability) + "</b>";
     document.getElementById("pAreas").innerText = (p.serviceAreas || []).join("، ");
     document.getElementById("pSvcs").innerHTML = (p.services || []).map(function (s) { return '<span class="chip-toggle" style="cursor:default">' + esc(s.name || s) + "</span> "; }).join("");
     document.getElementById("reqBtn").href = "request-service?providerId=" + encodeURIComponent(p.id || id);
     document.getElementById("cmpBtn").addEventListener("click", function () {
-      CompareManager.addProvider({ _id: p.id || id, name: p.name, experienceYears: p.experienceYears, inspectionFee: p.inspectionFee, rating: p.averageRating, reviewsCount: p.reviewsCount, serviceAreas: p.serviceAreas });
+      CompareManager.addProvider({ _id: p.id || id, name: p.name, experienceYears: p.experienceYears, inspectionFee: p.inspectionFee, rating: p.averageRating, reviewsCount: p.reviewsCount, serviceAreas: p.serviceAreas, profession: p.profession || "", topProvider: !!p.topProvider, avgResponseMinutes: p.avgResponseMinutes || 0 });
     });
     return ApiService.getProviderReviews(p.id || id);
   }).then(function (rv) {

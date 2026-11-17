@@ -13,6 +13,7 @@ const ProviderLedger = require('./models/ProviderLedger');
 const Review = require('./models/Review');
 const Notification = require('./models/Notification');
 const Service = require('./models/Service');
+const Coupon = require('./models/Coupon');
 const { hashPassword } = require('./utils/password');
 
 // كلمات المرور للعرض — تُضبط من متغيرات البيئة في أي بيئة غير محلية
@@ -150,6 +151,23 @@ function dummyReceipt(name) {
   await requestService.confirmStart(r2._id, C);
   r2 = await requestService.completeWithProof(r2._id, P, [dummyReceipt('proof')], 'تم الإصلاح والتجربة');
   await requestService.confirmReceipt(r2._id, C);
+
+  // كوبون الديمو: خصم 10% كحد أقصى على رسوم الكشف
+  await Coupon.updateOne(
+    { code: 'JOO10' },
+    { $set: { code: 'JOO10', type: 'percent', value: 10, appliesTo: 'inspectionFee', isActive: true, maxUses: 0, subscriberOnly: false } },
+    { upsert: true }
+  );
+  await Coupon.updateOne(
+    { code: 'VIP10' },
+    { $set: { code: 'VIP10', type: 'percent', value: 10, appliesTo: 'inspectionFee', isActive: true, maxUses: 0, subscriberOnly: true } },
+    { upsert: true }
+  );
+
+  // تحديث شارات "الأعلى تقييمًا" لكل الفنيين بعد إعادة البناء
+  const { refreshTopBadge } = require('./services/top.service');
+  const providerUsers = await User.find({ role: 'provider' }).select('_id').lean();
+  for (const u of providerUsers) await refreshTopBadge(u._id);
 
   await mongoose.disconnect();
   console.log('\n===== داتا العرض جاهزة =====');

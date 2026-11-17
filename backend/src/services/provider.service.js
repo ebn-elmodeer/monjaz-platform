@@ -30,6 +30,9 @@ const getProviderById = async (id) => {
     role: user.role,
     bio: providerProfile.bio,
     profession: providerProfile.profession,
+    topProvider: !!providerProfile.topProvider,
+    completedJobs: providerProfile.completedJobs || 0,
+    avgResponseMinutes: providerProfile.avgResponseMinutes || 0,
     experienceYears: providerProfile.experienceYears,
     serviceAreas: providerProfile.serviceAreas,
     inspectionFee: providerProfile.inspectionFee,
@@ -69,6 +72,9 @@ const getMyProfile = async (providerId) => {
     role: user.role,
     bio: providerProfile.bio,
     profession: providerProfile.profession,
+    topProvider: !!providerProfile.topProvider,
+    completedJobs: providerProfile.completedJobs || 0,
+    avgResponseMinutes: providerProfile.avgResponseMinutes || 0,
     experienceYears: providerProfile.experienceYears,
     serviceAreas: providerProfile.serviceAreas,
     inspectionFee: providerProfile.inspectionFee,
@@ -180,6 +186,9 @@ const updateProfile = async (providerId, updateData) => {
     role: user.role,
     bio: providerProfile.bio,
     profession: providerProfile.profession,
+    topProvider: !!providerProfile.topProvider,
+    completedJobs: providerProfile.completedJobs || 0,
+    avgResponseMinutes: providerProfile.avgResponseMinutes || 0,
     experienceYears: providerProfile.experienceYears,
     serviceAreas: providerProfile.serviceAreas,
     inspectionFee: providerProfile.inspectionFee,
@@ -217,6 +226,9 @@ const updateAvailability = async (providerId, availability) => {
     role: user.role,
     bio: providerProfile.bio,
     profession: providerProfile.profession,
+    topProvider: !!providerProfile.topProvider,
+    completedJobs: providerProfile.completedJobs || 0,
+    avgResponseMinutes: providerProfile.avgResponseMinutes || 0,
     experienceYears: providerProfile.experienceYears,
     serviceAreas: providerProfile.serviceAreas,
     inspectionFee: providerProfile.inspectionFee,
@@ -317,7 +329,7 @@ const getIncomingRequests = async (providerId, query = {}) => {
     })
       .populate('customerId', 'name phone')
       .populate('serviceId', 'name nameEn icon')
-      .sort({ createdAt: -1 })
+      .sort({ priority: -1, isUrgent: -1, createdAt: -1 })
       .skip(skip)
       .limit(safeLimit),
     ServiceRequest.countDocuments({ providerId, status: 'PENDING' })
@@ -433,7 +445,7 @@ const getRecentReviews = async (providerId, query = {}) => {
 
 // Public search: only approved + active providers (spec: GET /api/providers) — userId اختياري (مسار عام)
 const searchProviders = async (query = {}, userId) => {
-  const { serviceId, availability, search, minRating, sort, elite, page = 1, limit = 12 } = query;
+  const { serviceId, availability, search, minRating, sort, elite, topOnly, page = 1, limit = 12 } = query;
   const User = require('../models/User');
 
   const profileFilter = { verificationStatus: 'approved' };
@@ -464,6 +476,9 @@ const searchProviders = async (query = {}, userId) => {
     profileFilter.$and = (profileFilter.$and || []).concat(geoClauses);
   }
 
+  // فلتر "الأعلى تقييمًا" (توب فنيين) — متاح للكل
+  if (topOnly === true || topOnly === 'true') profileFilter.topProvider = true;
+
   // نخبة الفنيين (ميزة المشتركين): تقييم 4.5+ وخبرة 5+ سنوات — تُفحص صلاحية العميل على السيرفر
   if (elite === true || elite === 'true') {
     if (userId) {
@@ -482,6 +497,7 @@ const searchProviders = async (query = {}, userId) => {
   else if (sort === 'fee_desc') sortObj = { inspectionFee: -1 };
   else if (sort === 'experience') sortObj = { experienceYears: -1 };
   else if (sort === 'rating') sortObj = { averageRating: -1 };
+  else if (sort === 'top') sortObj = { topProvider: -1, averageRating: -1, completedJobs: -1 };
 
   const pageNum = Math.max(parseInt(page) || 1, 1);
   const limitNum = Math.min(Math.max(parseInt(limit) || 12, 1), 50);
@@ -531,6 +547,9 @@ const searchProviders = async (query = {}, userId) => {
     phone: pp.userId.phone,
     bio: pp.bio,
     profession: pp.profession,
+    topProvider: !!pp.topProvider,
+    completedJobs: pp.completedJobs || 0,
+    avgResponseMinutes: pp.avgResponseMinutes || 0,
     experienceYears: pp.experienceYears,
     serviceAreas: pp.serviceAreas,
     inspectionFee: pp.inspectionFee,

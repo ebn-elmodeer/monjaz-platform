@@ -99,8 +99,9 @@ const createRequest = async (customerId, requestData) => {
   }
   
   // الأولوية المستعجلة للمشتركين (نشط + منتظر بايصال مرفوع) — تُمنح تلقائيًا (لا رسم لكل طلب)
-  const { hasUrgentAccess } = require('./subscription.service');
+  const { hasUrgentAccess, isActiveSubscriber } = require('./subscription.service');
   const subscriber = await hasUrgentAccess(customerId);
+  const activeSubscriber = await isActiveSubscriber(customerId);
 
   // الكوبون: يُتحقق منه على السيرفر قبل احتساب رسوم الكشف
   const { validateCoupon, calcDiscount, incrementUsage } = require('./coupon.service');
@@ -111,7 +112,7 @@ const createRequest = async (customerId, requestData) => {
   let couponTarget = 'none';
   let couponCodeClean = '';
   if (couponCode && String(couponCode).trim()) {
-    appliedCoupon = await validateCoupon(couponCode); // يرمي خطأ عربي لو مش صالح
+    appliedCoupon = await validateCoupon(couponCode, activeSubscriber); // يرمي خطأ عربي لو مش صالح
     couponDiscount = calcDiscount(appliedCoupon, baseInspectionFee);
     couponType = appliedCoupon.type;
     couponTarget = appliedCoupon.appliesTo === 'job' ? 'job' : 'inspectionFee';
@@ -136,6 +137,7 @@ const createRequest = async (customerId, requestData) => {
     address,
     preferredTime,
     inspectionFee,
+    priority: !!activeSubscriber,
     orderNumber,
     couponCode: couponCodeClean,
     couponType,
@@ -291,7 +293,8 @@ const acceptRequest = async (requestId, providerId) => {
   });
   
   await request.save();
-  
+  await require('./top.service').recordResponse(providerId, request);
+
   // Create notification for customer
   await Notification.create({
     userId: request.customerId,
@@ -331,6 +334,7 @@ const rejectRequest = async (requestId, providerId, rejectionReason) => {
   });
   
   await request.save();
+  await require('./top.service').recordResponse(providerId, request);
   
   // Create notification for customer
   await Notification.create({
@@ -581,6 +585,7 @@ const cancelRequest = async (requestId, customerId, reason) => {
   // لسه متحركش (PENDING/ACCEPTED) = إلغاء مجاني ورد كل المحجوز — مع إشعار للفني.
   // اتحرك فعلًا (ON_THE_WAY/ARRIVED) = نص الكشف تعويض مشوار للفني (مش كله) + 10ج للمنصة من مبلغ الشغل المحجوز (لو موجود).
   const moved = wasMoved;
+  const subscriberCancel = await require('./subscription.service').isActiveSubscriber(customerId);
   if (!moved) {
     // مبكر مجاني: رد كل المحجوز كاملًا (كشف + مستعجل + مبلغ شغل)
     if (['held', 'awaiting_confirm'].includes(request.inspectionPaymentStatus)) {
@@ -595,7 +600,7 @@ const cancelRequest = async (requestId, customerId, reason) => {
     // اتحرك: نص الكشف للفني تعويض مشوار — والـ 10ج للمنصة من مبلغ الشغل المحجوز (لو موجود)
     if (['held', 'awaiting_confirm'].includes(request.paymentStatus)) {
       request.paymentStatus = 'refunded';
-      request.cancelFee = LATE_CANCEL_FEE;
+      request.cancelFee = subscriberCancel ? 0 : LATE_CANCEL_FEE;
     } else {
       request.cancelFee = 0; // مفيش مبلغ شغل محجوز يُخصم منه — الرسم ساقط
     }
@@ -698,6 +703,7 @@ const createRating = async (requestId, customerId, rating, comment) => {
     providerProfile.averageRating = totalRating / allReviews.length;
     providerProfile.reviewsCount = allReviews.length;
     await providerProfile.save();
+    await require('./top.service').refreshTopBadge(providerId);
   }
   
   // Create notification for provider
@@ -1046,6 +1052,7 @@ const completeWithProof = async (requestId, providerId, filenames = [], note) =>
   request.completedAt = new Date();
   request.statusHistory.push({ status: 'COMPLETED', changedBy: providerId, changedAt: new Date() });
   await request.save();
+  await require('./top.service').refreshTopBadge(providerId);
   await Notification.create({
     userId: request.customerId, type: 'WORK_COMPLETED', title: 'الفني أنهى الشغل 📸',
     message: 'راجع صور الإثبات في صفحة التتبع ودوس تأكيد الاستلام — التقييم بعد التأكيد.',

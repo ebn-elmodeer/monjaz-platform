@@ -192,9 +192,10 @@
           '<div class="monjaz-card mb-3"><div class="row g-2 align-items-center">' +
             '<div class="col-md-3"><input id="copCode" class="form-control" dir="ltr" placeholder="الكود (EXAMPLE10)" maxlength="32" style="text-transform:uppercase"></div>' +
             '<div class="col-md-2"><select id="copType" class="form-select"><option value="percent">نسبة %</option><option value="flat">مبلغ ثابت ج</option></select></div>' +
-            '<div class="col-md-2"><input id="copValue" type="number" min="1" class="form-control" placeholder="القيمة"></div>' +
+            '<div class="col-md-2"><input id="copValue" type="number" min="1" max="10" class="form-control" placeholder="القيمة (حد أقصى 10%)"></div>' +
             '<div class="col-md-2"><input id="copMax" type="number" min="0" class="form-control" placeholder="أقصى استخدام (0=مفتوح)"></div>' +
             '<div class="col-md-2"><input id="copExp" type="date" class="form-control" title="تاريخ الانتهاء (اختياري)"></div>' +
+            '<div class="col-md-2"><label class="form-check small"><input class="form-check-input" type="checkbox" id="copSubs"> حصري للمشتركين</label></div>' +
             '<div class="col-md-1"><button class="btn btn-primary w-100" onclick="addCoupon()">+ إنشاء</button></div>' +
           "</div></div>" +
           (arr.length ? arr.map(function (x) {
@@ -283,8 +284,10 @@
     const expiresRaw = document.getElementById("copExp").value;
     if (!code) return toast("اكتب كود الكوبون", "error");
     if (!Number.isFinite(value) || value <= 0) return toast("قيمة الخصم يجب أن تكون أكبر من صفر", "error");
+    if (type === "percent" && value > 10) return toast("الحد الأقصى للخصم 10% فقط", "error");
+    const subscriberOnly = document.getElementById("copSubs") ? document.getElementById("copSubs").checked : false;
     try {
-      await ApiService.adminCreateCoupon({ code, type, value, maxUses, expiresAt: expiresRaw || undefined, appliesTo: "all" });
+      await ApiService.adminCreateCoupon({ code, type, value, maxUses, expiresAt: expiresRaw || undefined, appliesTo: "inspectionFee", subscriberOnly });
       toast("تم إنشاء الكوبون 🎟️"); load();
     } catch (e) { toast(e.message, "error"); }
   };

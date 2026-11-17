@@ -34,7 +34,15 @@
 (function () {
   AuthManager.requireAuth(["customer"]);
   document.getElementById("walletNo").innerText = CONFIG.PLATFORM_WALLET;
-  document.getElementById("benList").innerHTML = "<ul><li>" + t("sub_b1") + "</li><li>" + t("sub_b2") + "</li><li>" + t("sub_b3") + "</li></ul>";
+  document.getElementById("benList").innerHTML =
+    '<ul class="list-unstyled mb-0">' +
+    '<li class="mb-2">⚡ <b>طلب مستعجل مجاني</b> — طلبك بيظهر بعلامة ⚡ لكل الفنيين فورًا بدون رسوم إضافية.</li>' +
+    '<li class="mb-2">🎯 <b>أولوية في الترتيب</b> — طلباتك بتظهر أولًا في قائمة الطلبات الواردة عند الفني.</li>' +
+    '<li class="mb-2">🔎 <b>فلتر نخبة الفنيين</b> — تقدر تشوف بس الفنيين الأعلى تقييمًا وخبرة (4.5+ و5 سنوات+).</li>' +
+    '<li class="mb-2">🎟️ <b>كوبون VIP10 الحصري</b> — خصم 10% على رسوم الكشف، متاح للمشتركين بس.</li>' +
+    '<li class="mb-2">🛡️ <b>إلغاء بدون رسوم</b> — حتى لو الفني كان في الطريق، صفر رسوم إلغاء (وتعويض المشوار للفني محفوظ).</li>' +
+    '<li class="mb-2">⭐ <b>شارة مشترك مميز</b> — علامة ذهبية في حسابك وطلباتك.</li>' +
+    '</ul>';
   ApiService.getMySubscription().then(function (r) {
     const s = r.data;
     document.getElementById("loader").classList.add("d-none");

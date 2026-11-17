@@ -118,7 +118,12 @@ const providerProfileSchema = new mongoose.Schema({
   reviewsCount: {
     type: Number,
     default: 0
-  }
+  },
+  // أداء الفني: شارة الأعلى تقييمًا + سرعة الرد + عدد الشغلات المكتملة
+  topProvider: { type: Boolean, default: false },
+  completedJobs: { type: Number, default: 0 },
+  avgResponseMinutes: { type: Number, default: 0 },
+  responseSamples: { type: Number, default: 0 }
 }, {
   timestamps: true,
   toJSON: {

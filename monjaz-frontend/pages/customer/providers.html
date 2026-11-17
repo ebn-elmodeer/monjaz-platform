@@ -28,7 +28,7 @@
 <div class="mb-2"><label class="form-label small fw-bold" data-i18n="pv_avail">حالة التوفر</label><select id="fAvail" class="form-select"><option value="" data-i18n="pv_all">الكل</option><option value="available" data-i18n="pv_now">متاح الآن</option><option value="busy" data-i18n="pv_busy">مشغول</option></select></div>
 <div class="mb-2"><label class="form-label small fw-bold" data-i18n="pv_minrate">التقييم الأدنى</label><select id="fRating" class="form-select"><option value="" data-i18n="pv_all">الكل</option><option value="4.5" data-i18n="pv_r45">4.5 فأكثر</option><option value="4" data-i18n="pv_r4">4 فأكثر</option><option value="3" data-i18n="pv_r3">3 فأكثر</option></select></div>
 <div class="mb-2"><label class="form-label small fw-bold" data-i18n="pv_search">بحث</label><input id="fSearch" class="form-control" data-i18n-ph="pv_search_ph" placeholder="اسم / منطقة"></div>
-<div class="mb-3"><label class="form-label small fw-bold" data-i18n="pv_sort">الترتيب</label><select id="fSort" class="form-select"><option value="rating" data-i18n="pv_top">الأعلى تقييمًا</option><option value="fee_asc" data-i18n="pv_cheap">الأقل سعر كشف</option><option value="experience" data-i18n="pv_exp">الأكثر خبرة</option></select></div>
+<div class="mb-3"><label class="form-label small fw-bold" data-i18n="pv_sort">الترتيب</label><select id="fSort" class="form-select"><option value="rating" data-i18n="pv_top">الأعلى تقييمًا</option><option value="top">🏆 توب الفنيين</option><option value="fee_asc" data-i18n="pv_cheap">الأقل سعر كشف</option><option value="experience" data-i18n="pv_exp">الأكثر خبرة</option></select></div>
 <div class="mb-3 d-none" id="eliteWrap"><label class="role-card small d-flex gap-2 align-items-center" style="border-color:#f59e0b"><input type="checkbox" id="fElite"> <span data-i18n="pv_elite">⭐ نخبة الفنيين (تقييم 4.5+ وخبرة 5+ سنوات)</span></label></div>
 <button id="apply" class="btn btn-primary w-100 btn-sm" data-i18n="pv_apply">تطبيق التصفية</button>
 </div>
@@ -108,14 +108,16 @@
       if (!arr.length) { empty.classList.remove("d-none"); return; }
       list.innerHTML = arr.map(function (p) {
         var pid = p._id || p.id;
-        var data = { _id: pid, name: p.name, experienceYears: p.experienceYears, inspectionFee: p.inspectionFee, rating: (p.rating ?? p.averageRating ?? 0), reviewsCount: p.reviewsCount, serviceAreas: p.serviceAreas };
+        var data = { _id: pid, name: p.name, experienceYears: p.experienceYears, inspectionFee: p.inspectionFee, rating: (p.rating ?? p.averageRating ?? 0), reviewsCount: p.reviewsCount, serviceAreas: p.serviceAreas, profession: p.profession || "", topProvider: !!p.topProvider, avgResponseMinutes: p.avgResponseMinutes || 0 };
         return '<div class="col-md-6"><div class="monjaz-card hoverable h-100 d-flex flex-column justify-content-between">' +
         '<div><div class="d-flex gap-2 align-items-center mb-2">' + avatarHtml(p.name, p.profileImage) +
         '<div><h5 class="fw-bold m-0">' + esc(p.name) + '</h5>' +
         '<div>' + starsHtml(p.rating ?? p.averageRating) + ' <span class="small text-muted">(' + esc(p.reviewsCount || 0) + " " + t("pv_reviews") + ")</span></div></div>" +
-        (p.verificationStatus === "approved" ? '<span class="verified-pill ms-auto">' + t("pv_verified") + "</span>" : "") + "</div>" +
+        (p.verificationStatus === "approved" ? '<span class="verified-pill ms-auto">' + t("pv_verified") + "</span>" : "") +
+        (p.topProvider ? '<span class="badge text-bg-warning ms-1">🏆 توب</span>' : "") + "</div>" +
         '<div class="mb-1"><span class="chip-toggle" style="cursor:default">' + esc(p.experienceYears || 0) + " " + t("pv_exp_y") + "</span> " +
-        '<span class="chip-toggle" style="cursor:default">' + t("pv_fee") + " " + esc(p.inspectionFee) + " " + t("pv_egp") + "</span></div>" +
+        '<span class="chip-toggle" style="cursor:default">' + t("pv_fee") + " " + esc(p.inspectionFee) + " " + t("pv_egp") + "</span>" +
+        (p.avgResponseMinutes ? '<span class="chip-toggle" style="cursor:default">⏱️ رد خلال ' + esc(p.avgResponseMinutes) + ' د</span>' : "") + "</div>" +
         '<div class="small text-muted mb-1">' + ((p.services || []).map(function (s) { return esc(typeof s === "object" ? Mnjz.svcName(s) : s); })).join(" • ") + "</div>" +
         '<div class="small text-muted mb-3"><i class="fa-solid fa-location-dot"></i> ' + (p.serviceAreas || []).map(esc).join("، ") +
         (p.availability === "available" ? ' • <span class="avail-dot"></span> ' + t("pv_avail_now") : "") + "</div></div>" +

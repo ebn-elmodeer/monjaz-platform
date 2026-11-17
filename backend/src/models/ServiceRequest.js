@@ -118,6 +118,8 @@ const serviceRequestSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  // أولوية المشتركين في ترتيب الطلبات عند الفني
+  priority: { type: Boolean, default: false },
   urgentFee: {
     type: Number,
     default: 0,

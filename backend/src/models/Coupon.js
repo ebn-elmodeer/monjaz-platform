@@ -49,7 +49,9 @@ const couponSchema = new mongoose.Schema({
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
-  }
+  },
+  // كوبون حصري للمشتركين فقط
+  subscriberOnly: { type: Boolean, default: false }
 }, { timestamps: true });
 
 couponSchema.index({ isActive: 1, expiresAt: 1 });

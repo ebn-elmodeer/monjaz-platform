@@ -135,6 +135,7 @@ const resolveDispute = async (disputeId, adminId, outcome, note) => {
       userId: request.providerId, type: 'DISPUTE_RESOLVED', title: 'تم حل النزاع',
       message: msg, relatedRequestId: request._id
     });
+    await require('./top.service').refreshTopBadge(request.providerId);
   }
 
   return dispute;
