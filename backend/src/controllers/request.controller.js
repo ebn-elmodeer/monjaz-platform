@@ -479,7 +479,7 @@ const checkCoupon = async (req, res) => {
       }
     });
   } catch (error) {
-    const known = ['غير موجود', 'مفعل', 'صلاحية', 'استُنفدت', 'ينطبق'];
+    const known = ['غير موجود', 'مفعل', 'صلاحية', 'استُنفدت', 'ينطبق', 'حصري'];
     if (known.some(k => error.message.includes(k))) {
       return res.status(422).json({ success: false, message: error.message });
     }
