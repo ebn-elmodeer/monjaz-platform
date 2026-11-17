@@ -85,6 +85,29 @@ const confirmMaterial = async (requestId, itemId, note) => {
   return r;
 };
 
+/// العميل يضيف زيادة اختيارية من جيبه — بتسجّل وتتنفّذ فورًا (noted) بدون موافقة تانية
+const addCustomerOptional = async (requestId, customerId, data) => {
+  const r = await requireOwner(requestId, customerId);
+  if (r.customerId.toString() !== customerId) throw new Error('ليس لديك صلاحية لإضافة بند لهذا الطلب');
+  if (!['ARRIVED', 'STARTED'].includes(r.status)) throw new Error('الزيادات الإضافية تُضاف قبل إنهاء الخدمة فقط');
+  const name = String(data.name || '').trim();
+  const price = Number(data.price);
+  if (!name) throw new Error('اسم الزيادة مطلوب');
+  if (!Number.isFinite(price) || price < 0) throw new Error('السعر غير صحيح');
+
+  r.extraItems = r.extraItems || [];
+  r.extraItems.push({
+    name: name.slice(0, 120),
+    price,
+    kind: 'customer_optional',
+    status: 'noted',
+    addedBy: customerId,
+    customerNote: 'زيادة اختيارية أضافها العميل على حسابه',
+  });
+  await r.save();
+  return r;
+};
+
 /// الأدمن يحذف بند (لتنظيف بيانات اختبار أو بند مضاف بالغلط)
 const deleteMaterial = async (requestId, itemId) => {
   const r = await requireOwner(requestId);
@@ -105,4 +128,4 @@ const summarize = (requestDoc) => {
   return { extrasForProvider, refundToCustomer };
 };
 
-module.exports = { addMaterial, respondMaterial, payMaterial, confirmMaterial, deleteMaterial, summarize };
+module.exports = { addMaterial, addCustomerOptional, respondMaterial, payMaterial, confirmMaterial, deleteMaterial, summarize };

@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=15">
+<link rel="stylesheet" href="../../assets/css/style.css?v=16">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script></head>
@@ -44,10 +44,10 @@
 <div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary"></i><div class="small mb-2" data-i18n="tr_support">دعم مُنجَز 24/7 — كلمنا واتساب</div><a id="waSupport" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span data-i18n="tr_wa">واتساب الدعم</span></a></div>
 </div></div>
 </div></div>
-<script src="../../assets/js/config.js?v=15"></script>
-<script src="../../assets/js/api.js?v=15"></script>
-<script src="../../assets/js/auth.js?v=15"></script>
-<script src="../../assets/js/realtime.js?v=15"></script>
+<script src="../../assets/js/config.js?v=16"></script>
+<script src="../../assets/js/api.js?v=16"></script>
+<script src="../../assets/js/auth.js?v=16"></script>
+<script src="../../assets/js/realtime.js?v=16"></script>
 <script>
 (function () {
   const me = AuthManager.requireAuth(["customer", "provider", "admin"]);
@@ -156,6 +156,12 @@
         '<div class="col-md-2"><input id="matReceipt" type="file" accept="image/*" class="form-control form-control-sm"></div>' +
         '<div class="col-md-1"><button class="btn btn-sm btn-primary" id="matAdd">+</button></div></div>';
     }
+    if (isCust && ["ARRIVED", "STARTED"].includes(x.status)) {
+      h += '<hr><div class="small text-muted mb-1">اشتريت حاجة إضافية من جيبك؟ سجّلها عشان الفني والإدارة يعرفوا إنها زيادة مش طالبة من الفني:</div>' +
+        '<div class="row g-2"><div class="col-md-6"><input id="matSelfName" class="form-control form-control-sm" placeholder="اسم الحاجة (مثال: خلاط غالي)"></div>' +
+        '<div class="col-md-3"><input id="matSelfPrice" type="number" min="0" class="form-control form-control-sm" placeholder="السعر (ج.م)"></div>' +
+        '<div class="col-md-3"><button class="btn btn-sm btn-outline-warning w-100" id="matSelfAdd">+ إضافة زيادة اختيارية</button></div></div>';
+    }
     document.getElementById("matList").innerHTML = h;
 
     document.querySelectorAll("[data-mresp]").forEach(function (b) {
@@ -186,6 +192,14 @@
         catch (e) { toast(e.message, "error"); }
       };
     });
+    const selfAdd = document.getElementById("matSelfAdd");
+    if (selfAdd) selfAdd.onclick = async function () {
+      const name = document.getElementById("matSelfName").value.trim();
+      const price = Number(document.getElementById("matSelfPrice").value);
+      if (!name || !Number.isFinite(price)) return toast("اكتب الاسم والسعر", "error");
+      try { await ApiService.addCustomerOptional(x._id, name, price); toast("تم تسجيل الزيادة على حسابك ✓"); location.reload(); }
+      catch (e) { toast(e.message, "error"); }
+    };
     const add = document.getElementById("matAdd");
     if (add) add.onclick = async function () {
       const name = document.getElementById("matName").value.trim();

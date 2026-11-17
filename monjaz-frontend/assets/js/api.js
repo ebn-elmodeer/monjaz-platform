@@ -568,6 +568,11 @@
         method: "POST", headers: authHeaders(false), body: fd,
       }).then(parse);
     },
+    addCustomerOptional(requestId, name, price) {
+      return fetch(base() + "/requests/" + requestId + "/materials/self", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify({ name, price }),
+      }).then(parse);
+    },
     uploadMaterialReceipt(requestId, itemId, file) {
       const fd = new FormData();
       fd.append("receipt", file);

@@ -587,6 +587,16 @@ const confirmMaterial = async (req, res) => {
   }
 };
 
+/* ---------- العميل يضيف زيادة اختيارية ---------- */
+const addCustomerOptional = async (req, res) => {
+  try {
+    const r = await require('../services/material.service').addCustomerOptional(req.params.id, req.user.userId, req.body);
+    res.status(201).json({ success: true, message: 'تم تسجيل الزيادة على حسابك ✓', data: r.extraItems });
+  } catch (e) {
+    res.status(e.message.includes('غير موجود') ? 404 : 409).json({ success: false, message: e.message });
+  }
+};
+
 /* ---------- حذف بند (أدمن) ---------- */
 const deleteMaterial = async (req, res) => {
   try {
@@ -612,6 +622,7 @@ module.exports = {
   getDispute,
   checkCoupon,
   addMaterial,
+  addCustomerOptional,
   respondMaterial,
   payMaterial,
   confirmMaterial,
