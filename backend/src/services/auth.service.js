@@ -44,7 +44,7 @@ const registerCustomer = async (userData) => {
 };
 
 const registerProvider = async (userData) => {
-  const { name, phone, email, password, experienceYears, serviceIds, serviceAreas, inspectionFee, bio, nationalId, walletType, walletNumber } = userData;
+  const { name, phone, email, password, experienceYears, serviceIds, serviceAreas, inspectionFee, bio, profession, nationalId, walletType, walletNumber } = userData;
 
   const existingUser = await User.findOne({ phone });
   if (existingUser) {
@@ -79,6 +79,7 @@ const registerProvider = async (userData) => {
   await ProviderProfile.create({
     userId: user._id,
     bio: bio || '',
+    profession: String(profession || '').trim().slice(0, 120),
     experienceYears,
     serviceIds,
     serviceAreas,

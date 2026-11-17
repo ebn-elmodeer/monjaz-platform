@@ -112,6 +112,12 @@ const registerProviderValidation = [
     .isLength({ max: 500 })
     .withMessage('السيرة الذاتية لا يمكن أن تتجاوز 500 حرف'),
 
+  body('profession')
+    .optional()
+    .trim()
+    .isLength({ max: 120 })
+    .withMessage('المهنة لا يمكن أن تتجاوز 120 حرفًا'),
+
   body('nationalId')
     .optional()
     .trim()

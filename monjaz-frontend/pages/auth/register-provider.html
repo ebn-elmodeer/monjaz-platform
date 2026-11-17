@@ -44,6 +44,7 @@
 <div class="col-md-4"><label class="form-label small fw-bold">سيلفي بالبطاقة *</label><input id="selfie" type="file" class="form-control" accept="image/*" required></div>
 <div class="col-12"><label class="form-label small fw-bold">صور شغل سابق (حتى 3)</label><input id="portfolio" type="file" class="form-control" accept="image/*" multiple><small class="text-muted">زي مستقل وخمسات: صور شغل حقيقي بترفع نسبة قبولك</small></div>
 </div></div>
+<div class="mb-3"><label class="form-label fw-bold">المهنة / التخصص (اكتبها أنت)</label><input id="profession" class="form-control" maxlength="120" placeholder="مثال: صيانة أجهزة المطبخ، تركيب ستائر، ترميم…"><small class="text-muted">مش شرط تكون من الخدمات الموجودة فوق — اكتب تخصصك الفعلي.</small></div>
 <div class="mb-3"><label class="form-label fw-bold">نبذة مهنية (اختياري)</label><textarea id="bio" class="form-control" maxlength="500" rows="2"></textarea></div>
 <div class="row g-2">
 <div class="col-md-6 mb-3"><label class="form-label fw-bold">كلمة المرور *</label><input id="password" type="password" class="form-control" required minlength="6"></div>
@@ -90,6 +91,7 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     const d = { name: document.getElementById("name").value.trim(), phone: document.getElementById("phone").value.trim(), email: document.getElementById("email").value.trim(), password: document.getElementById("password").value, confirmPassword: document.getElementById("confirmPassword").value,
       experienceYears: document.getElementById("exp").value, serviceIds, serviceAreas: document.getElementById("areas").value.split(/،|,/).map(s => s.trim()).filter(Boolean),
       inspectionFee: document.getElementById("fee").value, bio: document.getElementById("bio").value.trim(),
+      profession: document.getElementById("profession").value.trim(),
       nationalId, walletType: document.getElementById("walletType").value, walletNumber };
     if (d.password !== d.confirmPassword) throw new Error("كلمة المرور غير متطابقة");
     const res = await ApiService.registerProvider(d);

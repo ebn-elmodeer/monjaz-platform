@@ -13,6 +13,13 @@ const providerProfileSchema = new mongoose.Schema({
     maxlength: [500, 'Bio cannot exceed 500 characters'],
     default: ''
   },
+  // المهنة/التخصص بحرية الفني — مش مقتصر على خدمات المنصة
+  profession: {
+    type: String,
+    trim: true,
+    maxlength: [120, 'Profession cannot exceed 120 characters'],
+    default: ''
+  },
   experienceYears: {
     type: Number,
     required: [true, 'Experience years is required'],

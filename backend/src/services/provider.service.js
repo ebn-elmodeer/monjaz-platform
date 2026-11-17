@@ -29,6 +29,7 @@ const getProviderById = async (id) => {
     email: user.email,
     role: user.role,
     bio: providerProfile.bio,
+    profession: providerProfile.profession,
     experienceYears: providerProfile.experienceYears,
     serviceAreas: providerProfile.serviceAreas,
     inspectionFee: providerProfile.inspectionFee,
@@ -67,6 +68,7 @@ const getMyProfile = async (providerId) => {
     email: user.email,
     role: user.role,
     bio: providerProfile.bio,
+    profession: providerProfile.profession,
     experienceYears: providerProfile.experienceYears,
     serviceAreas: providerProfile.serviceAreas,
     inspectionFee: providerProfile.inspectionFee,
@@ -139,7 +141,7 @@ const submitVerificationDocs = async (providerId, textFields = {}, files = {}) =
 
 const updateProfile = async (providerId, updateData) => {
   // Only allow specific fields to be updated
-  const allowedFields = ['bio', 'experienceYears', 'serviceAreas', 'serviceIds', 'inspectionFee', 'availability', 'nationalId', 'walletType', 'walletNumber'];
+  const allowedFields = ['bio', 'profession', 'experienceYears', 'serviceAreas', 'serviceIds', 'inspectionFee', 'availability', 'nationalId', 'walletType', 'walletNumber'];
   const update = {};
   
   for (const field of allowedFields) {
@@ -177,6 +179,7 @@ const updateProfile = async (providerId, updateData) => {
     email: user.email,
     role: user.role,
     bio: providerProfile.bio,
+    profession: providerProfile.profession,
     experienceYears: providerProfile.experienceYears,
     serviceAreas: providerProfile.serviceAreas,
     inspectionFee: providerProfile.inspectionFee,
@@ -213,6 +216,7 @@ const updateAvailability = async (providerId, availability) => {
     email: user.email,
     role: user.role,
     bio: providerProfile.bio,
+    profession: providerProfile.profession,
     experienceYears: providerProfile.experienceYears,
     serviceAreas: providerProfile.serviceAreas,
     inspectionFee: providerProfile.inspectionFee,
@@ -509,10 +513,11 @@ const searchProviders = async (query = {}, userId) => {
 
   let paged = profiles;
   if (search) {
-    // Text search on provider name / service areas (على المجموعة المصغرة فقط)
+    // Text search on provider name / specialty / service areas
     const s = search.trim();
     const matched = profiles.filter(p =>
       (p.userId.name && p.userId.name.includes(s)) ||
+      (p.profession && p.profession.includes(s)) ||
       (p.serviceAreas || []).some(a => a.includes(s))
     );
     total = matched.length;
@@ -525,6 +530,7 @@ const searchProviders = async (query = {}, userId) => {
     name: pp.userId.name,
     phone: pp.userId.phone,
     bio: pp.bio,
+    profession: pp.profession,
     experienceYears: pp.experienceYears,
     serviceAreas: pp.serviceAreas,
     inspectionFee: pp.inspectionFee,
