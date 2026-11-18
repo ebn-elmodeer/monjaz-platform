@@ -1,5 +1,10 @@
 require('dotenv').config();
 
+// تحذير أمني: السر الافتراضي مقبول في التطوير فقط — لازم يتضبط JWT_SECRET في الإنتاج
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  console.warn('⚠️  JWT_SECRET غير مضبوط في الإنتاج — يتم استخدام سر افتراضي. اضبطه في متغيرات البيئة.');
+}
+
 module.exports = {
   port: process.env.PORT || 5000,
   mongodb: {

@@ -455,7 +455,7 @@ const updateLocation = async (req, res) => {
 // التحقق من كوبون قبل إنشاء الطلب (لا يكشف المزيد من التفاصيل إلا الكوبون نفسه)
 const checkCoupon = async (req, res) => {
   try {
-    const { providerId, couponCode, subscriber } = req.body;
+    const { providerId, couponCode } = req.body;
     if (!providerId || !couponCode) {
       return res.status(422).json({ success: false, message: 'رقم مقدم الخدمة وكود الكوبون مطلوبان' });
     }
@@ -464,7 +464,9 @@ const checkCoupon = async (req, res) => {
     if (!providerProfile) {
       return res.status(404).json({ success: false, message: 'ملف مقدم الخدمة غير موجود' });
     }
-    const coupon = await validateCoupon(couponCode, subscriber === true);
+    // حالة المشترك تُقرأ من السيرفر — مش من التطبيق/الويب (منع تزيين كوبون VIP10 لغير مشترك)
+    const activeSubscriber = await require('../services/subscription.service').isActiveSubscriber(req.user.userId);
+    const coupon = await validateCoupon(couponCode, activeSubscriber);
     const baseFee = providerProfile.inspectionFee;
     const discount = calcDiscount(coupon, baseFee);
     res.json({

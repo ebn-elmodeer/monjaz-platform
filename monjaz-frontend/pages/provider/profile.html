@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=19">
+<link rel="stylesheet" href="../../assets/css/style.css?v=20">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -29,6 +29,7 @@
 <div id="alert" class="alert alert-danger d-none"></div>
 <div id="ok" class="alert alert-success d-none"></div>
 <form id="f">
+<div class="mb-2"><label class="form-label fw-bold">المهنة / التخصص الحر</label><input id="profession" class="form-control" maxlength="120" placeholder="مثال: صيانة أجهزة المطبخ، تركيب ستائر…"></div>
 <div class="mb-2"><label class="form-label fw-bold">النبذة والخبرات</label><textarea id="bio" class="form-control" maxlength="500" rows="3"></textarea></div>
 <div class="row g-2"><div class="col-6 mb-2"><label class="form-label fw-bold">سنوات الخبرة</label><input id="exp" type="number" min="0" class="form-control"></div>
 <div class="col-6 mb-2"><label class="form-label fw-bold">تكلفة الكشف (ج.م)</label><input id="fee" type="number" min="0" class="form-control"></div></div>
@@ -38,6 +39,19 @@
 <button id="btn" class="btn btn-primary w-100">حفظ التعديلات</button>
 </form></div>
 <div class="monjaz-card mt-3">
+<h6 class="fw-bold"><i class="fa-solid fa-id-card text-primary"></i> وثائق التوثيق (البطاقة والسيلفي)</h6>
+<p class="small text-muted">لو اترفض طلبك أو عايز تعدّل الصور — ارفع جديدة من هنا. ⚠️ أي رفع يرجّع طلبك لطابور المراجعة.</p>
+<div id="docsNow" class="small mb-2"></div>
+<div class="row g-2">
+<div class="col-md-3"><label class="form-label small">وجه البطاقة</label><input id="docFront" type="file" accept="image/*" class="form-control form-control-sm"></div>
+<div class="col-md-3"><label class="form-label small">ضهر البطاقة</label><input id="docBack" type="file" accept="image/*" class="form-control form-control-sm"></div>
+<div class="col-md-3"><label class="form-label small">سيلفي بالبطاقة</label><input id="docSelfie" type="file" accept="image/*" class="form-control form-control-sm"></div>
+<div class="col-md-3"><label class="form-label small">أعمال سابقة (حتى 3)</label><input id="docPortfolio" type="file" accept="image/*" multiple class="form-control form-control-sm"></div>
+</div>
+<button id="docsBtn" class="btn btn-sm btn-warning mt-2">رفع الوثائق للمراجعة</button>
+<div id="docsMsg" class="mt-1"></div>
+</div>
+<div class="monjaz-card mt-3">
 <h6 class="fw-bold"><i class="fa-solid fa-calendar-week text-primary"></i> جدولي الأسبوعي (العملاء يرون مواعيدي المتاحة)</h6>
 <p class="small text-muted">فعّل الأيام اللي بتشتغل فيها وحدد من/إلى — العميل هيقدر يحجز موعد متاح من عندك مباشرة.</p>
 <div id="schedAlert" class="alert alert-danger d-none"></div>
@@ -45,20 +59,25 @@
 <div id="schedRows"></div>
 <button id="schedSave" class="btn btn-primary w-100 mt-2">حفظ جدولي</button>
 </div></div></div>
-<script src="../../assets/js/config.js?v=19"></script>
-<script src="../../assets/js/api.js?v=19"></script>
-<script src="../../assets/js/auth.js?v=19"></script>
+<script src="../../assets/js/config.js?v=20"></script>
+<script src="../../assets/js/api.js?v=20"></script>
+<script src="../../assets/js/auth.js?v=20"></script>
 <script>
 (function () {
   AuthManager.requireAuth(["provider"]);
   const $ = (id) => document.getElementById(id);
+  let myProfile = null;
   Promise.all([ApiService.getMyProviderProfile(), ApiService.getServices()]).then(function ([p, s]) {
     const d = p.data;
+    myProfile = d;
+    const docLink = (u, label) => u ? '<a href="' + esc(Mnjz.imgUrl(u)) + '" target="_blank" class="btn btn-sm btn-outline-primary">' + label + ' 📷</a> ' : '<span class="badge text-bg-secondary">' + label + ': —</span> ';
+    $("docsNow").innerHTML = docLink(d.idFrontImage, "وجه البطاقة") + docLink(d.idBackImage, "ضهر البطاقة") + docLink(d.selfieWithId, "السيلفي") +
+      ((d.portfolioImages || []).length ? '<span class="badge text-bg-info">أعمال سابقة: ' + d.portfolioImages.length + "</span>" : "");
     $("pAvatar").innerHTML = avatarEditHtml(d.name, d.profileImage, 96);
     bindAvatarClick();
     $("pName").innerText = d.name;
     $("pVer").innerHTML = d.verificationStatus === "approved" ? '<span class="verified-pill"><i class="fa-solid fa-badge-check"></i> فني معتمد — موثّق ✓</span>' : "";
-    $("bio").value = d.bio || ""; $("exp").value = d.experienceYears; $("fee").value = d.inspectionFee;
+    $("bio").value = d.bio || ""; $("profession").value = d.profession || ""; $("exp").value = d.experienceYears; $("fee").value = d.inspectionFee;
     $("areas").value = (d.serviceAreas || []).join("، ");
     const mine = new Set((d.services || []).map(x => String(x._id || x)));
     $("svcs").innerHTML = (s.data || []).map(function (x) {
@@ -136,6 +155,21 @@
     } catch (e) { msg.innerHTML = '<span class="text-danger small">' + esc(e.message) + "</span>"; }
   }
   $("photoPick").addEventListener("click", () => $("photoFile").click());
+  $("docsBtn").addEventListener("click", async () => {
+    const front = $("docFront").files[0], back = $("docBack").files[0], selfie = $("docSelfie").files[0];
+    const portfolio = [...($("docPortfolio").files || [])];
+    if (!front && !back && !selfie && !portfolio.length) { $("docsMsg").innerHTML = '<span class="text-danger small">اختر صورة واحدة على الأقل</span>'; return; }
+    setLoading($("docsBtn"), true, "جاري الرفع...");
+    try {
+      await ApiService.uploadVerificationDocs({
+        nationalId: (myProfile && myProfile.nationalId) || undefined,
+        idFront: front, idBack: back, selfie, portfolio,
+      });
+      $("docsMsg").innerHTML = '<span class="text-success small">تم رفع الوثائق — طلبك رجع لطابور المراجعة ✓</span>';
+      toast("تم رفع الوثائق للمراجعة");
+    } catch (e) { $("docsMsg").innerHTML = '<span class="text-danger small">' + esc(e.message) + "</span>"; }
+    finally { setLoading($("docsBtn"), false, "رفع الوثائق للمراجعة"); }
+  });
   $("photoDel").addEventListener("click", async () => {
     if (!confirm("مسح صورتك والعودة للحرف الافتراضي؟")) return;
     try {
@@ -149,7 +183,7 @@
     setLoading($("btn"), true, "جاري الحفظ...");
     try {
       const serviceIds = [...document.querySelectorAll(".sc:checked")].map(x => x.value);
-      await ApiService.updateMyProviderProfile({ bio: $("bio").value.trim(), experienceYears: Number($("exp").value), inspectionFee: Number($("fee").value),
+      await ApiService.updateMyProviderProfile({ bio: $("bio").value.trim(), profession: $("profession").value.trim(), experienceYears: Number($("exp").value), inspectionFee: Number($("fee").value),
         serviceAreas: $("areas").value.split(/،|,/).map(s => s.trim()).filter(Boolean), serviceIds });
       $("ok").innerText = "تم تحديث الملف بنجاح"; $("ok").classList.remove("d-none"); toast("تم الحفظ");
     } catch (err) { showAlert("alert", err.message); }

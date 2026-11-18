@@ -60,6 +60,11 @@ const openDispute = async (requestId, userId, reason, details) => {
     });
   }
 
+  // أي نزاع مفتوح يوقف شارة «توب بروفايدر» فورًا (ترجع تلقائيًا بعد الحسم)
+  if (request.providerId) {
+    await require('./top.service').refreshTopBadge(request.providerId).catch(() => {});
+  }
+
   return dispute;
 };
 

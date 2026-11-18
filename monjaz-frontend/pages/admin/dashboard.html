@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=19">
+<link rel="stylesheet" href="../../assets/css/style.css?v=20">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -28,6 +28,7 @@
 <a class="sidebar-link" data-t="requests" href="#"><i class="fa-solid fa-truck-fast"></i> الميدانية الحية</a>
 <a class="sidebar-link" data-t="disputes" href="#"><i class="fa-solid fa-gavel"></i> النزاعات</a>
 <a class="sidebar-link" data-t="coupons" href="#"><i class="fa-solid fa-ticket"></i> الكوبونات</a>
+<a class="sidebar-link" data-t="subscriptions" href="#"><i class="fa-solid fa-crown"></i> الاشتراكات</a>
 </div></div>
 <div class="col-md-10"><div id="content"><div class="text-center"><div class="spinner-border text-primary"></div></div></div></div>
 </div></div>
@@ -37,11 +38,11 @@
 <div class="modal-body" id="providerDataBody"><div class="text-center"><div class="spinner-border text-primary"></div></div></div>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=19"></script>
-<script src="../../assets/js/api.js?v=19"></script>
-<script src="../../assets/js/auth.js?v=19"></script>
+<script src="../../assets/js/config.js?v=20"></script>
+<script src="../../assets/js/api.js?v=20"></script>
+<script src="../../assets/js/auth.js?v=20"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=19"></script>
+<script src="../../assets/js/realtime.js?v=20"></script>
 <script>
 (function () {
   AuthManager.requireAuth(["admin"]);
@@ -214,6 +215,23 @@
             "</div>" +
             '<button class="btn btn-sm ' + (x.isActive ? "btn-outline-danger" : "btn-outline-success") + '" onclick="toggleCoupon(\'' + esc(x._id) + "'," + (!x.isActive) + ')">' + (x.isActive ? "تعطيل" : "تفعيل") + "</button></div>";
           }).join("") : '<div class="alert alert-light border text-center">لا توجد كوبونات بعد.</div>');
+      } else if (tab === "subscriptions") {
+        const arr = (await ApiService.adminGetSubscriptions("pending")).data || [];
+        c.innerHTML = '<h5 class="fw-bold mb-3">👑 طلبات الاشتراك المعلقة (' + arr.length + ")</h5>" +
+          (arr.length ? arr.map(function (x) {
+            const s = x.subscription || {};
+            const uid = x._id;
+            const receipt = s.receipt ? '<a href="' + esc(Mnjz.imgUrl(s.receipt)) + '" target="_blank"><img src="' + esc(Mnjz.imgUrl(s.receipt)) + '" style="width:90px;height:90px;object-fit:cover;border-radius:9px;border:1px solid #ddd"></a>' : '<span class="badge text-bg-secondary">لا يوجد إيصال</span>';
+            return '<div class="monjaz-card mb-2 d-flex justify-content-between align-items-center flex-wrap gap-3"><div>' +
+              '<b>' + esc(x.name) + '</b> <span class="small text-muted" dir="ltr">' + esc(x.phone) + "</span>" +
+              '<div class="small text-muted">الباقة: ' + esc(s.plan || "شهرية") + " • " + esc(s.price || 500) + " ج.م</div>" +
+              '<div class="mt-2">' + receipt + "</div>" +
+              '<input id="subrej-' + uid + '" class="form-control form-control-sm mt-2" placeholder="سبب الرفض (اختياري)">' +
+              '</div><div class="d-flex gap-2 flex-wrap">' +
+              '<button class="btn btn-sm btn-primary" onclick="subConfirm(\'' + uid + "')\">تفعيل ✓</button>" +
+              '<button class="btn btn-sm btn-outline-danger" onclick="subReject(\'' + uid + "')\">رفض</button>" +
+              "</div></div>";
+          }).join("") : '<div class="alert alert-success">لا توجد طلبات اشتراك بانتظار المراجعة.</div>');
       }
     } catch (e) { c.innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; }
   }
@@ -230,6 +248,16 @@
     document.querySelectorAll(".pick-ico").forEach(function (b) { b.classList.remove("btn-primary"); b.classList.add("btn-light"); });
     btn.classList.remove("btn-light"); btn.classList.add("btn-primary");
     document.getElementById("iconPicker").classList.add("d-none");
+  };
+  window.subConfirm = async function (id) {
+    try { await ApiService.adminConfirmSubscription(id); toast("تم تفعيل الاشتراك ✓"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.subReject = async function (id) {
+    const reason = (document.getElementById("subrej-" + id) || {}).value || "";
+    if (!confirm("رفض إيصال الاشتراك؟")) return;
+    try { await ApiService.adminRejectSubscription(id, reason.trim()); toast("تم رفض الإيصال"); load(); }
+    catch (e) { toast(e.message, "error"); }
   };
   window.verify = async function (id, vs) {
     try { await ApiService.adminVerifyProvider(id, vs); toast("تم تحديث حالة التحقق"); load(); }

@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=19">
+<link rel="stylesheet" href="../../assets/css/style.css?v=20">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script></head>
@@ -23,7 +23,9 @@
 <div id="statusLine"></div></div></div>
 <div class="monjaz-card mb-3"><h6 class="fw-bold mb-3" data-i18n="tr_steps">مراحل تنفيذ الطلب</h6><div id="timeline" class="stepper"></div><div id="rejectBox"></div>
 <div class="d-flex gap-2 mt-3 flex-wrap"><button id="cancelBtn" class="btn btn-outline-danger btn-sm d-none" data-i18n="tr_cancel">إلغاء الطلب</button>
-<a id="rateBtn" class="btn btn-primary btn-sm d-none" data-i18n="tr_rate">قيّم الخدمة الآن ←</a></div></div>
+<a id="rateBtn" class="btn btn-primary btn-sm d-none" data-i18n="tr_rate">قيّم الخدمة الآن ←</a>
+<button id="disputeBtn" class="btn btn-outline-warning btn-sm d-none"><i class="fa-solid fa-triangle-exclamation"></i> بلّغ عن مشكلة</button></div>
+<div id="disputeBox"></div></div>
 <div class="row g-3">
 <div class="col-md-7">
 <div class="monjaz-card mb-3"><div id="techCard"></div></div>
@@ -44,10 +46,10 @@
 <div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary"></i><div class="small mb-2" data-i18n="tr_support">دعم مُنجَز 24/7 — كلمنا واتساب</div><a id="waSupport" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span data-i18n="tr_wa">واتساب الدعم</span></a></div>
 </div></div>
 </div></div>
-<script src="../../assets/js/config.js?v=19"></script>
-<script src="../../assets/js/api.js?v=19"></script>
-<script src="../../assets/js/auth.js?v=19"></script>
-<script src="../../assets/js/realtime.js?v=19"></script>
+<script src="../../assets/js/config.js?v=20"></script>
+<script src="../../assets/js/api.js?v=20"></script>
+<script src="../../assets/js/auth.js?v=20"></script>
+<script src="../../assets/js/realtime.js?v=20"></script>
 <script>
 (function () {
   const me = AuthManager.requireAuth(["customer", "provider", "admin"]);
@@ -71,6 +73,10 @@
     document.getElementById("statusLine").innerHTML = statusBadge(x.status);
     if (["PENDING", "ACCEPTED", "ON_THE_WAY", "ARRIVED"].includes(x.status)) document.getElementById("cancelBtn").classList.remove("d-none");
     if (x.status === "COMPLETED" && x.customerConfirmed) { const rb = document.getElementById("rateBtn"); rb.classList.remove("d-none"); rb.href = "rating-review?id=" + x._id; }
+    // فتح نزاع — متاح للطرفين (ال后端 بيتحقق من الملكية)
+    if (me.role === "customer" && x.providerId && ["ACCEPTED", "ON_THE_WAY", "ARRIVED", "COMPLETED"].includes(x.status)) {
+      document.getElementById("disputeBtn").classList.remove("d-none");
+    }
     // التأكيد الأول: العميل يؤكد وصول الفني فعلًا
     if (x.status === "ARRIVED" && me.role === "customer" && x.arrivalStatus === "pending") {
       document.getElementById("rejectBox").innerHTML = '<div class="alert alert-info mt-3"><b>' + t("cf_arrive_t") + '</b><br>' + t("cf_arrive_d") + '<br><button class="btn btn-sm btn-success mt-2" id="confirmArriveBtn">' + t("cf_arrive_btn") + '</button></div>';
@@ -114,6 +120,23 @@
     renderPay(x);
     renderMaterials(x);
     renderMap(x);
+    document.getElementById("disputeBtn").onclick = () => {
+      const reasons = { price: "خلاف على السعر", work_quality: "جودة الشغل", no_show: "الفني ما حضرش", behavior: "تصرف غير لائق", payment: "خلاف على الدفع", other: "سبب آخر" };
+      const opts = Object.keys(reasons).map(k => '<option value="' + k + '">' + reasons[k] + "</option>").join("");
+      const box = document.getElementById("disputeBox");
+      box.innerHTML = '<div class="monjaz-card mt-3 border-warning"><h6 class="fw-bold"><i class="fa-solid fa-triangle-exclamation text-warning"></i> بلّغ عن مشكلة في الطلب</h6>' +
+        '<select id="dispReason" class="form-select form-select-sm mb-2">' + opts + "</select>" +
+        '<textarea id="dispDetails" class="form-control form-control-sm mb-2" rows="3" placeholder="اكتب تفاصيل المشكلة (10 أحرف على الأقل)"></textarea>' +
+        '<button class="btn btn-sm btn-warning" id="dispSend">إرسال البلاغ</button> <button class="btn btn-sm btn-outline-secondary" id="dispCancel">تراجع</button></div>';
+      box.querySelector("#dispCancel").onclick = () => { box.innerHTML = ""; };
+      box.querySelector("#dispSend").onclick = async () => {
+        const reason = box.querySelector("#dispReason").value;
+        const details = box.querySelector("#dispDetails").value.trim();
+        if (details.length < 10) return toast("اكتب تفاصيل أكثر (10 أحرف على الأقل)", "error");
+        try { await ApiService.openDispute(x._id, reason, details); toast("تم فتح البلاغ — الإدارة هتراجعه ✓"); box.innerHTML = ""; }
+        catch (e) { toast(e.message, "error"); }
+      };
+    };
     document.getElementById("cancelBtn").onclick = async () => {
       const reason = prompt(t("tr_cancel_p")) || "";
       const feeMsg = lateCancel ? t("cf_cancel_fee") : t("cf_cancel_free");

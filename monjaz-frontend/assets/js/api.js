@@ -104,6 +104,7 @@
           password: d.password, confirmPassword: d.confirmPassword,
           experienceYears: Number(d.experienceYears), serviceIds: d.serviceIds,
           serviceAreas: d.serviceAreas, inspectionFee: Number(d.inspectionFee), bio: d.bio || "",
+          profession: d.profession || undefined,
           nationalId: d.nationalId || undefined,
           walletType: d.walletType || undefined,
           walletNumber: d.walletNumber || undefined,
@@ -530,6 +531,12 @@
     adminConfirmSubscription(userId) {
       return fetch(base() + "/subscriptions/confirm/" + userId, {
         method: "PATCH", headers: authHeaders(false),
+      }).then(parse);
+    },
+    adminRejectSubscription(userId, reason) {
+      return fetch(base() + "/subscriptions/reject/" + userId, {
+        method: "PATCH", headers: authHeaders(),
+        body: JSON.stringify({ reason: reason || undefined }),
       }).then(parse);
     },
     postSiteReview(rating, comment) {

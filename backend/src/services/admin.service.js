@@ -183,14 +183,19 @@ const getProviders = async (query = {}) => {
 
   const safeVerification = allowOne(verificationStatus, ['pending', 'approved', 'rejected']);
   if (safeVerification) filter.verificationStatus = safeVerification;
+  // الاسم والهاتف موجودين على User مش ProviderProfile — نفلتر المستخدمين أولًا
+  // ده كمان بيصحّح الـ pagination (كان بيعمل filter بعد الـ skip)
+  const userFilter = { role: 'provider' };
   const q = cleanSearch(search);
   if (q) {
     const safe = escapeRegex(q);
-    filter.$or = [
+    userFilter.$or = [
       { name: { $regex: safe, $options: 'i' } },
       { phone: { $regex: safe, $options: 'i' } }
     ];
   }
+  const matchingUsers = await User.find(userFilter).select('_id').lean();
+  filter.userId = { $in: matchingUsers.map(u => u._id) };
 
   const skip = (safePage - 1) * safeLimit;
   const limitNum = safeLimit;

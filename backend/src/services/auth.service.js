@@ -61,8 +61,10 @@ const registerProvider = async (userData) => {
   const passwordHash = await hashPassword(password);
 
   // Validate that all serviceIds exist and are active
-  const services = await Service.find({ _id: { $in: serviceIds }, isActive: true });
-  if (services.length !== serviceIds.length) {
+  // المهنة الحرة قد تُرسل بدون serviceIds — نعتبرها قائمة فارغة بدل ما نرمي 500
+  const ids = Array.isArray(serviceIds) ? serviceIds : [];
+  const services = ids.length ? await Service.find({ _id: { $in: ids }, isActive: true }) : [];
+  if (services.length !== new Set(ids.map(String)).size) {
     throw new Error('بعض الخدمات المحددة غير موجودة أو غير مفعلة');
   }
 
