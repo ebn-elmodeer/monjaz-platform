@@ -781,7 +781,12 @@ const offerPrice = async (requestId, providerId, agreedPrice, reason, materialsI
   const price = Number(agreedPrice);
   if (!Number.isFinite(price) || price <= 0) throw new Error('السعر يجب أن يكون رقمًا أكبر من صفر');
 
-  // تعديل السعر بعد عرض سابق = يتوثق في السجل (السبب اختياري)
+  // هل السعر شامل المواد؟ — كان بيتبعت من الواجهة ويتجاهل، فالعميل كان يشوف معلومة غلط
+  if (materialsIncluded !== undefined && materialsIncluded !== null && materialsIncluded !== '') {
+    request.materialsIncluded = materialsIncluded === true || materialsIncluded === 'true';
+  }
+
+  // تعديل السعر بعد عرض سابق =يتوثق في السجل (السبب اختياري)
   const isChange = request.agreedPrice != null && Number(request.agreedPrice) !== price;
   const cleanReason = String(reason || '').trim().slice(0, 500);
   if (isChange) {
