@@ -31,7 +31,7 @@ router.patch(
   '/me/photo',
   authMiddleware,
   requireRole('provider'),
-  require('../middleware/upload.middleware').uploadAvatar.single('image'),
+  require('../middleware/upload.middleware').uploadAvatarMemory.single('image'),
   require('../middleware/upload.middleware').handleMulterError,
   providerController.updateMyPhoto
 );

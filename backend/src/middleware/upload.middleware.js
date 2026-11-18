@@ -2,6 +2,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const sharp = require('sharp');
 
 // Allowed MIME types and extensions
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -72,6 +73,34 @@ const uploadAvatar = multer({
     files: 1
   }
 });
+
+// صور البروفايل تُحفظ داخل قاعدة البيانات كـ data URI — السيرفر السحابي (Render) يمسح القرص عند كل إعادة تشغيل
+// فيُرفع الملف في الذاكرة، يُضغط، ويُخزّن كنص في Mongo فيبقى بعد أي ريستارت
+const uploadAvatarMemory = multer({
+  storage: multer.memoryStorage(),
+  fileFilter,
+  limits: {
+    fileSize: MAX_FILE_SIZE,
+    files: 1
+  }
+});
+
+/// ضغط صورة البروفايل إلى مربع 400px JPEG وإرجاعها data URI جاهز للتخزين في Mongo
+const avatarDataUri = async (buffer) => {
+  const out = await sharp(buffer)
+    .rotate() // احترام اتجاه EXIF في صور الموبايل
+    .resize(400, 400, { fit: 'cover', position: 'attention' })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toBuffer();
+  return 'data:image/jpeg;base64,' + out.toString('base64');
+};
+
+/// حذف ملف قديم كان مخزّن على القرص (للحالات القديمة فقط) — الـ data URI ما لهش ملف
+const deleteOldAvatarFile = (url) => {
+  if (typeof url === 'string' && url.startsWith('/uploads/')) {
+    deleteFile(url.split('/').pop());
+  }
+};
 
 // Multer instance for chat images (max 1)
 const uploadChatImage = multer({
@@ -149,6 +178,9 @@ module.exports = {
   uploadRequestImages,
   uploadChatImage,
   uploadAvatar,
+  uploadAvatarMemory,
+  avatarDataUri,
+  deleteOldAvatarFile,
   uploadVerificationDocs,
   handleMulterError,
   getFileUrl,

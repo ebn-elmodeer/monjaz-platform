@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=18">
+<link rel="stylesheet" href="../../assets/css/style.css?v=19">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -21,6 +21,7 @@
 </div></div></nav>
 <div class="container py-4">
 <div id="bootErr"></div>
+<div id="photoAlert"></div>
 <div class="monjaz-card mb-3 d-flex justify-content-between align-items-center flex-wrap gap-3" id="welcomeCard">
 <div class="d-flex gap-3 align-items-center"><div id="wAvatar"></div>
 <div><h5 class="fw-bold m-0" id="wName" data-i18n="pd_hello">أهلًا بك 👋</h5><div class="small text-muted" id="wSub"></div></div></div>
@@ -40,18 +41,18 @@
 </ul>
 <div id="list"></div>
 </div>
-<script src="../../assets/js/config.js?v=18"></script>
-<script src="../../assets/js/api.js?v=18"></script>
-<script src="../../assets/js/auth.js?v=18"></script>
+<script src="../../assets/js/config.js?v=19"></script>
+<script src="../../assets/js/api.js?v=19"></script>
+<script src="../../assets/js/auth.js?v=19"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=18"></script>
+<script src="../../assets/js/realtime.js?v=19"></script>
 <script>
 (function () {
   var el = function (id) { return document.getElementById(id); };
   var missing = [];
-  if (typeof CONFIG === "undefined") missing.push("assets/js/config.js?v=18");
-  if (typeof ApiService === "undefined") missing.push("assets/js/api.js?v=18");
-  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js?v=18");
+  if (typeof CONFIG === "undefined") missing.push("assets/js/config.js?v=19");
+  if (typeof ApiService === "undefined") missing.push("assets/js/api.js?v=19");
+  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js?v=19");
   if (typeof Mnjz === "undefined") missing.push("assets/js/api.js?v=10 (Mnjz)");
   if (missing.length) {
     el("bootErr").innerHTML = '<div class="alert alert-danger">تعذر تحميل ملفات النظام: <b>' + missing.join("، ") + '</b><br>تأكد أنك فاتح الفرونت من المسار الصحيح عبر Live Server ثم اعمل <b>Ctrl+F5</b>.</div>';
@@ -71,6 +72,8 @@
     el("availSel").value = p.availability;
     el("availNow").innerText = p.availability === "available" ? t("pd_avail_now") : p.availability;
     el("availPill").innerText = p.availability === "available" ? t("pd_avail_pill") : p.availability;
+    el("photoAlert").innerHTML = p.profileImage ? "" :
+      '<div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">📷 <span><b>لازم تحط صورة بروفايل</b> عشان الإدارة تعتمد حسابك ويشوفك العملاء.</span><a href="profile.html" class="btn btn-sm btn-warning">ارفع الصورة الآن</a></div>';
     el("wAvatar").innerHTML = avatarHtml(p.name, p.profileImage);
     el("wName").innerText = t("pd_hello") + p.name.split(" ")[0] + " 👋";
     el("wSub").innerHTML = '<span class="verified-pill"><i class="fa-solid fa-badge-check"></i> ' + t("pd_verified") + "</span> " + ((p.services || []).map(function (s) { return esc(typeof s === "object" ? Mnjz.svcName(s) : (s.name || s)); }).join(" • ")) + " • " + (p.serviceAreas || []).map(esc).join("، ");

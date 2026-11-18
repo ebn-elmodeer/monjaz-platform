@@ -210,15 +210,13 @@ const updateMyPhoto = async (req, res) => {
       return res.status(422).json({ success: false, message: 'اختر صورة لرفعها' });
     }
     const User = require('../models/User');
-    const { getFileUrl, deleteFile } = require('../middleware/upload.middleware');
+    const { avatarDataUri, deleteOldAvatarFile } = require('../middleware/upload.middleware');
     const user = await User.findById(req.user.userId);
     if (!user) {
       return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
     }
-    if (user.profileImage) {
-      deleteFile(user.profileImage.split('/').pop());
-    }
-    user.profileImage = getFileUrl(req.file.filename);
+    deleteOldAvatarFile(user.profileImage);
+    user.profileImage = await avatarDataUri(req.file.buffer);
     await user.save();
     res.json({ success: true, message: 'تم تحديث الصورة الشخصية', data: { user: user.toObject() } });
   } catch (error) {
@@ -230,13 +228,13 @@ const updateMyPhoto = async (req, res) => {
 const deleteMyPhoto = async (req, res) => {
   try {
     const User = require('../models/User');
-    const { deleteFile } = require('../middleware/upload.middleware');
+    const { deleteOldAvatarFile } = require('../middleware/upload.middleware');
     const user = await User.findById(req.user.userId);
     if (!user) {
       return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
     }
     if (user.profileImage) {
-      deleteFile(user.profileImage.split('/').pop());
+      deleteOldAvatarFile(user.profileImage);
       user.profileImage = '';
       await user.save();
     }

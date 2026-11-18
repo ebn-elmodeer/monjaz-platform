@@ -226,16 +226,17 @@ const updateMyPhoto = async (req, res) => {
       return res.status(422).json({ success: false, message: 'اختر صورة لرفعها' });
     }
     const ProviderProfile = require('../models/ProviderProfile');
-    const { getFileUrl, deleteFile } = require('../middleware/upload.middleware');
+    const User = require('../models/User');
+    const { avatarDataUri, deleteOldAvatarFile } = require('../middleware/upload.middleware');
     const profile = await ProviderProfile.findOne({ userId: req.user.userId });
     if (!profile) {
       return res.status(404).json({ success: false, message: 'ملف مقدم الخدمة غير موجود' });
     }
-    if (profile.profileImage) {
-      deleteFile(profile.profileImage.split('/').pop());
-    }
-    profile.profileImage = getFileUrl(req.file.filename);
+    deleteOldAvatarFile(profile.profileImage);
+    profile.profileImage = await avatarDataUri(req.file.buffer);
     await profile.save();
+    // نزامن الصورة على حساب المستخدم كمان عشان /auth/me والتطبيق يشوفوها
+    await User.findByIdAndUpdate(req.user.userId, { profileImage: profile.profileImage });
     res.json({ success: true, message: 'تم تحديث الصورة الشخصية', data: { profileImage: profile.profileImage } });
   } catch (error) {
     console.error('Update provider photo error:', error);
@@ -246,16 +247,18 @@ const updateMyPhoto = async (req, res) => {
 const deleteMyPhoto = async (req, res) => {
   try {
     const ProviderProfile = require('../models/ProviderProfile');
-    const { deleteFile } = require('../middleware/upload.middleware');
+    const User = require('../models/User');
+    const { deleteOldAvatarFile } = require('../middleware/upload.middleware');
     const profile = await ProviderProfile.findOne({ userId: req.user.userId });
     if (!profile) {
       return res.status(404).json({ success: false, message: 'ملف مقدم الخدمة غير موجود' });
     }
     if (profile.profileImage) {
-      deleteFile(profile.profileImage.split('/').pop());
+      deleteOldAvatarFile(profile.profileImage);
       profile.profileImage = '';
       await profile.save();
     }
+    await User.findByIdAndUpdate(req.user.userId, { profileImage: '' });
     res.json({ success: true, message: 'تم مسح الصورة الشخصية', data: { profileImage: '' } });
   } catch (error) {
     console.error('Delete provider photo error:', error);

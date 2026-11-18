@@ -7,7 +7,8 @@
     // إرسال الكوكيز (جلسة httpOnly) مع كل طلب — أساس المصادقة الآمنة
     opts.credentials = opts.credentials || "include";
     const ctrl = new AbortController();
-    const timer = setTimeout(function () { ctrl.abort(); }, 15000);
+    // Render free tier بياخد 30-60 ثانية في أول طلب بعد سكون — مهلة 60 ثانية عشان ما تقطعش الرفع
+    const timer = setTimeout(function () { ctrl.abort(); }, 60000);
     opts.signal = ctrl.signal;
     return __fetch(url, opts).then(
       function (res) { clearTimeout(timer); return res; },
@@ -454,6 +455,10 @@
     },
     adminGetProviders(q = {}) {
       return fetch(base() + "/admin/providers" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    // كل بيانات الفني (حساب + بروفايل + وثائق) — للأدمن فقط
+    adminGetProviderById(id) {
+      return fetch(base() + "/admin/providers/" + id, { headers: authHeaders(false) }).then(parse);
     },
     adminVerifyProvider(id, verificationStatus, extra = {}) {
       return fetch(base() + "/admin/providers/" + id + "/verification", {

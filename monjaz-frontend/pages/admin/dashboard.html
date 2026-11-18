@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=18">
+<link rel="stylesheet" href="../../assets/css/style.css?v=19">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -31,11 +31,17 @@
 </div></div>
 <div class="col-md-10"><div id="content"><div class="text-center"><div class="spinner-border text-primary"></div></div></div></div>
 </div></div>
-<script src="../../assets/js/config.js?v=18"></script>
-<script src="../../assets/js/api.js?v=18"></script>
-<script src="../../assets/js/auth.js?v=18"></script>
+<!-- نافذة كل بيانات الفني -->
+<div class="modal fade" id="providerDataModal" tabindex="-1"><div class="modal-dialog modal-xl modal-dialog-centered"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title fw-bold"><i class="fa-solid fa-user-circle"></i> كل بيانات الفني</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body" id="providerDataBody"><div class="text-center"><div class="spinner-border text-primary"></div></div></div>
+</div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/config.js?v=19"></script>
+<script src="../../assets/js/api.js?v=19"></script>
+<script src="../../assets/js/auth.js?v=19"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=18"></script>
+<script src="../../assets/js/realtime.js?v=19"></script>
 <script>
 (function () {
   AuthManager.requireAuth(["admin"]);
@@ -75,7 +81,8 @@
             (portfolio ? '<div class="d-flex gap-1 mt-2">' + portfolio + "</div>" : "") +
             '<input id="rej-' + uid + '" class="form-control form-control-sm mt-2" placeholder="سبب الرفض (يظهر للفني)">' +
             "</div>" +
-            '<div class="d-flex gap-2 align-self-center"><button class="btn btn-sm btn-primary" onclick="verify(\'' + uid + "','approved')\">اعتماد وتوثيق ✓</button>" +
+            '<div class="d-flex gap-2 align-self-center flex-wrap"><button class="btn btn-sm btn-outline-info" onclick="showProviderData(\'' + uid + "')\">🔍 كل البيانات</button>" +
+            '<button class="btn btn-sm btn-primary" onclick="verify(\'' + uid + "','approved')\">اعتماد وتوثيق ✓</button>" +
             '<button class="btn btn-sm btn-outline-danger" onclick="verifyReject(\'' + uid + "')\">رفض</button></div></div>";
         }).join("") : '<div class="alert alert-success">لا يوجد فنيون بانتظار الاعتماد.</div>');
       } else if (tab === "users") {
@@ -233,6 +240,54 @@
     if (!reason.trim() && !confirm("رفض بدون سبب؟ الأفضل تكتب سبب عشان الفني يعرف.")) return;
     try { await ApiService.adminVerifyProvider(id, "rejected", { rejectionReason: reason.trim() }); toast("تم رفض الفني"); load(); }
     catch (e) { toast(e.message, "error"); }
+  };
+  // عرض كل بيانات الفني الحقيقية من الـ detail endpoint (بدون كلمة المرور)
+  window.showProviderData = async function (id) {
+    const body = document.getElementById("providerDataBody");
+    body.innerHTML = '<div class="text-center"><div class="spinner-border text-primary"></div></div>';
+    new bootstrap.Modal(document.getElementById("providerDataModal")).show();
+    try {
+      const r = await ApiService.adminGetProviderById(id);
+      const d = r.data || {};
+      const u = d.user || {};
+      const p = d.providerProfile || {};
+      const rows = [];
+      const fmt = function (v) {
+        if (v === null || v === undefined || v === "") return "—";
+        if (Array.isArray(v)) return v.map(fmt).join("، ") || "—";
+        if (typeof v === "object") {
+          if (v.name || v.phone) return esc(v.name || "") + (v.phone ? " (" + esc(v.phone) + ")" : "");
+          return esc(JSON.stringify(v));
+        }
+        return esc(String(v));
+      };
+      const section = function (title, obj, skip) {
+        let h = '<h6 class="fw-bold mt-3 mb-2 border-bottom pb-1">' + title + "</h6>" +
+          '<div class="table-responsive"><table class="table table-sm table-striped mb-0"><tbody>';
+        Object.keys(obj || {}).forEach(function (k) {
+          if (skip.includes(k)) return;
+          h += "<tr><th style='width:210px'>" + esc(k) + "</th><td dir='auto'>" + fmt(obj[k]) + "</td></tr>";
+        });
+        return h + "</tbody></table></div>";
+      };
+      rows.push(section("بيانات الحساب (User)", u, ["passwordHash", "__v"]));
+      rows.push(section("الملف المهني + التوثيق (ProviderProfile)", p, ["__v", "idFrontImage", "idBackImage", "selfieWithId", "portfolioImages"]));
+      const imgs = [
+        ["صورة البروفايل", p.profileImage || u.profileImage],
+        ["بطاقة — وجه", p.idFrontImage], ["بطاقة — ضهر", p.idBackImage], ["سيلفي بالبطاقة", p.selfieWithId],
+      ];
+      let ih = '<h6 class="fw-bold mt-3 mb-2 border-bottom pb-1">الصور والمستندات</h6><div class="d-flex flex-wrap gap-3">';
+      imgs.forEach(function (x) {
+        if (!x[1]) { ih += '<div class="text-muted small">' + x[0] + ": —</div>"; return; }
+        const url = esc(Mnjz.imgUrl(x[1]));
+        ih += '<div class="text-center"><a href="' + url + '" target="_blank"><img src="' + url + '" style="width:110px;height:110px;object-fit:cover;border-radius:10px;border:1px solid #ddd"></a><div class="small mt-1">' + x[0] + "</div></div>";
+      });
+      (p.portfolioImages || []).forEach(function (im, i) {
+        const url = esc(Mnjz.imgUrl(im));
+        ih += '<div class="text-center"><a href="' + url + '" target="_blank"><img src="' + url + '" style="width:110px;height:110px;object-fit:cover;border-radius:10px;border:1px solid #ddd"></a><div class="small mt-1">أعمال سابقة ' + (i + 1) + "</div></div>";
+      });
+      body.innerHTML = rows.join("") + ih + "</div>";
+    } catch (e) { body.innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; }
   };
   window.payConfirm = async function (id) {
     try { await ApiService.adminConfirmPayment(id); toast("تم حجز المبلغ"); load(); }
