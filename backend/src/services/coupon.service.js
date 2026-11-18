@@ -12,14 +12,13 @@ const validateCoupon = async (code, subscriber = false) => {
   return c;
 };
 
-// السقف مفتوح — الأدمن يحدد قيمة الكوبون بحرية (لحد 100% = مجاني)
-// أقصى خصم عملي هو المبلغ نفسه عشان ما يطلش سالب
+// مفيش أي سقف — الأدمن يحدد قيمة الكوبون بحرية والخصم يتطبّق كما هو.
+// المبلغ النهائي بينزل على صفر (خدمة مجانية) لو الخصم أكبر من الرسوم.
 const calcDiscount = (coupon, amount) => {
   const a = Math.max(0, Number(amount) || 0);
-  const raw = coupon.type === 'percent'
+  return coupon.type === 'percent'
     ? Math.round((a * Number(coupon.value || 0)) / 100)
     : Math.max(0, Number(coupon.value) || 0);
-  return Math.min(a, raw);
 };
 
 // تطبيق الكوبون على رسوم الكشف — يعيد المبلغ بعد الخصم
@@ -50,7 +49,6 @@ const createCoupon = async ({ code, type, value, maxUses, expiresAt, appliesTo, 
   if (!['percent', 'flat'].includes(type)) throw new Error('نوع الخصم يجب أن يكون percent (نسبة) أو flat (مبلغ ثابت)');
   const v = Number(value);
   if (!Number.isFinite(v) || v <= 0) throw new Error('قيمة الخصم يجب أن تكون أكبر من صفر');
-  if (type === 'percent' && v > 100) throw new Error('النسبة لا يمكن أن تتجاوز 100% (خصم كامل)');
   const exists = await Coupon.findOne({ code: clean });
   if (exists) throw new Error('هذا الكوبون موجود بالفعل');
   // لا يوجد نظام خصم على سعر الشغل — نمنع إنشاؤه بدل ما يتعمل ويبقى غير صالح عند الاستخدام
