@@ -221,10 +221,10 @@ router.patch('/:id/inspection/release', requireRole('admin'), requestController.
 router.patch('/:id/inspection/refund', requireRole('admin'), requestController.refundInspectionPayment);
 
 // بنود/مواد إضافية — بعد الوصول
-router.post('/:id/materials', authMiddleware, requireRole('provider'), uploadRequestImages.single('receipt'), handleValidationErrors, requestController.addMaterial);
+router.post('/:id/materials', authMiddleware, requireRole('provider'), uploadRequestImages.single('receipt'), requestController.addMaterial);
 router.post('/:id/materials/self', authMiddleware, requireRole('customer'), requestController.addCustomerOptional);
 router.patch('/:id/materials/:itemId/respond', authMiddleware, requireRole('customer'), requestController.respondMaterial);
-router.post('/:id/materials/:itemId/pay', authMiddleware, requireRole('customer'), uploadRequestImages.single('receipt'), requestController.payMaterial);
+router.post('/:id/materials/:itemId/pay', authMiddleware, requireRole('customer'), uploadRequestImages.single('receipt'), handleMulterError, requestController.payMaterial);
 router.patch('/:id/materials/:itemId/confirm', authMiddleware, requireRole('admin'), requestController.confirmMaterial);
 router.delete('/:id/materials/:itemId', authMiddleware, requireRole('admin'), requestController.deleteMaterial);
 

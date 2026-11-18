@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=20">
+<link rel="stylesheet" href="../../assets/css/style.css?v=21">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script></head>
@@ -40,16 +40,18 @@
 <div class="monjaz-card mb-3">
 <h6 class="fw-bold"><i class="fa-solid fa-comments text-primary"></i> <span data-i18n="tr_chat">المحادثة مع الفني</span></h6>
 <div id="msgs" style="max-height:300px;overflow-y:auto" class="mb-2 d-flex flex-column gap-2"></div>
-<div class="input-group"><input id="msgIn" class="form-control" data-i18n-ph="tr_msg_ph" placeholder="اكتب رسالة..."><button id="sendMsg" class="btn btn-primary" data-i18n="tr_send">إرسال</button></div>
+<div id="chatImgPreview" class="mb-2 d-none"><div class="d-inline-block position-relative"><img id="chatImgThumb" src="" alt="" style="max-width:120px;max-height:120px" class="rounded border"><button type="button" id="chatImgRemove" class="btn btn-sm btn-danger rounded-circle position-absolute top-0 start-0 p-0" style="width:24px;height:24px;line-height:1" title="إزالة الصورة">×</button></div></div>
+<div class="input-group"><button type="button" id="attachChatImg" class="btn btn-outline-secondary" title="إرفاق صورة"><i class="fa-solid fa-paperclip"></i></button><input id="msgIn" class="form-control" data-i18n-ph="tr_msg_ph" placeholder="اكتب رسالة..."><button id="sendMsg" class="btn btn-primary" data-i18n="tr_send">إرسال</button></div>
+<input type="file" id="chatImgInput" accept="image/*" class="d-none">
 <div class="small text-muted mt-1" id="sockState" data-i18n="tr_sock_off">غير متصل بالمحادثة الفورية</div>
 </div>
 <div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary"></i><div class="small mb-2" data-i18n="tr_support">دعم مُنجَز 24/7 — كلمنا واتساب</div><a id="waSupport" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span data-i18n="tr_wa">واتساب الدعم</span></a></div>
 </div></div>
 </div></div>
-<script src="../../assets/js/config.js?v=20"></script>
-<script src="../../assets/js/api.js?v=20"></script>
-<script src="../../assets/js/auth.js?v=20"></script>
-<script src="../../assets/js/realtime.js?v=20"></script>
+<script src="../../assets/js/config.js?v=21"></script>
+<script src="../../assets/js/api.js?v=21"></script>
+<script src="../../assets/js/auth.js?v=21"></script>
+<script src="../../assets/js/realtime.js?v=21"></script>
 <script>
 (function () {
   const me = AuthManager.requireAuth(["customer", "provider", "admin"]);
@@ -58,7 +60,7 @@
   const STEPS = ["PENDING", "ACCEPTED", "ON_THE_WAY", "ARRIVED", "STARTED", "COMPLETED"];
   const STEP_AR = {};
   t("tr_step_names").split("|").forEach(function (n, i) { STEP_AR[STEPS[i]] = n; });
-  let conversationId = null, socket = null;
+  let conversationId = null, socket = null, pendingChatImage = null;
   if (qs.get("fresh") === "1") {
     document.getElementById("freshBox").innerHTML = '<div class="alert alert-success text-center"><i class="fa-solid fa-circle-check fs-4"></i><h5 class="fw-bold mt-1">' + t("tr_fresh_t") + '</h5><div class="small">' + t("tr_fresh_d") + "</div></div>";
   }
@@ -367,11 +369,35 @@
     }).join("");
     box.scrollTop = box.scrollHeight;
   }
+  // إرفاق صورة في المحادثة — نفس نمط الـ multipart المستخدم في رفع الإيصالات
+  const chatImgInput = document.getElementById("chatImgInput");
+  const chatImgPreview = document.getElementById("chatImgPreview");
+  const chatImgThumb = document.getElementById("chatImgThumb");
+  function clearChatImage() {
+    if (chatImgThumb.src && chatImgThumb.src.indexOf("blob:") === 0) URL.revokeObjectURL(chatImgThumb.src);
+    pendingChatImage = null;
+    chatImgInput.value = "";
+    chatImgThumb.removeAttribute("src");
+    chatImgPreview.classList.add("d-none");
+  }
+  document.getElementById("attachChatImg").onclick = function () { chatImgInput.click(); };
+  chatImgInput.onchange = function () {
+    const f = chatImgInput.files && chatImgInput.files[0];
+    if (!f) { clearChatImage(); return; }
+    if (!/^image\//.test(f.type)) { toast("الرجاء اختيار صورة", "error"); clearChatImage(); return; }
+    clearChatImage();
+    pendingChatImage = f;
+    chatImgThumb.src = URL.createObjectURL(f);
+    chatImgPreview.classList.remove("d-none");
+  };
+  document.getElementById("chatImgRemove").onclick = clearChatImage;
   document.getElementById("sendMsg").onclick = async () => {
-    const t = document.getElementById("msgIn").value.trim();
-    if (!t || !conversationId) return;
+    const txt = document.getElementById("msgIn").value.trim();
+    const img = pendingChatImage;
+    if ((!txt && !img) || !conversationId) return;
     document.getElementById("msgIn").value = "";
-    try { await ApiService.sendMessage(conversationId, t); renderMsgs((await ApiService.getMessages(conversationId)).data.messages || []); }
+    clearChatImage();
+    try { await ApiService.sendMessage(conversationId, txt, img); renderMsgs((await ApiService.getMessages(conversationId)).data.messages || []); }
     catch (e) { toast(e.message, "error"); }
   };
   function initSocket() {

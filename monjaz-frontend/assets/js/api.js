@@ -514,6 +514,16 @@
     getSiteReviews(limit = 6) {
       return fetch(base() + "/site-reviews?limit=" + (limit || 6), { headers: authHeaders(false) }).then(parse);
     },
+    // الإدارة: كل آراء الموقع (ظاهرة ومخفية) — GET /site-reviews/admin
+    adminGetSiteReviews(q = {}) {
+      return fetch(base() + "/site-reviews/admin" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    // الإدارة: إظهار/إخفاء رأي — PATCH /site-reviews/admin/:id { isVisible }
+    adminSetSiteReviewVisibility(id, isVisible) {
+      return fetch(base() + "/site-reviews/admin/" + id, {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ isVisible: !!isVisible }),
+      }).then(parse);
+    },
     // الاشتراك الشهري (500ج): حالتي + اشتراك بإيصال + إدارة (طابور + تفعيل)
     getMySubscription() {
       return fetch(base() + "/subscriptions/me", { headers: authHeaders(false) }).then(parse);

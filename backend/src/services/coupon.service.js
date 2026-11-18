@@ -55,13 +55,17 @@ const createCoupon = async ({ code, type, value, maxUses, expiresAt, appliesTo, 
   if (type === 'percent' && v > MAX_DISCOUNT_PERCENT) throw new Error('الخصم لا يمكن أن يتجاوز 10% من رسوم الكشف');
   const exists = await Coupon.findOne({ code: clean });
   if (exists) throw new Error('هذا الكوبون موجود بالفعل');
+  // لا يوجد نظام خصم على سعر الشغل — نمنع إنشاؤه بدل ما يتعمل ويبقى غير صالح عند الاستخدام
+  if (appliesTo !== undefined && appliesTo !== null && !['all', 'inspectionFee'].includes(appliesTo)) {
+    throw new Error('نوع تطبيق الكوبون غير صحيح — لا يمكن إنشاء كوبون على سعر الشغل حاليًا؛ اختر "رسوم الكشف" (inspectionFee) أو "الكل" (all)');
+  }
   const doc = await Coupon.create({
     code: clean,
     type,
     value: v,
     maxUses: Math.max(0, parseInt(maxUses, 10) || 0),
     expiresAt: expiresAt ? new Date(expiresAt) : undefined,
-    appliesTo: appliesTo === 'job' ? 'job' : (appliesTo === 'inspectionFee' ? 'inspectionFee' : 'all'),
+    appliesTo: appliesTo === 'inspectionFee' ? 'inspectionFee' : 'all',
     subscriberOnly: !!subscriberOnly,
     createdBy: createdBy || undefined
   });

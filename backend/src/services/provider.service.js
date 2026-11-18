@@ -272,13 +272,16 @@ const getDashboardStats = async (providerId) => {
 
   // إحصائيات الأرباح (طلبات محوّلة فعليًا) + تفصيل الشهر الحالي
   const mongoose = require('mongoose');
+  let providerObjectId;
+  try { providerObjectId = mongoose.Types.ObjectId.createFromHexString(String(providerId)); }
+  catch (e) { throw new Error('معرف مقدم الخدمة غير صحيح'); }
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
   const earningsAgg = await ServiceRequest.aggregate([
     {
       $match: {
-        providerId: mongoose.Types.ObjectId.createFromHexString(String(providerId)),
+        providerId: providerObjectId,
         paymentStatus: 'released'
       }
     },
@@ -598,10 +601,13 @@ const getPublicReviews = async (providerId, query = {}) => {
 // مديونية الفني لدى المنصة (عمولات الكاش غير المسددة)
 const getMyDebt = async (providerId) => {
   const ProviderLedger = require('../models/ProviderLedger');
+  let providerObjectId;
+  try { providerObjectId = require('mongoose').Types.ObjectId.createFromHexString(String(providerId)); }
+  catch (e) { throw new Error('معرف مقدم الخدمة غير صحيح'); }
   const [entries, agg] = await Promise.all([
     ProviderLedger.find({ providerId }).sort({ createdAt: -1 }).lean(),
     ProviderLedger.aggregate([
-      { $match: { providerId: require('mongoose').Types.ObjectId.createFromHexString(String(providerId)), status: 'pending' } },
+      { $match: { providerId: providerObjectId, status: 'pending' } },
       { $group: { _id: null, total: { $sum: '$amount' } } }
     ])
   ]);
@@ -615,7 +621,6 @@ const declareDebtPayment = async (providerId, filename) => {
   const { getFileUrl } = require('../middleware/upload.middleware');
   const pendings = await ProviderLedger.find({ providerId, status: 'pending' });
   if (!pendings.length) throw new Error('لا توجد مديونية مستحقة عليك');
-  if (pendings.some((e) => e.status === 'awaiting_confirm')) throw new Error('إيصالك السابق بانتظار تأكيد الإدارة');
   const url = getFileUrl(filename);
   const total = pendings.reduce((s, e) => s + (e.amount || 0), 0);
   await ProviderLedger.updateMany({ providerId, status: 'pending' }, { $set: { status: 'awaiting_confirm', receipt: url } });

@@ -1,5 +1,6 @@
 // البنود/المواد الإضافية — شفافية كاملة وتجنب النزاع على "مين دفع القطعة"
 const ServiceRequest = require('../models/ServiceRequest');
+const Notification = require('../models/Notification');
 const { getFileUrl } = require('../middleware/upload.middleware');
 
 const requireOwner = (requestId, userId, role) => {
@@ -31,6 +32,14 @@ const addMaterial = async (requestId, providerId, data, filename) => {
     status: 'pending',
   });
   await r.save();
+  // إشعار العميل بالبند الجديد عشان يراجعه ويرد عليه
+  await Notification.create({
+    userId: r.customerId,
+    type: 'MATERIAL_ADDED',
+    title: 'بند جديد على الطلب',
+    message: `أضاف الفني بند "${name.slice(0, 120)}" بقيمة ${price} ج.م — راجعه ووافق أو ارفض.`,
+    relatedRequestId: r._id
+  }).catch(() => {});
   return r;
 };
 
@@ -50,6 +59,15 @@ const respondMaterial = async (requestId, itemId, customerId, accept, note) => {
     item.status = 'approved';
   }
   await r.save();
+  // إشعار الفني برد العميل على البند اللي أضافه
+  const responseText = item.status === 'rejected' ? 'رفضه' : (item.status === 'noted' ? 'سجّل الزيادة على حسابه' : 'وافق عليه');
+  await Notification.create({
+    userId: r.providerId,
+    type: 'MATERIAL_RESPONSE',
+    title: 'العميل رد على البند',
+    message: `رد العميل على بند "${item.name}": ${responseText}${item.customerNote ? ` — ملاحظته: ${item.customerNote.slice(0, 200)}` : ''}.`,
+    relatedRequestId: r._id
+  }).catch(() => {});
   return r;
 };
 
@@ -82,6 +100,24 @@ const confirmMaterial = async (requestId, itemId, note) => {
   }
   item.adminNote = cleanNote;
   await r.save();
+  // إشعار الطرف المعني بقرار الإدارة (الفني يستلم مستحقه / العميل يسترد مبلغه)
+  if (item.kind === 'provider_sold') {
+    await Notification.create({
+      userId: r.providerId,
+      type: 'MATERIAL_CONFIRMED',
+      title: 'تم تأكيد بند إضافي',
+      message: `أكدت الإدارة دفع بند "${item.name}" بقيمة ${item.price} ج.م — سيُضاف لمستحقاتك عند تحرير الطلب.`,
+      relatedRequestId: r._id
+    }).catch(() => {});
+  } else {
+    await Notification.create({
+      userId: r.customerId,
+      type: 'MATERIAL_CONFIRMED',
+      title: 'تمت الموافقة على رد بند',
+      message: `قررت الإدارة رد ${item.price} ج.م لك عن بند "${item.name}" — سيُرد لك عند تحرير الطلب.`,
+      relatedRequestId: r._id
+    }).catch(() => {});
+  }
   return r;
 };
 

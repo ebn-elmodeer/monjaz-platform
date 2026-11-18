@@ -120,6 +120,9 @@ const getDashboardStats = async (req, res) => {
       data: stats
     });
   } catch (error) {
+    if (error.message && error.message.includes('معرف مقدم الخدمة غير صحيح')) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
     console.error('Get dashboard stats error:', error);
     res.status(500).json({
       success: false,
@@ -271,6 +274,9 @@ const getMyDebt = async (req, res) => {
     const result = await providerService.getMyDebt(req.user.userId);
     res.json({ success: true, data: result });
   } catch (error) {
+    if (error.message && error.message.includes('معرف مقدم الخدمة غير صحيح')) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
     console.error('Get my debt error:', error);
     res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
   }

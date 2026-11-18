@@ -583,7 +583,7 @@ const cancelRequest = async (requestId, customerId, reason) => {
 
   // سياسة الإلغاء حسب حركة الفني (مش التأكيد):
   // لسه متحركش (PENDING/ACCEPTED) = إلغاء مجاني ورد كل المحجوز — مع إشعار للفني.
-  // اتحرك فعلًا (ON_THE_WAY/ARRIVED) = نص الكشف تعويض مشوار للفني (مش كله) + 10ج للمنصة من مبلغ الشغل المحجوز (لو موجود).
+  // اتحرك فعلًا (ON_THE_WAY/ARRIVED) = الكشف يُفرج للفني كاملًا (مسار released) + 10ج للمنصة من مبلغ الشغل المحجوز (لو موجود).
   const moved = wasMoved;
   const subscriberCancel = await require('./subscription.service').isActiveSubscriber(customerId);
   if (!moved) {
@@ -597,7 +597,7 @@ const cancelRequest = async (requestId, customerId, reason) => {
     request.cancelFee = 0;
     request.providerCompensation = 0;
   } else {
-    // اتحرك: نص الكشف للفني تعويض مشوار — والـ 10ج للمنصة من مبلغ الشغل المحجوز (لو موجود)
+    // اتحرك: الكشف يُفرج للفني كاملًا (نفس مسار releaseInspectionPayment) — والـ 10ج للمنصة من مبلغ الشغل المحجوز (لو موجود)
     if (['held', 'awaiting_confirm'].includes(request.paymentStatus)) {
       request.paymentStatus = 'refunded';
       request.cancelFee = subscriberCancel ? 0 : LATE_CANCEL_FEE;
@@ -605,7 +605,8 @@ const cancelRequest = async (requestId, customerId, reason) => {
       request.cancelFee = 0; // مفيش مبلغ شغل محجوز يُخصم منه — الرسم ساقط
     }
     if (request.inspectionPaymentStatus === 'held') {
-      request.providerCompensation = Math.round(request.inspectionFee / 2);
+      // حالة 'released' تحوّل رسوم الكشف كاملة للفني — سجّل المبلغ المُحوّل فعليًا
+      request.providerCompensation = request.inspectionFee;
       request.inspectionPaymentStatus = 'released';
       request.inspectionReleasedAt = new Date();
     } else {
@@ -627,7 +628,7 @@ const cancelRequest = async (requestId, customerId, reason) => {
     type: 'REQUEST_CANCELLED',
     title: 'تم إلغاء الطلب',
     message: request.cancelFee > 0 || request.providerCompensation > 0
-      ? `الفني كان اتحرك فعلًا — استلم نص الكشف (${request.providerCompensation} ج.م) تعويض مشوار، وخُصم رسم رمزي ${request.cancelFee} ج.م للمنصة من مبلغ الشغل المسترد، والباقي راجع لك.`
+      ? `الفني كان اتحرك فعلًا — استلم رسوم الكشف كاملة (${request.providerCompensation} ج.م) تعويض مشوار، وخُصم رسم رمزي ${request.cancelFee} ج.م للمنصة من مبلغ الشغل المسترد، والباقي راجع لك.`
       : 'إلغاء مجاني (الفني لسه متحركش) — كل المبالغ المحجوزة راجعة لك كاملة.',
     relatedRequestId: request._id
   });
@@ -638,7 +639,7 @@ const cancelRequest = async (requestId, customerId, reason) => {
     type: 'REQUEST_CANCELLED',
     title: 'تم إلغاء طلبك',
     message: (reason ? `ألغى العميل الطلب. السبب: ${reason}` : 'ألغى العميل الطلب.')
-      + (request.providerCompensation > 0 ? ` — استلمت نص الكشف ${request.providerCompensation} ج.م تعويض مشوار.` : ''),
+      + (request.providerCompensation > 0 ? ` — استلمت رسوم الكشف كاملة ${request.providerCompensation} ج.م تعويض مشوار.` : ''),
     relatedRequestId: request._id
   });
 
@@ -1105,6 +1106,14 @@ const confirmInspectionPayment = async (requestId) => {
   request.inspectionPaymentStatus = 'held';
   request.inspectionHeldAt = new Date();
   await request.save();
+  // الفني لازم يعرف إن الرسم ات حجز عشان يقدر يقبل الطلب (كان مفيش إشعار)
+  await Notification.create({
+    userId: request.providerId,
+    type: 'INSPECTION_HELD',
+    title: 'تم حجز رسوم الكشف ✓',
+    message: `رسوم الكشف ${request.inspectionFee} ج.م محجوزة عند المنصة — يمكنك الآن قبول الطلب والمعاينة.`,
+    relatedRequestId: request._id
+  }).catch(() => {});
   return request;
 };
 
@@ -1138,6 +1147,13 @@ const refundInspectionPayment = async (requestId) => {
   if (!['CANCELLED', 'REJECTED'].includes(request.status)) throw new Error('الاسترداد للطلبات الملغاة أو المرفوضة فقط');
   request.inspectionPaymentStatus = 'refunded';
   await request.save();
+  await Notification.create({
+    userId: request.customerId,
+    type: 'INSPECTION_REFUNDED',
+    title: 'تم استرداد رسوم الكشف',
+    message: `رُدت رسوم الكشف ${request.inspectionFee} ج.م لمحفظتك بعد إلغاء الطلب.`,
+    relatedRequestId: request._id
+  }).catch(() => {});
   return request;
 };
 

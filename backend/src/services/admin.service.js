@@ -314,7 +314,12 @@ const getLedger = async (query = {}) => {  const ProviderLedger = require('../mo
   const safeLimit = clampLimit(limit, 20);
   const safePage = clampPage(page);
   const filter = {};
-  if (providerId) filter.providerId = providerId;
+  let providerObjectId;
+  if (providerId) {
+    try { providerObjectId = require('mongoose').Types.ObjectId.createFromHexString(String(providerId)); }
+    catch (e) { throw new Error('معرف مقدم الخدمة غير صحيح'); }
+    filter.providerId = providerObjectId;
+  }
   const safeStatus = allowOne(status, ['pending', 'awaiting_confirm', 'paid']);
   if (safeStatus) filter.status = safeStatus;
   const skip = (safePage - 1) * safeLimit;
@@ -327,7 +332,7 @@ const getLedger = async (query = {}) => {  const ProviderLedger = require('../mo
       .lean(),
     ProviderLedger.countDocuments(filter),
     ProviderLedger.aggregate([
-      { $match: { status: 'pending', ...(providerId ? { providerId: require('mongoose').Types.ObjectId.createFromHexString(String(providerId)) } : {}) } },
+      { $match: { status: 'pending', ...(providerObjectId ? { providerId: providerObjectId } : {}) } },
       { $group: { _id: null, total: { $sum: '$amount' } } }
     ])
   ]);

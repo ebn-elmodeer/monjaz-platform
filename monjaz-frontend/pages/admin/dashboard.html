@@ -5,7 +5,8 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=20">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="../../assets/css/style.css?v=21">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -13,7 +14,7 @@
 <a class="navbar-brand d-flex align-items-center gap-2" href="../../index.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
 <span class="small text-muted">منصة الخدمات المنزلية — v1.2</span>
 <div class="d-flex gap-2 align-items-center ms-auto">
-<div class="input-group input-group-sm" style="max-width:260px"><input id="topSearch" class="form-control" placeholder="بحث برقم / اسم..."><button class="btn btn-outline-primary" onclick="toast('استخدم فلاتر كل قسم للبحث','info')"><i class="fa-solid fa-magnifying-glass"></i></button></div>
+<div class="input-group input-group-sm" style="max-width:260px"><input id="topSearch" class="form-control" placeholder="بحث في الصفحة الحالية..."><button class="btn btn-outline-primary" id="topSearchBtn" title="بحث في محتوى التبويب الحالي"><i class="fa-solid fa-magnifying-glass"></i></button></div>
 <a href="../notifications.html" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-bell"></i></a>
 <button class="btn btn-sm btn-outline-danger" data-logout="../../index.html">خروج</button></div></div></nav>
 <div class="container-fluid px-4 py-4"><div class="row g-3">
@@ -29,6 +30,7 @@
 <a class="sidebar-link" data-t="disputes" href="#"><i class="fa-solid fa-gavel"></i> النزاعات</a>
 <a class="sidebar-link" data-t="coupons" href="#"><i class="fa-solid fa-ticket"></i> الكوبونات</a>
 <a class="sidebar-link" data-t="subscriptions" href="#"><i class="fa-solid fa-crown"></i> الاشتراكات</a>
+<a class="sidebar-link" data-t="sitereviews" href="#"><i class="fa-solid fa-star"></i> آراء الموقع</a>
 </div></div>
 <div class="col-md-10"><div id="content"><div class="text-center"><div class="spinner-border text-primary"></div></div></div></div>
 </div></div>
@@ -38,15 +40,17 @@
 <div class="modal-body" id="providerDataBody"><div class="text-center"><div class="spinner-border text-primary"></div></div></div>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=20"></script>
-<script src="../../assets/js/api.js?v=20"></script>
-<script src="../../assets/js/auth.js?v=20"></script>
+<script src="../../assets/js/config.js?v=21"></script>
+<script src="../../assets/js/api.js?v=21"></script>
+<script src="../../assets/js/auth.js?v=21"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=20"></script>
+<script src="../../assets/js/realtime.js?v=21"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
   AuthManager.requireAuth(["admin"]);
   let tab = "stats";
+  let liveMap = null; // خريطة الميدانية الحية — تُتلف عند كل إعادة رسم لتجنب تكرار التهيئة
   document.querySelectorAll("[data-t]").forEach(a => a.addEventListener("click", function (e) {
     e.preventDefault();
     document.querySelectorAll("[data-t]").forEach(x => x.classList.remove("active"));
@@ -54,6 +58,7 @@
   }));
   async function load() {
     const c = document.getElementById("content");
+    if (liveMap) { try { liveMap.remove(); } catch (e) {} liveMap = null; }
     c.innerHTML = '<div class="text-center"><div class="spinner-border text-primary"></div></div>';
     try {
       if (tab === "stats") {
@@ -125,6 +130,7 @@
             '<div class="d-flex gap-2 align-self-center flex-wrap">' +
             (x.inspectionPaymentStatus === "awaiting_confirm" ? '<button class="btn btn-sm btn-primary" onclick="inspConfirm(\'' + x._id + "')\">تأكيد حجز الكشف ✓</button>" : "") +
             (x.inspectionPaymentStatus === "held" ? '<button class="btn btn-sm btn-success" onclick="inspRelease(\'' + x._id + "')\">إفراج كامل للفني</button>" : "") +
+            ((x.status === "CANCELLED" || x.status === "REJECTED") ? '<button class="btn btn-sm btn-outline-danger" onclick="inspRefund(\'' + x._id + "')\">استرداد</button>" : "") +
             "</div></div>";
         }).join("") : '<div class="alert alert-success">لا توجد حجوزات كشف معلقة.</div>') +
         '<h5 class="fw-bold mb-3 mt-4">مدفوعات الشغل بانتظار الإجراء (' + arr.length + ")</h5>" + (arr.length ? arr.map(function (x) {
@@ -167,11 +173,15 @@
           }).join("") : '<div class="alert alert-light border text-center">لا توجد تسجيلات حضور بعد.</div>');
       } else if (tab === "requests") {
         const arr = (await ApiService.getMyRequests({ limit: 30 })).data.requests || [];
-        c.innerHTML = '<h5 class="fw-bold mb-3">الإرسال الميداني الحي (Live Dispatch)</h5><div class="table-responsive"><table class="table table-hover bg-white rounded"><thead><tr><th>الرقم</th><th>الوصف</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody>' +
+        c.innerHTML = '<h5 class="fw-bold mb-3">الإرسال الميداني الحي (Live Dispatch)</h5>' +
+          '<div id="liveMap" class="monjaz-card mb-2" style="height:380px;overflow:hidden"></div>' +
+          '<div id="liveMapEmpty" class="alert alert-light border small d-none">لا توجد مواقع بثية حاليًا — تظهر الخريطة عندما يكون فني في الطريق ويشارك موقعه.</div>' +
+          '<div class="table-responsive"><table class="table table-hover bg-white rounded"><thead><tr><th>الرقم</th><th>الوصف</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody>' +
           arr.map(function (x) {
             return "<tr><td><b>" + esc(Mnjz.shortId(x)) + "</b></td><td class='small text-truncate' style='max-width:260px'>" + esc(x.description) + "</td><td>" + statusBadge(x.status) + "</td><td class='small'>" + esc(new Date(x.createdAt).toLocaleString("ar-EG")) + "</td>" +
               '<td><a class="btn btn-sm btn-outline-primary" href="../customer/tracking?id=' + encodeURIComponent(x._id) + '">فحص</a></td></tr>';
           }).join("") + "</tbody></table></div>";
+        initLiveMap(arr);
       } else if (tab === "disputes") {
         const dd = (await ApiService.adminListDisputes({ status: "open", limit: 50 })).data;
         const arr = dd.disputes || [];
@@ -232,8 +242,71 @@
               '<button class="btn btn-sm btn-outline-danger" onclick="subReject(\'' + uid + "')\">رفض</button>" +
               "</div></div>";
           }).join("") : '<div class="alert alert-success">لا توجد طلبات اشتراك بانتظار المراجعة.</div>');
+      } else if (tab === "sitereviews") {
+        const dd = (await ApiService.adminGetSiteReviews({ limit: 50 })).data || {};
+        const arr = dd.reviews || [];
+        const total = (dd.pagination && dd.pagination.total) || arr.length;
+        c.innerHTML = '<h5 class="fw-bold mb-3">⭐ آراء الناس في مُنجَز (' + esc(total) + ")</h5>" +
+          (arr.length ? arr.map(function (r) {
+            const u = r.userId || {};
+            const visible = !!r.isVisible;
+            return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div style="min-width:260px;flex:1">' +
+              '<b>' + esc(u.name || "مستخدم") + '</b> <span class="small text-muted" dir="ltr">' + esc(u.phone || "") + "</span> " +
+              '<span class="badge ' + (visible ? "text-bg-success" : "text-bg-secondary") + '">' + (visible ? "ظاهر للناس" : "مخفي") + "</span>" +
+              '<div class="small mt-1">⭐ ' + esc("★".repeat(Number(r.rating) || 0)) + " (" + esc(r.rating) + "/5)" + (u.role ? " • " + esc(u.role) : "") + " • " + esc(new Date(r.createdAt).toLocaleDateString("ar-EG")) + "</div>" +
+              '<div class="mt-1">' + esc(r.comment || "—") + "</div></div>" +
+              '<div class="d-flex gap-2 align-self-center">' +
+              (visible ? '<button class="btn btn-sm btn-outline-danger" onclick="siteReviewToggle(\'' + esc(r._id) + '\',false)">إخفاء</button>'
+                : '<button class="btn btn-sm btn-outline-success" onclick="siteReviewToggle(\'' + esc(r._id) + '\',true)">إظهار ✓</button>') +
+              "</div></div></div>";
+          }).join("") : '<div class="alert alert-light border text-center">لا توجد آراء بعد.</div>');
       }
+      applyTopFilter(false); // إعادة تطبيق بحث الشريط العلوي على المحتوى الجديد
     } catch (e) { c.innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; }
+  }
+  // خريطة حيّة للطلبات اللي الفني في طريقها وبيشارك موقعه (providerLocation: {lat, lng, updatedAt})
+  function initLiveMap(arr) {
+    const host = document.getElementById("liveMap");
+    if (!host) return;
+    const empty = document.getElementById("liveMapEmpty");
+    if (typeof L === "undefined") {
+      host.classList.add("d-none");
+      if (empty) { empty.textContent = "تعذّر تحميل الخريطة — تحقق من اتصال الإنترنت."; empty.classList.remove("d-none"); }
+      return;
+    }
+    const pts = (arr || []).filter(function (x) {
+      const l = x.providerLocation || {};
+      return x.status === "ON_THE_WAY" && l.lat !== null && l.lat !== undefined && l.lng !== null && l.lng !== undefined &&
+        Number.isFinite(Number(l.lat)) && Number.isFinite(Number(l.lng));
+    });
+    if (!pts.length) {
+      host.classList.add("d-none");
+      if (empty) empty.classList.remove("d-none");
+      return;
+    }
+    if (empty) empty.classList.add("d-none");
+    host.classList.remove("d-none");
+    host.innerHTML = "";
+    liveMap = L.map(host, { scrollWheelZoom: false }).setView([26.8, 30.8], 6);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(liveMap);
+    const bounds = [];
+    pts.forEach(function (x) {
+      const l = x.providerLocation;
+      const lat = Number(l.lat), lng = Number(l.lng);
+      const time = l.updatedAt ? "<br><small class='text-muted'>آخر تحديث: " + esc(new Date(l.updatedAt).toLocaleString("ar-EG")) + "</small>" : "";
+      L.marker([lat, lng]).addTo(liveMap).bindPopup(
+        "<b>" + esc(Mnjz.shortId(x)) + "</b><br>" + esc(String(x.description || "").substring(0, 80)) +
+        "<br>" + statusBadge(x.status) + time +
+        '<br><a class="btn btn-sm btn-outline-primary mt-1" href="../customer/tracking?id=' + encodeURIComponent(x._id) + '">فحص</a>'
+      );
+      bounds.push([lat, lng]);
+    });
+    if (bounds.length === 1) liveMap.setView(bounds[0], 13);
+    else liveMap.fitBounds(bounds, { padding: [40, 40] });
+    setTimeout(function () { if (liveMap) { try { liveMap.invalidateSize(); } catch (e) {} } }, 100);
   }
   function kpi(n, l) { return '<div class="col-6 col-md-2"><div class="monjaz-card kpi"><h3>' + esc(n) + "</h3><small class='text-muted'>" + esc(l) + "</small></div></div>"; }
   // لوحة أيقونات الخدمات — إيموجي معبرة للاختيار بدل الكتابة
@@ -257,6 +330,11 @@
     const reason = (document.getElementById("subrej-" + id) || {}).value || "";
     if (!confirm("رفض إيصال الاشتراك؟")) return;
     try { await ApiService.adminRejectSubscription(id, reason.trim()); toast("تم رفض الإيصال"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.siteReviewToggle = async function (id, isVisible) {
+    if (!isVisible && !confirm("إخفاء هذا الرأي عن الموقع؟")) return;
+    try { await ApiService.adminSetSiteReviewVisibility(id, isVisible); toast(isVisible ? "تم إظهار الرأي ✓" : "تم إخفاء الرأي"); load(); }
     catch (e) { toast(e.message, "error"); }
   };
   window.verify = async function (id, vs) {
@@ -339,6 +417,11 @@
     try { await ApiService.adminReleaseInspection(id); toast("تم تحويل الكشف كاملًا للفني"); load(); }
     catch (e) { toast(e.message, "error"); }
   };
+  window.inspRefund = async function (id) {
+    if (!confirm("استرداد رسوم الكشف للعميل؟ (للطلبات الملغاة/المرفوضة فقط)")) return;
+    try { await ApiService.adminRefundInspection(id); toast("تم استرداد الكشف"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
   window.settleDebt = async function (id) {
     const notes = prompt("ملاحظة السداد (اختياري):") || "";
     try { await ApiService.adminSettleDebt(id, notes); toast("تم تسجيل السداد"); load(); }
@@ -405,6 +488,25 @@
     try { await ApiService.adminPermanentDeleteService(id); toast("تم المسح النهائي"); load(); }
     catch (e) { toast(e.message, "error"); }
   };
+  // بحث سريع داخل تبويب الإدارة الحالي — يخفي البطاقات/صفوف الجدول غير المطابقة بدون لمس أي معالج آخر
+  const topSearch = document.getElementById("topSearch");
+  function applyTopFilter(announce) {
+    if (!topSearch) return 0;
+    const q = (topSearch.value || "").trim().toLowerCase();
+    const c = document.getElementById("content");
+    let shown = 0;
+    c.querySelectorAll(".monjaz-card, table tbody tr").forEach(function (el) {
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      const match = !q || txt.indexOf(q) !== -1;
+      el.style.display = match ? "" : "none";
+      if (match) shown++;
+    });
+    if (announce) toast(q ? "نتائج البحث في الصفحة الحالية: " + shown : "اكتب كلمة للبحث في الصفحة الحالية", "info");
+    return shown;
+  }
+  if (topSearch) topSearch.addEventListener("input", function () { applyTopFilter(false); });
+  const topSearchBtn = document.getElementById("topSearchBtn");
+  if (topSearchBtn) topSearchBtn.addEventListener("click", function () { applyTopFilter(true); });
   load();
 })();
 </script>
