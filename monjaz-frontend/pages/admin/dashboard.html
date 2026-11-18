@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=21">
+<link rel="stylesheet" href="../../assets/css/style.css?v=22">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -40,11 +40,11 @@
 <div class="modal-body" id="providerDataBody"><div class="text-center"><div class="spinner-border text-primary"></div></div></div>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=21"></script>
-<script src="../../assets/js/api.js?v=21"></script>
-<script src="../../assets/js/auth.js?v=21"></script>
+<script src="../../assets/js/config.js?v=22"></script>
+<script src="../../assets/js/api.js?v=22"></script>
+<script src="../../assets/js/auth.js?v=22"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=21"></script>
+<script src="../../assets/js/realtime.js?v=22"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
@@ -142,7 +142,16 @@
             (x.paymentStatus === "awaiting_confirm" ? '<button class="btn btn-sm btn-primary" onclick="payConfirm(\'' + x._id + "')\">تأكيد الحجز ✓</button>" : "") +
             (x.paymentStatus === "held" ? '<button class="btn btn-sm btn-success" onclick="payRelease(\'' + x._id + "')\">تحويل للفني</button>" : "") +
             '<button class="btn btn-sm btn-outline-danger" onclick="payRefund(\'' + x._id + "')\">استرداد</button></div></div>";
-        }).join("") : '<div class="alert alert-success">لا توجد مدفوعات معلقة.</div>');
+        }).join("") : '<div class="alert alert-success">لا توجد مدفوعات معلقة.</div>') +
+        (function () {
+          const fees = all.filter(function (x) { return Number(x.cancelFee) > 0; });
+          const total = fees.reduce(function (s, x) { return s + Number(x.cancelFee || 0); }, 0);
+          return '<h5 class="fw-bold mb-3 mt-4">💰 رسوم الإلغاء المحصّلة للمنصة (' + total + ' ج.م)</h5>' +
+            (fees.length ? fees.map(function (x) {
+              return '<div class="monjaz-card mb-2 d-flex justify-content-between flex-wrap gap-2"><div><b>' + esc(Mnjz.shortId(x)) + '</b> • الطلب: ' + esc(x.status) +
+                '<div class="small">رسم الإلغاء: <b class="text-success">' + esc(x.cancelFee) + ' ج.م</b> (إيراد المنصة) • صافي رد العميل: <b>' + esc(x.refundAmount || 0) + ' ج.م</b> • تعويض الفني: ' + esc(x.providerCompensation || 0) + ' ج.م</div></div></div>';
+            }).join("") : '<div class="alert alert-light border">لا توجد رسوم إلغاء محصّلة بعد.</div>');
+        })();
       } else if (tab === "ledger") {
         const led = (await ApiService.adminGetLedger({ limit: 50 })).data;
         const arr = led.entries || [];
@@ -210,7 +219,7 @@
           '<div class="monjaz-card mb-3"><div class="row g-2 align-items-center">' +
             '<div class="col-md-3"><input id="copCode" class="form-control" dir="ltr" placeholder="الكود (EXAMPLE10)" maxlength="32" style="text-transform:uppercase"></div>' +
             '<div class="col-md-2"><select id="copType" class="form-select"><option value="percent">نسبة %</option><option value="flat">مبلغ ثابت ج</option></select></div>' +
-            '<div class="col-md-2"><input id="copValue" type="number" min="1" max="10" class="form-control" placeholder="القيمة (حد أقصى 10%)"></div>' +
+            '<div class="col-md-2"><input id="copValue" type="number" min="1" max="100" class="form-control" placeholder="القيمة (1-100% أو مبلغ)"></div>' +
             '<div class="col-md-2"><input id="copMax" type="number" min="0" class="form-control" placeholder="أقصى استخدام (0=مفتوح)"></div>' +
             '<div class="col-md-2"><input id="copExp" type="date" class="form-control" title="تاريخ الانتهاء (اختياري)"></div>' +
             '<div class="col-md-2"><label class="form-check small"><input class="form-check-input" type="checkbox" id="copSubs"> حصري للمشتركين</label></div>' +
@@ -450,7 +459,7 @@
     const expiresRaw = document.getElementById("copExp").value;
     if (!code) return toast("اكتب كود الكوبون", "error");
     if (!Number.isFinite(value) || value <= 0) return toast("قيمة الخصم يجب أن تكون أكبر من صفر", "error");
-    if (type === "percent" && value > 10) return toast("الحد الأقصى للخصم 10% فقط", "error");
+    if (type === "percent" && value > 100) return toast("النسبة لا تتجاوز 100% (خصم كامل)", "error");
     const subscriberOnly = document.getElementById("copSubs") ? document.getElementById("copSubs").checked : false;
     try {
       await ApiService.adminCreateCoupon({ code, type, value, maxUses, expiresAt: expiresRaw || undefined, appliesTo: "inspectionFee", subscriberOnly });

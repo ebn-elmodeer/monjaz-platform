@@ -12,16 +12,14 @@ const validateCoupon = async (code, subscriber = false) => {
   return c;
 };
 
-// أقصى خصم مسموح = 10% من المبلغ (حتى لو الكوبون القديم بقيمة أكبر)
-const MAX_DISCOUNT_PERCENT = 10;
-
+// السقف مفتوح — الأدمن يحدد قيمة الكوبون بحرية (لحد 100% = مجاني)
+// أقصى خصم عملي هو المبلغ نفسه عشان ما يطلش سالب
 const calcDiscount = (coupon, amount) => {
   const a = Math.max(0, Number(amount) || 0);
-  const cap = Math.round((a * MAX_DISCOUNT_PERCENT) / 100);
   const raw = coupon.type === 'percent'
     ? Math.round((a * Number(coupon.value || 0)) / 100)
     : Math.max(0, Number(coupon.value) || 0);
-  return Math.min(cap, a, raw);
+  return Math.min(a, raw);
 };
 
 // تطبيق الكوبون على رسوم الكشف — يعيد المبلغ بعد الخصم
@@ -52,7 +50,7 @@ const createCoupon = async ({ code, type, value, maxUses, expiresAt, appliesTo, 
   if (!['percent', 'flat'].includes(type)) throw new Error('نوع الخصم يجب أن يكون percent (نسبة) أو flat (مبلغ ثابت)');
   const v = Number(value);
   if (!Number.isFinite(v) || v <= 0) throw new Error('قيمة الخصم يجب أن تكون أكبر من صفر');
-  if (type === 'percent' && v > MAX_DISCOUNT_PERCENT) throw new Error('الخصم لا يمكن أن يتجاوز 10% من رسوم الكشف');
+  if (type === 'percent' && v > 100) throw new Error('النسبة لا يمكن أن تتجاوز 100% (خصم كامل)');
   const exists = await Coupon.findOne({ code: clean });
   if (exists) throw new Error('هذا الكوبون موجود بالفعل');
   // لا يوجد نظام خصم على سعر الشغل — نمنع إنشاؤه بدل ما يتعمل ويبقى غير صالح عند الاستخدام
@@ -91,6 +89,5 @@ module.exports = {
   incrementUsage,
   createCoupon,
   listCoupons,
-  toggleCoupon,
-  MAX_DISCOUNT_PERCENT
+  toggleCoupon
 };

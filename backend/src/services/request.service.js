@@ -595,14 +595,18 @@ const cancelRequest = async (requestId, customerId, reason) => {
       request.paymentStatus = 'refunded';
     }
     request.cancelFee = 0;
+    request.refundAmount = Number(request.agreedPrice) || 0; // رد كامل
     request.providerCompensation = 0;
   } else {
     // اتحرك: الكشف يُفرج للفني كاملًا (نفس مسار releaseInspectionPayment) — والـ 10ج للمنصة من مبلغ الشغل المحجوز (لو موجود)
     if (['held', 'awaiting_confirm'].includes(request.paymentStatus)) {
       request.paymentStatus = 'refunded';
       request.cancelFee = subscriberCancel ? 0 : LATE_CANCEL_FEE;
+      // رسوم الإلغاء تُخصم فعليًا من المبلغ المحجوز — الباقي فقط هو اللي يرجع للعميل
+      request.refundAmount = Math.max(0, (Number(request.agreedPrice) || 0) - request.cancelFee);
     } else {
       request.cancelFee = 0; // مفيش مبلغ شغل محجوز يُخصم منه — الرسم ساقط
+      request.refundAmount = 0;
     }
     if (request.inspectionPaymentStatus === 'held') {
       // حالة 'released' تحوّل رسوم الكشف كاملة للفني — سجّل المبلغ المُحوّل فعليًا
@@ -628,7 +632,7 @@ const cancelRequest = async (requestId, customerId, reason) => {
     type: 'REQUEST_CANCELLED',
     title: 'تم إلغاء الطلب',
     message: request.cancelFee > 0 || request.providerCompensation > 0
-      ? `الفني كان اتحرك فعلًا — استلم رسوم الكشف كاملة (${request.providerCompensation} ج.م) تعويض مشوار، وخُصم رسم رمزي ${request.cancelFee} ج.م للمنصة من مبلغ الشغل المسترد، والباقي راجع لك.`
+      ? `الفني كان اتحرك فعلًا — استلم رسوم الكشف كاملة (${request.providerCompensation} ج.م) تعويض مشوار، وخُصم رسم الإلغاء ${request.cancelFee} ج.م للمنصة، وسيُرد لك ${request.refundAmount} ج.م من مبلغ الشغل.`
       : 'إلغاء مجاني (الفني لسه متحركش) — كل المبالغ المحجوزة راجعة لك كاملة.',
     relatedRequestId: request._id
   });
@@ -1030,10 +1034,17 @@ const refundPayment = async (requestId) => {
   if (!['held', 'awaiting_confirm'].includes(request.paymentStatus)) throw new Error('لا يوجد مبلغ قابل للاسترداد');
   if (!['CANCELLED', 'REJECTED'].includes(request.status)) throw new Error('الاسترداد للطلبات الملغاة أو المرفوضة فقط');
   request.paymentStatus = 'refunded';
+  // لو فيه رسوم إلغاء متسجلة، العميل يستلم الصافي بس والفرق إيراد للمنصة
+  const refund = request.cancelFee > 0 && request.refundAmount > 0
+    ? request.refundAmount
+    : (Number(request.agreedPrice) || 0);
+  request.refundAmount = refund;
   await request.save();
   await Notification.create({
     userId: request.customerId, type: 'PAYMENT_REFUNDED', title: 'تم استرداد المبلغ',
-    message: 'تمت إعادة المبلغ المحجوز لمحفظتك.',
+    message: request.cancelFee > 0
+      ? `تم استرداد ${refund} ج.م لمحفظتك بعد خصم رسم الإلغاء ${request.cancelFee} ج.م.`
+      : `تمت إعادة المبلغ المحجوز (${refund} ج.م) لمحفظتك.`,
     relatedRequestId: request._id
   });
   return request;

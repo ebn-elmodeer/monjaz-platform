@@ -152,7 +152,7 @@ function dummyReceipt(name) {
   r2 = await requestService.completeWithProof(r2._id, P, [dummyReceipt('proof')], 'تم الإصلاح والتجربة');
   await requestService.confirmReceipt(r2._id, C);
 
-  // كوبون الديمو: خصم 10% كحد أقصى على رسوم الكشف
+  // كوبون الديمو: 10% على رسوم الكشف (السقف مفتوح — الأدمن يحدد أي قيمة)
   await Coupon.updateOne(
     { code: 'JOO10' },
     { $set: { code: 'JOO10', type: 'percent', value: 10, appliesTo: 'inspectionFee', isActive: true, maxUses: 0, subscriberOnly: false } },
