@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=26">
+<link rel="stylesheet" href="../../assets/css/style.css?v=27">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -19,6 +19,10 @@
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 <div><h4 class="fw-bold m-0" id="resTitle" data-i18n="pv_h">الفنيون المعتمدون</h4><p class="text-muted small mb-0" id="resCount"></p></div>
 <span class="verified-pill"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="pv_note">كل المعروضين موثّقون بالبطاقة</span></span></div>
+<div class="btn-group mb-3" role="group" aria-label="نوع مقدم الخدمة">
+<button type="button" class="btn btn-primary btn-sm active" id="modeIndividual"><i class="fa-solid fa-user"></i> أفراد</button>
+<button type="button" class="btn btn-outline-primary btn-sm" id="modeCompanies"><i class="fa-solid fa-building"></i> شركات</button>
+</div>
 <div class="row g-4">
 <div class="col-md-3"><div class="monjaz-card sticky-book">
 <h5 class="fw-bold border-bottom pb-2" data-i18n="pv_filter">تصفية النتائج</h5>
@@ -42,15 +46,35 @@
 <div id="empty" class="alert alert-warning text-center d-none" data-i18n="pv_empty">لم نجد مقدمي خدمة مناسبين حاليًا — جرّب تعديل البحث.</div>
 <div id="err" class="alert alert-danger text-center d-none"></div>
 </div></div></div>
-<script src="../../assets/js/config.js?v=26"></script>
-<script src="../../assets/js/api.js?v=26"></script>
-<script src="../../assets/js/auth.js?v=26"></script>
-<script src="../../assets/js/compare.js?v=26"></script>
+<!-- نافذة طلب تواصل مع شركة -->
+<div class="modal fade" id="leadModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title fw-bold"><i class="fa-solid fa-paper-plane text-primary"></i> طلب تواصل مع الشركة</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body">
+<div id="leadFormWrap">
+<p id="leadTarget" class="small text-muted mb-3"></p>
+<form id="leadForm">
+<div class="mb-3"><label class="form-label small fw-bold">الخدمة المطلوبة</label><select id="leadService" class="form-select"><option value="">— اختر الخدمة —</option></select></div>
+<div class="mb-3"><label class="form-label small fw-bold">تفاصيل الطلب</label><textarea id="leadDetails" class="form-control" rows="4" placeholder="وضّح المطلوب والموقع بالتقريب..."></textarea><div class="form-text small text-muted">الحد الأدنى 10 أحرف.</div></div>
+<div id="leadErr" class="alert alert-danger py-2 small d-none"></div>
+<button type="submit" id="leadSubmit" class="btn btn-primary w-100">إرسال الطلب ✓</button>
+</form></div>
+<div id="leadDone" class="d-none"><div class="alert alert-success mb-2">تم إرسال طلب التواصل للإدارة — هتواصل معاك الشركة قريبًا</div><button type="button" class="btn btn-outline-primary w-100" data-bs-dismiss="modal">تمام</button></div>
+</div></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/config.js?v=27"></script>
+<script src="../../assets/js/api.js?v=27"></script>
+<script src="../../assets/js/auth.js?v=27"></script>
+<script src="../../assets/js/compare.js?v=27"></script>
 <script>
 (function(){
   var params = new URLSearchParams(location.search);
+  var mode = "individuals", allServices = [], currentCompanyId = null;
   document.getElementById("compareCount").innerText = CompareManager.getSelectedProviders().length;
   ApiService.getServices().then(function (r) {
+    allServices = r.data || [];
+    document.getElementById("leadService").innerHTML = '<option value="">— اختر الخدمة —</option>' + allServices.map(function (s) {
+      return '<option value="' + esc(s._id) + '">' + esc(Mnjz.svcName(s)) + "</option>";
+    }).join("");
     document.getElementById("fService").innerHTML = '<option value="">' + t("pv_all") + '</option>' + (r.data || []).map(function (s) {
       return '<option value="' + esc(s._id) + '"' + (params.get("serviceId") === s._id ? " selected" : "") + ">" + esc(Mnjz.svcName(s)) + "</option>";
     }).join("");
@@ -94,6 +118,49 @@
     }).catch(function () {});
   } catch (e) {}
   document.getElementById("apply").addEventListener("click", load);
+  function setMode(m) {
+    mode = m;
+    var ind = document.getElementById("modeIndividual"), com = document.getElementById("modeCompanies");
+    if (m === "companies") {
+      com.className = "btn btn-primary btn-sm active";
+      ind.className = "btn btn-outline-primary btn-sm";
+      document.getElementById("resTitle").innerText = "الشركات المعتمدة 🏢";
+      document.getElementById("resCount").innerText = "دليل شركائنا — اطلب تواصل مباشر مع الشركة";
+    } else {
+      ind.className = "btn btn-primary btn-sm active";
+      com.className = "btn btn-outline-primary btn-sm";
+      document.getElementById("resTitle").innerText = t("pv_h");
+      document.getElementById("resCount").innerText = "";
+    }
+    load();
+  }
+  document.getElementById("modeIndividual").addEventListener("click", function () { setMode("individuals"); });
+  document.getElementById("modeCompanies").addEventListener("click", function () { setMode("companies"); });
+  function openLeadModal(id, name) {
+    currentCompanyId = id;
+    document.getElementById("leadTarget").innerHTML = "الشركة: <b>" + esc(name || "") + "</b> — هيتواصل معاك فريق الإدارة لتأكيد الطلب.";
+    document.getElementById("leadFormWrap").classList.remove("d-none");
+    document.getElementById("leadDone").classList.add("d-none");
+    document.getElementById("leadErr").classList.add("d-none");
+    document.getElementById("leadService").value = "";
+    document.getElementById("leadDetails").value = "";
+    new bootstrap.Modal(document.getElementById("leadModal")).show();
+  }
+  document.getElementById("leadForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var serviceId = document.getElementById("leadService").value, details = document.getElementById("leadDetails").value.trim(), errBox = document.getElementById("leadErr");
+    if (!serviceId) { errBox.textContent = "اختر الخدمة المطلوبة أولًا."; errBox.classList.remove("d-none"); return; }
+    if (details.length < 10) { errBox.textContent = "اكتب تفاصيل الطلب بـ 10 أحرف على الأقل."; errBox.classList.remove("d-none"); return; }
+    errBox.classList.add("d-none");
+    var btn = document.getElementById("leadSubmit");
+    setLoading(btn, true, "جاري الإرسال...");
+    try {
+      await ApiService.createCompanyLead(currentCompanyId, serviceId, details);
+      document.getElementById("leadFormWrap").classList.add("d-none");
+      document.getElementById("leadDone").classList.remove("d-none");
+    } catch (err) { errBox.textContent = err.message; errBox.classList.remove("d-none"); }
+    finally { setLoading(btn, false); }
+  });
   async function load() {
     var loader = document.getElementById("loader"), list = document.getElementById("list"),
         empty = document.getElementById("empty"), err = document.getElementById("err");
@@ -102,6 +169,35 @@
       var q = { serviceId: document.getElementById("fService").value, availability: document.getElementById("fAvail").value, search: document.getElementById("fSearch").value.trim(), minRating: document.getElementById("fRating").value, sort: document.getElementById("fSort").value, limit: 24, governorate: document.getElementById("fGov").value, area: document.getElementById("fArea").value };
       var eliteBox = document.getElementById("fElite");
       if (eliteBox && eliteBox.checked) q.elite = true;
+      if (mode === "companies") {
+        var cr = await ApiService.getCompanies({ serviceId: q.serviceId, area: q.area, search: q.search, limit: 24 });
+        var carr = cr.data.companies || [];
+        document.getElementById("resCount").innerText = carr.length + " شركة متاحة — اطلب تواصل مباشر";
+        if (!carr.length) { empty.innerText = "لا توجد شركات مطابقة — جرّب تعديل البحث."; empty.classList.remove("d-none"); return; }
+        list.innerHTML = carr.map(function (c) {
+          var cid = c.id || c._id;
+          var avatar = c.logo
+            ? '<img src="' + esc(Mnjz.imgUrl(c.logo)) + '" class="rounded" width="48" height="48" style="object-fit:cover" alt="">'
+            : '<span class="avatar-initial bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width:48px;height:48px;border-radius:12px">' + esc((c.name || "ش").charAt(0)) + "</span>";
+          return '<div class="col-md-6"><div class="monjaz-card hoverable h-100 d-flex flex-column justify-content-between">' +
+          '<div><div class="d-flex gap-2 align-items-center mb-2">' + avatar +
+          '<div><h5 class="fw-bold m-0">' + esc(c.name) + '</h5>' +
+          (c.isVerified ? '<span class="verified-pill">موثّقة ✓</span>' : "") + "</div></div>" +
+          '<div class="mb-1">' + ((c.serviceIds || []).map(function (s) { return '<span class="chip-toggle" style="cursor:default">' + esc(typeof s === "object" ? Mnjz.svcName(s) : s) + "</span>"; })).join(" ") + "</div>" +
+          '<div class="small text-muted mb-2"><i class="fa-solid fa-location-dot"></i> ' + (c.serviceAreas || []).map(esc).join("، ") + "</div>" +
+          '<div class="small text-muted mb-3">' + esc(c.description || "") + "</div></div>" +
+          '<div class="d-flex gap-2"><button class="btn btn-primary btn-sm flex-fill" data-lead=\'' + esc(JSON.stringify({ id: cid, name: c.name })) + "'>اطلب تواصل 📨</button>" +
+          '<a href="companies.html" class="btn btn-outline-primary btn-sm">دليل الشركات</a></div></div></div>";
+        }).join("");
+        list.querySelectorAll("[data-lead]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var d = JSON.parse(b.getAttribute("data-lead"));
+            openLeadModal(d.id, d.name);
+          });
+        });
+        list.classList.remove("d-none");
+        return;
+      }
       var r = await ApiService.searchProviders(q);
       var arr = r.data.providers || [];
       document.getElementById("resCount").innerText = arr.length + " " + t("pv_count");

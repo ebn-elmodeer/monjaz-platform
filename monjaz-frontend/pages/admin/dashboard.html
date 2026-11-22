@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=26">
+<link rel="stylesheet" href="../../assets/css/style.css?v=27">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -42,17 +42,18 @@
 <div class="modal-body" id="providerDataBody"><div class="text-center"><div class="spinner-border text-primary"></div></div></div>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=26"></script>
-<script src="../../assets/js/api.js?v=26"></script>
-<script src="../../assets/js/auth.js?v=26"></script>
+<script src="../../assets/js/config.js?v=27"></script>
+<script src="../../assets/js/api.js?v=27"></script>
+<script src="../../assets/js/auth.js?v=27"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=26"></script>
+<script src="../../assets/js/realtime.js?v=27"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
   AuthManager.requireAuth(["admin"]);
   let tab = "stats";
   let companyEditId = null; // وضع تعديل الشركة — يملأ نموذج الإضافة بدل إنشاء شركة جديدة
+  let companyLogoData = null; // لوجو الشركة كـ data URI (يُحفظ في قاعدة البيانات)
   let leadStatus = "pending"; // فلتر طلبات تواصل الشركات — «جديد» هو الافتراضي
   let liveMap = null; // خريطة الميدانية الحية — تُتلف عند كل إعادة رسم لتجنب تكرار التهيئة
   document.querySelectorAll("[data-t]").forEach(a => a.addEventListener("click", function (e) {
@@ -280,6 +281,7 @@
         c.innerHTML = '<h5 class="fw-bold mb-3">🏢 الشركات والشركاء (' + arr.length + ')</h5>' +
           '<div class="monjaz-card mb-3"><h6 class="fw-bold" id="companyFormTitle">+ إضافة شركة</h6><div class="row g-2">' +
             '<div class="col-md-3"><input id="coName" class="form-control form-control-sm" placeholder="اسم الشركة *"></div>' +
+            '<div class="col-md-3"><label class="form-label small fw-bold mb-0">لوجو الشركة</label><input id="coLogo" type="file" accept="image/*" class="form-control form-control-sm"><div id="coLogoPrev" class="mt-1"></div></div>' +
             '<div class="col-md-3"><input id="coPhone" class="form-control form-control-sm" dir="ltr" placeholder="الهاتف"></div>' +
             '<div class="col-md-3"><input id="coWhatsapp" class="form-control form-control-sm" dir="ltr" placeholder="واتساب (اختياري)"></div>' +
             '<div class="col-md-3"><select id="coMethod" class="form-select form-select-sm"><option value="whatsapp">واتساب</option><option value="phone">هاتف</option><option value="other">أخرى</option></select></div>' +
@@ -311,6 +313,17 @@
               '<button class="btn btn-sm btn-outline-danger" onclick="companyDelete(\'' + esc(cid) + '\')">حذف 🗑️</button>' +
               '</div></div>';
           }).join("") : '<div class="alert alert-light border text-center">لا توجد شركات مضافة بعد.</div>');
+        const logoIn = document.getElementById("coLogo");
+        if (logoIn) logoIn.addEventListener("change", function () {
+          const f = this.files && this.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = function () {
+            companyLogoData = String(reader.result);
+            document.getElementById("coLogoPrev").innerHTML = '<img src="' + companyLogoData + '" width="48" height="48" style="object-fit:cover;border-radius:8px">';
+          };
+          reader.readAsDataURL(f);
+        });
       } else if (tab === "companyLeads") {
         const ldata = (await ApiService.adminGetCompanyLeads(leadStatus === "all" ? "" : leadStatus)).data || {};
         const arr = ldata.leads || [];
@@ -582,7 +595,7 @@
   };
   /* ---------- الشركات وطلبات تواصلها ---------- */
   window.companyLeadFilter = function (v) { leadStatus = v; load(); };
-  window.companyCancelEdit = function () { companyEditId = null; load(); };
+  window.companyCancelEdit = function () { companyEditId = null; companyLogoData = null; load(); };
   window.companySave = async function () {
     const name = document.getElementById("coName").value.trim();
     if (!name) { toast("اكتب اسم الشركة أولًا", "error"); return; }
@@ -600,6 +613,7 @@
       commercialRegistration: document.getElementById("coReg").value.trim(),
       isActive: document.getElementById("coActive").checked
     };
+    if (companyLogoData) data.logo = companyLogoData;
     try {
       if (companyEditId) { await ApiService.adminUpdateCompany(companyEditId, data); toast("تم حفظ تعديلات الشركة ✓"); }
       else { await ApiService.adminCreateCompany(data); toast("تمت إضافة الشركة ✓"); }
@@ -623,6 +637,8 @@
       document.getElementById("coReg").value = co.commercialRegistration || "";
       document.getElementById("coDesc").value = co.description || "";
       document.getElementById("coActive").checked = co.isActive !== false;
+      companyLogoData = co.logo || null;
+      document.getElementById("coLogoPrev").innerHTML = co.logo ? '<img src="' + esc(Mnjz.imgUrl(co.logo)) + '" width="48" height="48" style="object-fit:cover;border-radius:8px">' : "";
       const selected = (co.serviceIds || []).map(function (s) { return String((s && (s._id || s.id)) || s); });
       document.querySelectorAll(".coSvc").forEach(function (c) { c.checked = selected.indexOf(c.value) >= 0; });
       document.getElementById("coName").scrollIntoView({ behavior: "smooth", block: "center" });
