@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=28">
+<link rel="stylesheet" href="../../assets/css/style.css?v=29">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -19,10 +19,11 @@
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 <div><h4 class="fw-bold m-0" id="resTitle" data-i18n="pv_h">الفنيون المعتمدون</h4><p class="text-muted small mb-0" id="resCount"></p></div>
 <span class="verified-pill"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="pv_note">كل المعروضين موثّقون بالبطاقة</span></span></div>
-<div class="btn-group mb-3" role="group" aria-label="نوع مقدم الخدمة">
-<button type="button" class="btn btn-primary btn-sm active" id="modeIndividual"><i class="fa-solid fa-user"></i> أفراد</button>
-<button type="button" class="btn btn-outline-primary btn-sm" id="modeCompanies"><i class="fa-solid fa-building"></i> شركات</button>
-</div>
+<div class="d-flex justify-content-center mb-4">
+<div class="btn-group shadow-sm" role="group" aria-label="نوع مقدم الخدمة">
+<button type="button" class="btn btn-primary px-4 fw-bold active" id="modeIndividual"><i class="fa-solid fa-user"></i> أفراد</button>
+<button type="button" class="btn btn-outline-primary px-4 fw-bold" id="modeCompanies"><i class="fa-solid fa-building"></i> شركات</button>
+</div></div>
 <div class="row g-4">
 <div class="col-md-3"><div class="monjaz-card sticky-book">
 <h5 class="fw-bold border-bottom pb-2" data-i18n="pv_filter">تصفية النتائج</h5>
@@ -61,10 +62,10 @@
 <div id="leadDone" class="d-none"><div class="alert alert-success mb-2">تم إرسال طلب التواصل للإدارة — هتواصل معاك الشركة قريبًا</div><button type="button" class="btn btn-outline-primary w-100" data-bs-dismiss="modal">تمام</button></div>
 </div></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=28"></script>
-<script src="../../assets/js/api.js?v=28"></script>
-<script src="../../assets/js/auth.js?v=28"></script>
-<script src="../../assets/js/compare.js?v=28"></script>
+<script src="../../assets/js/config.js?v=29"></script>
+<script src="../../assets/js/api.js?v=29"></script>
+<script src="../../assets/js/auth.js?v=29"></script>
+<script src="../../assets/js/compare.js?v=29"></script>
 <script>
 (function(){
   var params = new URLSearchParams(location.search);
@@ -122,13 +123,13 @@
     mode = m;
     var ind = document.getElementById("modeIndividual"), com = document.getElementById("modeCompanies");
     if (m === "companies") {
-      com.className = "btn btn-primary btn-sm active";
-      ind.className = "btn btn-outline-primary btn-sm";
+      com.className = "btn btn-primary px-4 fw-bold active";
+      ind.className = "btn btn-outline-primary px-4 fw-bold";
       document.getElementById("resTitle").innerText = "الشركات المعتمدة 🏢";
       document.getElementById("resCount").innerText = "دليل شركائنا — اطلب تواصل مباشر مع الشركة";
     } else {
-      ind.className = "btn btn-primary btn-sm active";
-      com.className = "btn btn-outline-primary btn-sm";
+      ind.className = "btn btn-primary px-4 fw-bold active";
+      com.className = "btn btn-outline-primary px-4 fw-bold";
       document.getElementById("resTitle").innerText = t("pv_h");
       document.getElementById("resCount").innerText = "";
     }
