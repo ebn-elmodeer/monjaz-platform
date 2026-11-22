@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=24">
+<link rel="stylesheet" href="../../assets/css/style.css?v=25">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -14,6 +14,7 @@
 <div class="d-flex gap-2 align-items-center">
 <a href="request-history.html" class="btn btn-sm btn-outline-primary" data-i18n="nav_requests">طلباتي</a>
 <a href="providers.html" class="btn btn-sm btn-outline-primary" data-i18n="hm_techs">الفنيون</a>
+<a href="companies.html" class="btn btn-sm btn-outline-primary">الشركات 🏢</a>
 <a href="../notifications.html" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-bell"></i></a>
 <a href="profile.html" class="btn btn-sm btn-outline-primary d-flex align-items-center gap-2" style="white-space:nowrap"><span id="navAvatar" class="d-inline-flex"></span><span id="uName" class="fw-bold"></span></a>
 <button class="btn btn-sm btn-outline-danger" data-logout="../../index.html" data-i18n="nav_logout">خروج</button>
@@ -39,11 +40,17 @@
 <div class="col-6 col-md-4"><a href="../chat.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-comments text-primary fs-4"></i><b class="d-block mt-1" data-i18n="hm_chats">محادثاتي</b></div></a></div>
 <div class="col-6 col-md-4"><a href="../notifications.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-bell text-primary fs-4"></i><b class="d-block mt-1" data-i18n="hm_notifs">التنبيهات</b></div></a></div>
 <div class="col-6 col-md-4"><a href="compare.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-code-compare text-primary fs-4"></i><b class="d-block mt-1" data-i18n="hm_compare">قارن الفنيين</b></div></a></div>
+<div class="col-6 col-md-4"><a href="companies.html" class="text-decoration-none text-body"><div class="monjaz-card hoverable text-center"><i class="fa-solid fa-building text-primary fs-4"></i><b class="d-block mt-1">شركات الصيانة 🏢</b></div></a></div>
 </div>
 <h5 class="section-title" data-i18n="hm_cats">تصنيفات الصيانة</h5>
 <div id="grid" class="row g-3 mb-4"><div class="text-center"><div class="spinner-border text-primary"></div></div></div>
 <h5 class="section-title"><span data-i18n="hm_near">الفنيون المتاحون بالقرب منك</span> <span class="verified-pill" data-i18n="hm_trusted">موثوقون وموثّقون</span></h5>
 <div id="nearby" class="row g-3 mb-4"></div>
+<h5 class="section-title"><a href="companies.html" class="text-decoration-none text-reset">شركات الصيانة المعتمدة 🏢</a> <span class="verified-pill">شركاء موثوقون</span></h5>
+<div class="monjaz-card mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+<div class="small text-muted mb-0">دليل شركات الصيانة — اطلب تواصل مع الشركة المناسبة لمشروعك من خلال مُنجَز.</div>
+<a href="companies.html" class="btn btn-primary btn-sm">تصفح الشركات ←</a>
+</div>
 <div class="row g-3 mb-4">
 <div class="col-md-4"><div class="monjaz-card text-center h-100"><i class="fa-solid fa-id-card-clip text-primary fs-3"></i><b class="d-block mt-2" data-i18n="hm_badge">بطاقة قومية موثقة</b><p class="small text-muted mb-0" data-i18n="hm_badge_d">كل فني خضع لتوثيق البطاقة ومراجعة إدارية</p></div></div>
 <div class="col-md-4"><div class="monjaz-card text-center h-100"><i class="fa-solid fa-star text-primary fs-3"></i><b class="d-block mt-2" data-i18n="hm_real">تقييمات حقيقية</b><p class="small text-muted mb-0" data-i18n="hm_real_d">من عملاء نفذوا الخدمة فعلًا</p></div></div>
@@ -51,11 +58,11 @@
 </div>
 <div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary fs-3"></i><b class="d-block mt-1" data-i18n="hm_help">تحتاج مساعدة؟</b><p class="text-muted small mb-2" data-i18n="hm_help_d">فريق الدعم متاح على مدار الساعة — كلمنا واتساب</p><a id="waHome" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span data-i18n="hm_wa">واتساب الدعم</span></a></div>
 </div>
-<script src="../../assets/js/config.js?v=24"></script>
-<script src="../../assets/js/api.js?v=24"></script>
-<script src="../../assets/js/auth.js?v=24"></script>
+<script src="../../assets/js/config.js?v=25"></script>
+<script src="../../assets/js/api.js?v=25"></script>
+<script src="../../assets/js/auth.js?v=25"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=24"></script>
+<script src="../../assets/js/realtime.js?v=25"></script>
 <script>
 (function () {
   var u = AuthManager.requireAuth(["customer"]);

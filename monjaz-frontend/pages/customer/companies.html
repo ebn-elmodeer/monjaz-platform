@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شركات الصيانة — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css?v=25">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<div class="d-flex gap-2 align-items-center">
+<a href="companies.html" class="btn btn-sm btn-primary"><i class="fa-solid fa-building"></i> شركات الصيانة</a>
+<a href="company-leads.html" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-paper-plane"></i> طلبات تواصلي</a>
+<a href="home.html" class="btn btn-sm btn-outline-secondary">الرئيسية</a>
+</div></div></nav>
+<div class="container py-4">
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="home.html">الرئيسية</a></li><li class="breadcrumb-item active">شركات الصيانة</li></ol></nav>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+<div><h4 class="fw-bold m-0">شركات الصيانة المعتمدة 🏢</h4><p class="text-muted small mb-0">دليل شركائنا — اختر الشركة المناسبة واطلب تواصل مباشر معها.</p></div>
+<span class="verified-pill"><i class="fa-solid fa-shield-halved"></i> شركاء موثّقون من مُنجَز</span></div>
+
+<div class="monjaz-card mb-3"><div class="row g-2 align-items-end">
+<div class="col-md-5"><label class="form-label small fw-bold mb-1">بحث</label><input id="fSearch" class="form-control" placeholder="اسم الشركة أو كلمة في الوصف..."></div>
+<div class="col-md-3"><label class="form-label small fw-bold mb-1">الخدمة</label><select id="fService" class="form-select"><option value="">كل الخدمات</option></select></div>
+<div class="col-md-2"><label class="form-label small fw-bold mb-1">المنطقة</label><input id="fArea" class="form-control" placeholder="المنطقة / الحي"></div>
+<div class="col-md-2"><button id="apply" class="btn btn-primary w-100"><i class="fa-solid fa-magnifying-glass"></i> تصفية</button></div>
+</div></div>
+
+<div id="loader"><div class="row g-3"><div class="col-md-6"><div class="skeleton skeleton-card d-flex gap-2 align-items-center"><div class="skeleton skeleton-avatar"></div><div class="flex-grow-1"><div class="skeleton skeleton-line" style="width:70%"></div><div class="skeleton skeleton-line" style="width:45%"></div></div></div></div><div class="col-md-6"><div class="skeleton skeleton-card d-flex gap-2 align-items-center"><div class="skeleton skeleton-avatar"></div><div class="flex-grow-1"><div class="skeleton skeleton-line" style="width:70%"></div><div class="skeleton skeleton-line" style="width:45%"></div></div></div></div></div></div>
+<div id="list" class="row g-3 d-none"></div>
+<div id="pager" class="d-flex justify-content-center align-items-center gap-2 mt-3 d-none"></div>
+<div id="empty" class="alert alert-warning text-center d-none">لا توجد شركات مطابقة حاليًا — جرّب تعديل البحث.</div>
+<div id="err" class="alert alert-danger text-center d-none"></div>
+</div>
+
+<!-- نافذة طلب التواصل -->
+<div class="modal fade" id="leadModal" tabindex="-1" aria-labelledby="leadModalTitle"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title fw-bold" id="leadModalTitle"><i class="fa-solid fa-paper-plane text-primary"></i> طلب تواصل مع الشركة</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
+<div class="modal-body" id="leadModalBody">
+<div id="leadFormWrap">
+<p id="leadTarget" class="small text-muted mb-3"></p>
+<form id="leadForm">
+<div class="mb-3"><label for="leadService" class="form-label small fw-bold">الخدمة المطلوبة</label><select id="leadService" class="form-select"><option value="">— اختر الخدمة —</option></select></div>
+<div class="mb-3"><label for="leadDetails" class="form-label small fw-bold">تفاصيل الطلب</label><textarea id="leadDetails" class="form-control" rows="4" placeholder="وضّح المطلوب والموقع بالتقريب..."></textarea><div class="form-text small text-muted">الحد الأدنى 10 أحرف.</div></div>
+<div id="leadErr" class="alert alert-danger py-2 small d-none"></div>
+<button type="submit" id="leadSubmit" class="btn btn-primary w-100">إرسال الطلب ✓</button>
+</form></div>
+<div id="leadDone" class="d-none"><div class="alert alert-success mb-2">تم إرسال طلب التواصل للإدارة — هتواصل معاك الشركة قريبًا</div><button type="button" class="btn btn-outline-primary w-100" data-bs-dismiss="modal">تمام</button></div>
+</div>
+</div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/config.js?v=25"></script>
+<script src="../../assets/js/api.js?v=25"></script>
+<script src="../../assets/js/auth.js?v=25"></script>
+<script>
+(function () {
+  var curPage = 1, currentCompanyId = "", currentCompanyName = "";
+  var $ = function (id) { return document.getElementById(id); };
+
+  ApiService.getServices().then(function (r) {
+    var opts = (r.data || []).map(function (s) {
+      return '<option value="' + esc(s._id) + '">' + esc(Mnjz.svcName(s)) + "</option>";
+    }).join("");
+    $("fService").innerHTML = '<option value="">كل الخدمات</option>' + opts;
+    $("leadService").innerHTML = '<option value="">— اختر الخدمة —</option>' + opts;
+  }).catch(function () {});
+
+  $("apply").addEventListener("click", function () { curPage = 1; load(); });
+  $("fSearch").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); curPage = 1; load(); } });
+  window.companiesPage = function (n) { curPage = n; load(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+
+  async function load() {
+    var loader = $("loader"), list = $("list"), empty = $("empty"), errBox = $("err"), pager = $("pager");
+    loader.classList.remove("d-none"); list.classList.add("d-none"); empty.classList.add("d-none"); errBox.classList.add("d-none"); pager.classList.add("d-none");
+    try {
+      var r = await ApiService.getCompanies({
+        serviceId: $("fService").value,
+        area: $("fArea").value.trim(),
+        search: $("fSearch").value.trim(),
+        page: curPage,
+        limit: 12
+      });
+      var arr = (r.data && r.data.companies) || [];
+      if (!arr.length) { empty.classList.remove("d-none"); return; }
+      list.innerHTML = arr.map(function (c) {
+        var cid = c.id || c._id || "";
+        var svcs = (c.serviceIds || []).map(function (s) {
+          return '<span class="chip-toggle" style="cursor:default">' + esc(s && s.icon ? s.icon + " " : "") + esc((s && s.name) || s || "") + "</span>";
+        }).join(" ");
+        var areas = (c.serviceAreas || []).map(esc).join("، ");
+        return '<div class="col-md-6"><div class="monjaz-card hoverable h-100 d-flex flex-column justify-content-between">' +
+          '<div><div class="d-flex gap-2 align-items-center mb-2">' + avatarHtml(c.name, c.logo) +
+          '<div class="flex-grow-1"><h5 class="fw-bold m-0">' + esc(c.name) + "</h5>" +
+          '<div class="small text-muted">' + (c.isVerified ? '<span class="verified-pill"><i class="fa-solid fa-shield-halved"></i> موثّقة</span>' : "") +
+          (c.isActive ? "" : ' <span class="badge text-bg-secondary">غير نشطة</span>') + "</div></div></div>" +
+          (svcs ? '<div class="mb-2 d-flex flex-wrap gap-1">' + svcs + "</div>" : "") +
+          '<div class="small text-muted mb-2"><i class="fa-solid fa-location-dot"></i> ' + (areas || "—") + "</div>" +
+          '<p class="small text-muted mb-3">' + esc(c.description || "—") + "</p></div>" +
+          '<div><button class="btn btn-primary btn-sm w-100" data-lead="' + esc(cid) + '" data-name="' + esc(c.name) + '"><i class="fa-solid fa-paper-plane"></i> اطلب تواصل</button></div>' +
+          "</div></div>";
+      }).join("");
+      list.querySelectorAll("[data-lead]").forEach(function (b) {
+        b.addEventListener("click", function () { openLead(b.getAttribute("data-lead"), b.getAttribute("data-name")); });
+      });
+      list.classList.remove("d-none");
+      var pg = (r.data && r.data.pagination) || {};
+      var page = Number(pg.page) || curPage, totalPages = Number(pg.totalPages) || 1;
+      if (totalPages > 1) {
+        pager.innerHTML = '<button class="btn btn-outline-primary btn-sm" onclick="companiesPage(' + (page - 1) + ')"' + (page <= 1 ? " disabled" : "") + '>السابق</button>' +
+          '<span class="small text-muted">صفحة ' + page + " من " + totalPages + "</span>" +
+          '<button class="btn btn-outline-primary btn-sm" onclick="companiesPage(' + (page + 1) + ')"' + (page >= totalPages ? " disabled" : "") + '>التالي</button>';
+        pager.classList.remove("d-none");
+      }
+    } catch (e) { errBox.textContent = "تعذّر تحميل الشركات: " + e.message; errBox.classList.remove("d-none"); }
+    finally { loader.classList.add("d-none"); }
+  }
+
+  function openLead(id, name) {
+    if (!AuthManager.isAuthenticated()) {
+      toast("سجّل الدخول أولًا عشان تطلب تواصل مع الشركة", "info");
+      location.href = "../auth/login.html";
+      return;
+    }
+    currentCompanyId = id; currentCompanyName = name || "";
+    $("leadTarget").innerHTML = "الشركة: <b>" + esc(currentCompanyName) + "</b> — هيتواصل معاك فريق الإدارة لتأكيد الطلب.";
+    $("leadFormWrap").classList.remove("d-none");
+    $("leadDone").classList.add("d-none");
+    $("leadErr").classList.add("d-none");
+    $("leadService").value = "";
+    $("leadDetails").value = "";
+    new bootstrap.Modal($("leadModal")).show();
+  }
+
+  $("leadForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var serviceId = $("leadService").value, details = $("leadDetails").value.trim(), errBox = $("leadErr");
+    if (!serviceId) { errBox.textContent = "اختر الخدمة المطلوبة أولًا."; errBox.classList.remove("d-none"); return; }
+    if (details.length < 10) { errBox.textContent = "اكتب تفاصيل الطلب بـ 10 أحرف على الأقل."; errBox.classList.remove("d-none"); return; }
+    errBox.classList.add("d-none");
+    var btn = $("leadSubmit");
+    setLoading(btn, true, "جاري الإرسال...");
+    try {
+      await ApiService.createCompanyLead(currentCompanyId, serviceId, details);
+      $("leadFormWrap").classList.add("d-none");
+      $("leadDone").classList.remove("d-none");
+    } catch (err) { errBox.textContent = err.message; errBox.classList.remove("d-none"); }
+    finally { setLoading(btn, false); }
+  });
+
+  load();
+})();
+</script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F4C3F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مُنجَز"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
+</html>

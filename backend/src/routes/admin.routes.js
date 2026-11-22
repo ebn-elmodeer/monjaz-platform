@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const adminController = require('../controllers/admin.controller');
+const companyController = require('../controllers/company.controller');
 const {
   getUserValidation,
   getProviderValidation,
@@ -73,5 +74,16 @@ router.patch('/disputes/:id/resolve', resolveDisputeValidation, handleValidation
 router.get('/coupons', adminController.listCoupons);
 router.post('/coupons', adminController.createCoupon);
 router.patch('/coupons/:id/toggle', adminController.toggleCoupon);
+
+// الشركات/الشركاء — دليل عام تُدار بياناته من هنا (كل الشركات بما فيها غير النشطة)
+router.get('/companies', companyController.listCompaniesAdmin);
+router.post('/companies', companyController.createCompany);
+router.patch('/companies/:id', companyController.updateCompany);
+router.delete('/companies/:id', companyController.deleteCompany);
+
+// طلبات التواصل مع الشركات — تمرّ على الإدارة قبل الإرسال
+router.get('/company-leads', companyController.listCompanyLeads);
+router.patch('/company-leads/:id/send', companyController.sendLead);
+router.patch('/company-leads/:id/close', companyController.closeLead);
 
 module.exports = router;

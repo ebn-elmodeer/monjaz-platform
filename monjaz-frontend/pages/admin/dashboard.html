@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=24">
+<link rel="stylesheet" href="../../assets/css/style.css?v=25">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -31,6 +31,8 @@
 <a class="sidebar-link" data-t="coupons" href="#"><i class="fa-solid fa-ticket"></i> الكوبونات</a>
 <a class="sidebar-link" data-t="subscriptions" href="#"><i class="fa-solid fa-crown"></i> الاشتراكات</a>
 <a class="sidebar-link" data-t="sitereviews" href="#"><i class="fa-solid fa-star"></i> آراء الموقع</a>
+<a class="sidebar-link" data-t="companies" href="#"><i class="fa-solid fa-building"></i> الشركات والشركاء</a>
+<a class="sidebar-link" data-t="companyLeads" href="#"><i class="fa-solid fa-handshake"></i> طلبات تواصل الشركات</a>
 </div></div>
 <div class="col-md-10"><div id="content"><div class="text-center"><div class="spinner-border text-primary"></div></div></div></div>
 </div></div>
@@ -40,16 +42,18 @@
 <div class="modal-body" id="providerDataBody"><div class="text-center"><div class="spinner-border text-primary"></div></div></div>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=24"></script>
-<script src="../../assets/js/api.js?v=24"></script>
-<script src="../../assets/js/auth.js?v=24"></script>
+<script src="../../assets/js/config.js?v=25"></script>
+<script src="../../assets/js/api.js?v=25"></script>
+<script src="../../assets/js/auth.js?v=25"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=24"></script>
+<script src="../../assets/js/realtime.js?v=25"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
   AuthManager.requireAuth(["admin"]);
   let tab = "stats";
+  let companyEditId = null; // وضع تعديل الشركة — يملأ نموذج الإضافة بدل إنشاء شركة جديدة
+  let leadStatus = "pending"; // فلتر طلبات تواصل الشركات — «جديد» هو الافتراضي
   let liveMap = null; // خريطة الميدانية الحية — تُتلف عند كل إعادة رسم لتجنب تكرار التهيئة
   document.querySelectorAll("[data-t]").forEach(a => a.addEventListener("click", function (e) {
     e.preventDefault();
@@ -269,6 +273,86 @@
                 : '<button class="btn btn-sm btn-outline-success" onclick="siteReviewToggle(\'' + esc(r._id) + '\',true)">إظهار ✓</button>') +
               "</div></div></div>";
           }).join("") : '<div class="alert alert-light border text-center">لا توجد آراء بعد.</div>');
+      } else if (tab === "companies") {
+        const svcs = (await ApiService.getServices()).data || [];
+        const cdata = (await ApiService.adminGetCompanies({ limit: 100 })).data || {};
+        const arr = cdata.companies || [];
+        c.innerHTML = '<h5 class="fw-bold mb-3">🏢 الشركات والشركاء (' + arr.length + ')</h5>' +
+          '<div class="monjaz-card mb-3"><h6 class="fw-bold" id="companyFormTitle">+ إضافة شركة</h6><div class="row g-2">' +
+            '<div class="col-md-3"><input id="coName" class="form-control form-control-sm" placeholder="اسم الشركة *"></div>' +
+            '<div class="col-md-3"><input id="coPhone" class="form-control form-control-sm" dir="ltr" placeholder="الهاتف"></div>' +
+            '<div class="col-md-3"><input id="coWhatsapp" class="form-control form-control-sm" dir="ltr" placeholder="واتساب (اختياري)"></div>' +
+            '<div class="col-md-3"><select id="coMethod" class="form-select form-select-sm"><option value="whatsapp">واتساب</option><option value="phone">هاتف</option><option value="other">أخرى</option></select></div>' +
+            '<div class="col-md-3"><input id="coValue" class="form-control form-control-sm" placeholder="قيمة التواصل (رقم أو رابط)"></div>' +
+            '<div class="col-md-3"><input id="coAreas" class="form-control form-control-sm" placeholder="مناطق الخدمة (بفاصلة)"></div>' +
+            '<div class="col-md-6"><input id="coReg" class="form-control form-control-sm" dir="ltr" placeholder="السجل التجاري (اختياري)"></div>' +
+            '<div class="col-md-12"><div class="small fw-bold mb-1">الخدمات التي تغطيها الشركة</div><div class="d-flex flex-wrap gap-2 mb-2">' +
+              (svcs.map(function (s) { return '<label class="chip-toggle small"><input type="checkbox" class="coSvc" value="' + esc(s._id) + '"> ' + esc(Mnjz.svcName(s)) + '</label>'; }).join("") || '<span class="small text-muted">لا توجد خدمات — أضفها من تبويب الخدمات أولًا.</span>') +
+            '</div></div>' +
+            '<div class="col-md-12"><textarea id="coDesc" class="form-control form-control-sm" rows="2" placeholder="وصف الشركة"></textarea></div>' +
+            '<div class="col-md-2"><label class="form-check small mt-1"><input class="form-check-input" type="checkbox" id="coActive" checked> نشطة</label></div>' +
+            '<div class="col-md-3"><button class="btn btn-primary btn-sm w-100" id="coSaveBtn" onclick="companySave()">+ إضافة الشركة</button></div>' +
+            '<div class="col-md-2"><button class="btn btn-outline-secondary btn-sm w-100 d-none" id="coCancelEdit" onclick="companyCancelEdit()">إلغاء التعديل</button></div>' +
+          '</div></div>' +
+          (arr.length ? arr.map(function (co) {
+            const cid = co.id || co._id || "";
+            const svcText = (co.serviceIds || []).map(function (s) { return esc((s && s.name) || s || ""); }).join("، ") || "—";
+            return '<div class="monjaz-card mb-2 d-flex justify-content-between flex-wrap gap-2"><div style="min-width:260px;flex:1">' +
+              '<div class="d-flex align-items-center gap-2">' + avatarHtml(co.name, co.logo) + '<div><b>' + esc(co.name) + '</b> ' +
+              (co.isVerified ? '<span class="verified-pill">موثّقة ✓</span>' : "") + '</div></div>' +
+              '<div class="small text-muted mt-1">' + esc(co.description || "—") + '</div>' +
+              '<div class="small mt-1">📞 ' + esc(co.phone || "—") + ' • ' + esc(co.contactMethod || "—") + ': <b dir="auto">' + esc(co.contactValue || "—") + '</b>' +
+              (co.commercialRegistration ? ' • سجل: <b dir="ltr">' + esc(co.commercialRegistration) + '</b>' : "") + '</div>' +
+              '<div class="small">المناطق: ' + esc((co.serviceAreas || []).join("، ") || "—") + '<br>الخدمات: ' + svcText + '</div></div>' +
+              '<div class="d-flex gap-2 align-self-center flex-wrap">' +
+              '<span class="badge ' + (co.isActive !== false ? 'text-bg-success' : 'text-bg-secondary') + '">' + (co.isActive !== false ? "نشطة" : "معطلة") + '</span>' +
+              '<button class="btn btn-sm btn-outline-primary" onclick="companyEdit(\'' + esc(cid) + '\')">تعديل</button>' +
+              '<button class="btn btn-sm ' + (co.isActive !== false ? 'btn-outline-secondary' : 'btn-outline-success') + '" onclick="companyToggle(\'' + esc(cid) + '\',' + (co.isActive === false ? 'true' : 'false') + ')">' + (co.isActive !== false ? "تعطيل" : "تفعيل") + '</button>' +
+              '<button class="btn btn-sm btn-outline-danger" onclick="companyDelete(\'' + esc(cid) + '\')">حذف 🗑️</button>' +
+              '</div></div>';
+          }).join("") : '<div class="alert alert-light border text-center">لا توجد شركات مضافة بعد.</div>');
+      } else if (tab === "companyLeads") {
+        const ldata = (await ApiService.adminGetCompanyLeads(leadStatus === "all" ? "" : leadStatus)).data || {};
+        const arr = ldata.leads || [];
+        const badgeAr = function (st) {
+          const s = String(st || "pending").toLowerCase();
+          if (s === "sent") return '<span class="badge text-bg-info">تم الإرسال</span>';
+          if (s === "closed") return '<span class="badge text-bg-secondary">مغلق</span>';
+          return '<span class="badge text-bg-warning">جديد</span>';
+        };
+        c.innerHTML = '<h5 class="fw-bold mb-3">🤝 طلبات تواصل الشركات</h5>' +
+          '<div class="d-flex align-items-center gap-2 mb-3"><label class="small fw-bold mb-0">الحالة:</label>' +
+          '<select class="form-select form-select-sm" style="max-width:220px" onchange="companyLeadFilter(this.value)">' +
+          [["pending", "جديد"], ["sent", "تم الإرسال"], ["closed", "مغلق"], ["all", "كل الحالات"]].map(function (o) {
+            return '<option value="' + o[0] + '"' + (leadStatus === o[0] ? " selected" : "") + '>' + o[1] + '</option>';
+          }).join("") + '</select></div>' +
+          (arr.length ? arr.map(function (x) {
+            const lid = x._id || x.id || "";
+            const st = String(x.status || "pending").toLowerCase();
+            const customer = x.customerName || (x.userId && x.userId.name) || x.customer || x.userName || "عميل";
+            const comp = x.companyId || x.company || {};
+            const waRaw = x.whatsapp || x.companyWhatsapp || comp.whatsapp ||
+              (String(comp.contactMethod || "").toLowerCase() === "whatsapp" ? comp.contactValue : "") || "";
+            const digits = String(waRaw).replace(/\D/g, "");
+            const when = x.sentAt || x.createdAt;
+            const date = when ? new Date(when).toLocaleString("ar-EG") : "—";
+            const waMsg = "جاي من مُنجَز — طلب تواصل\nالعميل: " + customer + "\nالشركة: " + (x.companyName || "") + "\nالخدمة: " + (x.serviceName || "") + "\nالتفاصيل: " + (x.details || "");
+            const waUrl = "https://wa.me/" + digits + "?text=" + encodeURIComponent(waMsg);
+            const pending = st !== "sent" && st !== "closed";
+            return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div style="min-width:260px;flex:1">' +
+              '<div class="d-flex gap-2 align-items-center flex-wrap"><b>' + esc(x.companyName || "شركة") + '</b>' + badgeAr(st) + '</div>' +
+              '<div class="small text-muted">' + esc(customer) + ' • ' + esc(x.serviceName || "") + ' • ' + esc(date) + '</div>' +
+              '<div class="small mt-1">' + esc(x.details || "—") + '</div>' +
+              (x.adminNote ? '<div class="alert alert-light border py-2 mt-2 mb-0 small">ملاحظة: ' + esc(x.adminNote) + '</div>' : "") +
+              '</div></div>' +
+              (pending ?
+                '<div class="row g-2 mt-2"><div class="col-md-6"><textarea id="lead-note-' + esc(lid) + '" class="form-control form-control-sm" rows="2" placeholder="ملاحظة للشركة (اختياري)"></textarea></div>' +
+                '<div class="col-md-3"><select id="lead-channel-' + esc(lid) + '" class="form-select form-select-sm"><option value="whatsapp">واتساب</option><option value="phone">هاتف</option><option value="other">أخرى</option></select></div>' +
+                '<div class="col-md-3 d-flex gap-2 flex-wrap align-items-start"><button class="btn btn-sm btn-success" onclick="companySend(\'' + esc(lid) + '\')">أرسل للشركة ✓</button>' +
+                '<button class="btn btn-sm btn-outline-danger" onclick="companyClose(\'' + esc(lid) + '\')">إغلاق</button></div></div>'
+                : (String(x.channel || "").toLowerCase() === "whatsapp" && digits ? '<div class="mt-2"><a href="' + esc(waUrl) + '" target="_blank" rel="noopener" class="btn btn-sm btn-success"><i class="fa-brands fa-whatsapp"></i> واتساب</a></div>' : "")) +
+              '</div>';
+          }).join("") : '<div class="alert alert-light border text-center">لا توجد طلبات بهذه الحالة.</div>');
       }
       applyTopFilter(false); // إعادة تطبيق بحث الشريط العلوي على المحتوى الجديد
     } catch (e) { c.innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; }
@@ -494,6 +578,77 @@
   window.delSvcHard = async function (id) {
     if (!confirm("مسح نهائي؟ لا يمكن التراجع. يُمنع المسح لو الخدمة مرتبطة بفنيين أو طلبات.")) return;
     try { await ApiService.adminPermanentDeleteService(id); toast("تم المسح النهائي"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  /* ---------- الشركات وطلبات تواصلها ---------- */
+  window.companyLeadFilter = function (v) { leadStatus = v; load(); };
+  window.companyCancelEdit = function () { companyEditId = null; load(); };
+  window.companySave = async function () {
+    const name = document.getElementById("coName").value.trim();
+    if (!name) { toast("اكتب اسم الشركة أولًا", "error"); return; }
+    const areas = document.getElementById("coAreas").value.split(/[،,]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    const serviceIds = Array.prototype.slice.call(document.querySelectorAll(".coSvc:checked")).map(function (c) { return c.value; });
+    const data = {
+      name: name,
+      phone: document.getElementById("coPhone").value.trim(),
+      whatsapp: document.getElementById("coWhatsapp").value.trim(),
+      contactMethod: document.getElementById("coMethod").value,
+      contactValue: document.getElementById("coValue").value.trim(),
+      description: document.getElementById("coDesc").value.trim(),
+      serviceIds: serviceIds,
+      serviceAreas: areas,
+      commercialRegistration: document.getElementById("coReg").value.trim(),
+      isActive: document.getElementById("coActive").checked
+    };
+    try {
+      if (companyEditId) { await ApiService.adminUpdateCompany(companyEditId, data); toast("تم حفظ تعديلات الشركة ✓"); }
+      else { await ApiService.adminCreateCompany(data); toast("تمت إضافة الشركة ✓"); }
+      companyEditId = null; load();
+    } catch (e) { toast(e.message, "error"); }
+  };
+  window.companyEdit = async function (id) {
+    try {
+      const r = await ApiService.getCompany(id);
+      const co = (r.data && (r.data.company || r.data)) || {};
+      companyEditId = id;
+      document.getElementById("companyFormTitle").textContent = "تعديل الشركة";
+      document.getElementById("coSaveBtn").textContent = "حفظ التعديلات";
+      document.getElementById("coCancelEdit").classList.remove("d-none");
+      document.getElementById("coName").value = co.name || "";
+      document.getElementById("coPhone").value = co.phone || "";
+      document.getElementById("coWhatsapp").value = co.whatsapp || "";
+      document.getElementById("coMethod").value = co.contactMethod || "whatsapp";
+      document.getElementById("coValue").value = co.contactValue || "";
+      document.getElementById("coAreas").value = (co.serviceAreas || []).join("، ");
+      document.getElementById("coReg").value = co.commercialRegistration || "";
+      document.getElementById("coDesc").value = co.description || "";
+      document.getElementById("coActive").checked = co.isActive !== false;
+      const selected = (co.serviceIds || []).map(function (s) { return String((s && (s._id || s.id)) || s); });
+      document.querySelectorAll(".coSvc").forEach(function (c) { c.checked = selected.indexOf(c.value) >= 0; });
+      document.getElementById("coName").scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (e) { toast(e.message, "error"); }
+  };
+  window.companyToggle = async function (id, isActive) {
+    try { await ApiService.adminUpdateCompany(id, { isActive: !!isActive }); toast(isActive ? "تم تفعيل الشركة" : "تم تعطيل الشركة"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.companyDelete = async function (id) {
+    if (!confirm("حذف هذه الشركة نهائيًا؟ لا يمكن التراجع.")) return;
+    try { await ApiService.adminDeleteCompany(id); toast("تم حذف الشركة"); load(); }
+    catch (e) { toast(e.message, "error"); }
+  };
+  window.companySend = async function (id) {
+    const noteEl = document.getElementById("lead-note-" + id);
+    const chEl = document.getElementById("lead-channel-" + id);
+    try {
+      await ApiService.adminSendCompanyLead(id, noteEl ? noteEl.value.trim() : "", chEl ? chEl.value : "whatsapp");
+      toast("تم إرسال الطلب للشركة ✓"); load();
+    } catch (e) { toast(e.message, "error"); }
+  };
+  window.companyClose = async function (id) {
+    if (!confirm("إغلاق طلب التواصل؟")) return;
+    const noteEl = document.getElementById("lead-note-" + id);
+    try { await ApiService.adminCloseCompanyLead(id, noteEl ? noteEl.value.trim() : ""); toast("تم إغلاق الطلب"); load(); }
     catch (e) { toast(e.message, "error"); }
   };
   // بحث سريع داخل تبويب الإدارة الحالي — يخفي البطاقات/صفوف الجدول غير المطابقة بدون لمس أي معالج آخر

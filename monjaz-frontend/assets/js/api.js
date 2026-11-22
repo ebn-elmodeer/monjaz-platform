@@ -654,6 +654,58 @@
         method: "PATCH", headers: authHeaders(), body: JSON.stringify({ isActive }),
       }).then(parse);
     },
+
+    /* ---------- Companies / Partners directory ---------- */
+    // دليل شركات الصيانة — بحث عام للعملاء
+    getCompanies(q = {}) {
+      return fetch(base() + "/companies" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    getCompany(id) {
+      return fetch(base() + "/companies/" + id, { headers: authHeaders(false) }).then(parse);
+    },
+    createCompanyLead(id, serviceId, details) {
+      return fetch(base() + "/companies/" + id + "/leads", {
+        method: "POST", headers: authHeaders(),
+        body: JSON.stringify({ serviceId, details }),
+      }).then(parse);
+    },
+    getMyCompanyLeads() {
+      return fetch(base() + "/companies/leads/my", { headers: authHeaders(false) }).then(parse);
+    },
+    // إدارة الشركات وطلبات التواصل
+    adminGetCompanies(q = {}) {
+      return fetch(base() + "/admin/companies" + qs(q), { headers: authHeaders(false) }).then(parse);
+    },
+    adminCreateCompany(data) {
+      return fetch(base() + "/admin/companies", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify(data),
+      }).then(parse);
+    },
+    adminUpdateCompany(id, data) {
+      return fetch(base() + "/admin/companies/" + id, {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify(data),
+      }).then(parse);
+    },
+    adminDeleteCompany(id) {
+      return fetch(base() + "/admin/companies/" + id, {
+        method: "DELETE", headers: authHeaders(false),
+      }).then(parse);
+    },
+    adminGetCompanyLeads(status) {
+      return fetch(base() + "/admin/company-leads" + (status ? "?status=" + encodeURIComponent(status) : ""), { headers: authHeaders(false) }).then(parse);
+    },
+    adminSendCompanyLead(id, note, channel) {
+      return fetch(base() + "/admin/company-leads/" + id + "/send", {
+        method: "PATCH", headers: authHeaders(),
+        body: JSON.stringify({ note: note || "", channel: channel || "whatsapp" }),
+      }).then(parse);
+    },
+    adminCloseCompanyLead(id, note) {
+      return fetch(base() + "/admin/company-leads/" + id + "/close", {
+        method: "PATCH", headers: authHeaders(),
+        body: JSON.stringify({ note: note || "" }),
+      }).then(parse);
+    },
   };
 
   window.ApiService = ApiService;

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>طلبات تواصلي مع الشركات — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css?v=25">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<div class="d-flex gap-2 align-items-center">
+<a href="companies.html" class="btn btn-sm btn-primary"><i class="fa-solid fa-building"></i> شركات الصيانة</a>
+<a href="home.html" class="btn btn-sm btn-outline-secondary">الرئيسية</a>
+</div></div></nav>
+<div class="container py-4">
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="home.html">الرئيسية</a></li><li class="breadcrumb-item"><a href="companies.html">شركات الصيانة</a></li><li class="breadcrumb-item active">طلبات تواصلي</li></ol></nav>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+<div><h4 class="fw-bold m-0">طلبات تواصلي مع الشركات</h4><p class="text-muted small mb-0">تابع حالة طلبات التواصل اللي بعتها للإدارة.</p></div>
+<a href="companies.html" class="btn btn-outline-primary btn-sm">طلب تواصل جديد ←</a></div>
+<div id="list"></div>
+<div id="err" class="alert alert-danger text-center d-none"></div>
+</div>
+<script src="../../assets/js/config.js?v=25"></script>
+<script src="../../assets/js/api.js?v=25"></script>
+<script src="../../assets/js/auth.js?v=25"></script>
+<script>
+(function () {
+  AuthManager.requireAuth(["customer"]);
+  async function load() {
+    var list = document.getElementById("list");
+    list.innerHTML = '<div class="text-center"><div class="spinner-border text-primary"></div></div>';
+    try {
+      var r = await ApiService.getMyCompanyLeads();
+      var arr = (r.data && r.data.leads) || [];
+      if (!arr.length) {
+        list.innerHTML = '<div class="monjaz-card text-center"><i class="fa-solid fa-paper-plane text-primary fs-3"></i><p class="text-muted small mt-2 mb-2">لسه ما بعتّش أي طلب تواصل.</p><a href="companies.html" class="btn btn-primary btn-sm">تصفح الشركات ←</a></div>';
+        return;
+      }
+      list.innerHTML = arr.map(function (x) {
+        var st = String(x.status || "pending").toLowerCase();
+        var badge = st === "sent" ? '<span class="badge text-bg-info">تم الإرسال</span>'
+          : st === "closed" ? '<span class="badge text-bg-secondary">مغلق</span>'
+          : '<span class="badge text-bg-warning">جديد</span>';
+        var when = x.sentAt || x.createdAt;
+        var date = when ? new Date(when).toLocaleString("ar-EG") : "—";
+        var channel = x.channel === "whatsapp" ? "واتساب" : x.channel === "phone" ? "هاتف" : (x.channel || "—");
+        return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2">' +
+          '<div><b>' + esc(x.companyName || "شركة") + '</b> <span class="small text-muted">— ' + esc(x.serviceName || "") + "</span></div>" + badge + "</div>" +
+          '<div class="small text-muted mt-1"><i class="fa-regular fa-clock"></i> ' + esc(date) + " • قناة الرد: " + esc(channel) + "</div>" +
+          '<div class="small mt-2">' + esc(x.details || "—") + "</div>" +
+          (x.adminNote ? '<div class="alert alert-light border small py-2 mt-2 mb-0"><i class="fa-solid fa-note-sticky"></i> ملاحظة الإدارة: ' + esc(x.adminNote) + "</div>" : "") +
+          "</div>";
+      }).join("");
+    } catch (e) {
+      var errBox = document.getElementById("err");
+      errBox.textContent = "تعذّر تحميل طلبات التواصل: " + e.message;
+      errBox.classList.remove("d-none");
+      list.innerHTML = "";
+    }
+  }
+  load();
+})();
+</script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F4C3F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مُنجَز"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
+</html>
