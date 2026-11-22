@@ -38,6 +38,11 @@ const companyLeadSchema = new mongoose.Schema({
     trim: true,
     default: ''
   },
+  neededService: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   photos: {
     type: [String],
     default: []

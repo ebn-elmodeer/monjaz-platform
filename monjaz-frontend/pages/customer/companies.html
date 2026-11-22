@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=30">
+<link rel="stylesheet" href="../../assets/css/style.css?v=31">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -43,7 +43,8 @@
 <div id="leadFormWrap">
 <p id="leadTarget" class="small text-muted mb-3"></p>
 <form id="leadForm">
-<div class="mb-3" id="leadServiceGroup"><label for="leadService" class="form-label small fw-bold">الخدمة المطلوبة</label><select id="leadService" class="form-select"><option value="">— اختر الخدمة —</option></select></div>
+<div class="mb-3"><label for="leadNeededService" class="form-label small fw-bold">الخدمة اللي محتاجها <span class="text-danger">*</span></label><input id="leadNeededService" type="text" class="form-control" placeholder="مثال: تركيب ماسورة مياه في الحمام، صيانة تكييف غرفة النوم..." required minlength="5" maxlength="300"></div>
+<div class="mb-3" id="leadServiceGroup"><label for="leadService" class="form-label small fw-bold">الخدمة المطلوبة (اختياري)</label><select id="leadService" class="form-select"><option value="">— اختر الخدمة —</option></select></div>
 <div id="leadNoServicesHint" class="alert alert-light border small d-none">هذه الشركة بتقدّم خدماتها بشكل عام — اكتب تفاصيلك في الخانة تحت.</div>
 <div class="mb-3"><label for="leadPhone" class="form-label small fw-bold">رقم الهاتف <span class="text-danger">*</span></label><input id="leadPhone" type="tel" dir="ltr" class="form-control" placeholder="01XXXXXXXXX" required></div>
 <div class="mb-3"><label for="leadAddress" class="form-label small fw-bold">العنوان <span class="text-danger">*</span></label><input id="leadAddress" type="text" class="form-control" placeholder="العنوان بالتفصيل (الحد الأدنى 5 أحرف)" required minlength="5"></div>
@@ -58,9 +59,9 @@
 </div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=30"></script>
-<script src="../../assets/js/api.js?v=30"></script>
-<script src="../../assets/js/auth.js?v=30"></script>
+<script src="../../assets/js/config.js?v=31"></script>
+<script src="../../assets/js/api.js?v=31"></script>
+<script src="../../assets/js/auth.js?v=31"></script>
 <script>
 (function () {
   var curPage = 1, allServices = [], currentCompany = null, leadPhotos = [];
@@ -185,6 +186,7 @@
     $("leadFormWrap").classList.remove("d-none");
     $("leadDone").classList.add("d-none");
     $("leadErr").classList.add("d-none");
+    $("leadNeededService").value = "";
     $("leadPhone").value = (u && u.phone) || "";
     $("leadAddress").value = "";
     $("leadProblem").value = "";
@@ -222,13 +224,15 @@
   $("leadForm").addEventListener("submit", async function (e) {
     e.preventDefault();
     var errBox = $("leadErr");
+    var neededService = $("leadNeededService").value.trim();
     var phone = $("leadPhone").value.trim(), address = $("leadAddress").value.trim();
     var problem = $("leadProblem").value.trim(), wish = $("leadWish").value.trim();
+    if (neededService.length < 5) { errBox.textContent = "اكتب الخدمة اللي محتاجها بوضوح (5 أحرف على الأقل)."; errBox.classList.remove("d-none"); return; }
     if (!validPhone(phone)) { errBox.textContent = "اكتب رقم هاتف مصري صحيح (مثال: 01XXXXXXXXX)."; errBox.classList.remove("d-none"); return; }
     if (address.length < 5) { errBox.textContent = "العنوان لازم يكون 5 أحرف على الأقل."; errBox.classList.remove("d-none"); return; }
     if (problem.length < 10) { errBox.textContent = "اكتب وصف المشكلة بـ 10 أحرف على الأقل."; errBox.classList.remove("d-none"); return; }
     errBox.classList.add("d-none");
-    var body = { phone: phone, address: address, problemDescription: problem, wish: wish, photos: leadPhotos.slice(0, 3) };
+    var body = { neededService: neededService, phone: phone, address: address, problemDescription: problem, wish: wish, photos: leadPhotos.slice(0, 3) };
     var svc = $("leadService").value;
     if (svc) body.serviceId = svc;
     var btn = $("leadSubmit");

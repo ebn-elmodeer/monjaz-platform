@@ -105,6 +105,12 @@ const createLead = async (companyId, customerId, data = {}) => {
     if (!service) fail('الخدمة غير موجودة', 404);
   }
 
+  // الخدمة المطلوبة — نص حر إلزامي يكتبه العميل بنفسه (wishService اسم قديم)
+  const neededService = firstText(data.neededService, data.wishService);
+  if (neededService.length < 5 || neededService.length > 300) {
+    fail('اكتب الخدمة اللي محتاجها بوضوح (5 أحرف على الأقل)');
+  }
+
   // رقم الهاتف: يُفضَّل المرسل في الطلب، وإلا يُؤخذ من حساب المستخدم
   const phone = firstText(data.phone, data.customerPhone) || firstText(customer.phone);
   if (!phone) fail('رقم الهاتف مطلوب');
@@ -147,6 +153,7 @@ const createLead = async (companyId, customerId, data = {}) => {
     details: problemDescription, // مرآة للاسم القديم حتى لا تنكسر العروض الحالية
     problemDescription,
     customerWish: wish,
+    neededService,
     photos,
     status: 'pending',
     channel: 'whatsapp'
@@ -158,6 +165,7 @@ const createLead = async (companyId, customerId, data = {}) => {
     ? problemDescription.slice(0, 120) + '…'
     : problemDescription;
   const message = `طلب تواصل جديد من ${customer.name} (${phone}) لشركة ${company.name}`
+    + ` — الخدمة المطلوبة: ${neededService}`
     + `${service ? ` — خدمة ${service.name}` : ''} — وصف الطلب: ${excerpt}`;
   for (const admin of admins) {
     Notification.create({
@@ -345,7 +353,9 @@ const sendLead = async (id, data = {}) => {
       lead.customerPhone ? `رقم التواصل: ${lead.customerPhone}` : '',
       lead.customerAddress ? `العنوان: ${lead.customerAddress}` : ''
     ].filter(Boolean).join(' — ');
+    const needed = firstText(lead.neededService);
     const message = `تم إرسال طلبك لشركة ${lead.companyName}`
+      + `${needed ? ' — الخدمة المطلوبة: ' + needed : ''}`
       + `${note ? ' — ملاحظة: ' + note : ''}`
       + `${contactInfo ? ' — ' + contactInfo : ''}`;
     Notification.create({
