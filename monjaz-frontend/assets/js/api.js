@@ -726,4 +726,20 @@
     return s.description || "";
   }
   window.Mnjz = { imgUrl, shortId, STATUS_AR, svcName, svcDesc };
+
+  // بطاقات هيكلية (skeleton) بدل مؤشرات الدوران على الاتصالات البطيئة
+  window.skeletonCards = function (n) {
+    n = Math.max(1, Number(n) || 4);
+    var h = '<div class="row g-3">';
+    for (var i = 0; i < n; i++) {
+      h += '<div class="col-md-6"><div class="monjaz-card skeleton-card">' +
+        '<div class="d-flex gap-2 align-items-center mb-2"><div class="skeleton skeleton-avatar"></div><div class="flex-grow-1"><div class="skeleton skeleton-line" style="width:65%"></div><div class="skeleton skeleton-line" style="width:40%"></div></div></div>' +
+        '<div class="skeleton skeleton-line" style="width:92%"></div><div class="skeleton skeleton-line" style="width:76%"></div>' +
+        '<div class="d-flex gap-2 mt-3"><div class="skeleton skeleton-line" style="width:90px"></div><div class="skeleton skeleton-line" style="width:90px"></div></div></div></div>';
+    }
+    return h + '</div>';
+  };
+  window.skeletonBlock = function () {
+    return '<div class="monjaz-card skeleton-card"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line" style="width:90%"></div><div class="skeleton skeleton-line" style="width:75%"></div><div class="skeleton skeleton-line mt-3" style="width:40%"></div></div>';
+  };
 })();

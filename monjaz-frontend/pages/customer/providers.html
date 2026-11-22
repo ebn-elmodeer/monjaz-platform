@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=31">
+<link rel="stylesheet" href="../../assets/css/style.css?v=32">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -60,7 +60,7 @@
 <div class="mb-3"><label for="leadPhone" class="form-label small fw-bold">رقم الهاتف <span class="text-danger">*</span></label><input id="leadPhone" type="tel" dir="ltr" class="form-control" placeholder="01XXXXXXXXX" required></div>
 <div class="mb-3"><label for="leadAddress" class="form-label small fw-bold">العنوان <span class="text-danger">*</span></label><input id="leadAddress" type="text" class="form-control" placeholder="العنوان بالتفصيل (الحد الأدنى 5 أحرف)" required minlength="5"></div>
 <div class="mb-3"><label for="leadProblem" class="form-label small fw-bold">وصف المشكلة <span class="text-danger">*</span></label><textarea id="leadProblem" class="form-control" rows="3" placeholder="وضّح المشكلة بالتقريب..." required minlength="10"></textarea></div>
-<div class="mb-3"><label for="leadWish" class="form-label small fw-bold">اللي عايزه بالظبط (ملاحظات إضافية)</label><textarea id="leadWish" class="form-control" rows="2" placeholder="اختياري..."></textarea></div>
+
 <div class="mb-3"><label for="leadPhotos" class="form-label small fw-bold">صور المشكلة (حتى 3)</label><input id="leadPhotos" type="file" accept="image/*" multiple class="form-control"><div id="leadThumbs" class="mt-2 d-flex flex-wrap"></div></div>
 <div id="leadErr" class="alert alert-danger py-2 small d-none"></div>
 <button type="submit" id="leadSubmit" class="btn btn-primary w-100">إرسال الطلب ✓</button>
@@ -68,10 +68,10 @@
 <div id="leadDone" class="d-none"><div class="alert alert-success mb-2">تم إرسال طلب التواصل للإدارة — هتواصل معاك الشركة قريبًا</div><button type="button" class="btn btn-outline-primary w-100" data-bs-dismiss="modal">تمام</button></div>
 </div></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=31"></script>
-<script src="../../assets/js/api.js?v=31"></script>
-<script src="../../assets/js/auth.js?v=31"></script>
-<script src="../../assets/js/compare.js?v=31"></script>
+<script src="../../assets/js/config.js?v=32"></script>
+<script src="../../assets/js/api.js?v=32"></script>
+<script src="../../assets/js/auth.js?v=32"></script>
+<script src="../../assets/js/compare.js?v=32"></script>
 <script>
 (function(){
   var params = new URLSearchParams(location.search);
@@ -202,7 +202,7 @@
     document.getElementById("leadPhone").value = (u && u.phone) || "";
     document.getElementById("leadAddress").value = "";
     document.getElementById("leadProblem").value = "";
-    document.getElementById("leadWish").value = "";
+
     document.getElementById("leadPhotos").value = "";
     leadPhotos = []; renderThumbs();
 
@@ -237,13 +237,13 @@
     var errBox = document.getElementById("leadErr");
     var neededService = document.getElementById("leadNeededService").value.trim();
     var phone = document.getElementById("leadPhone").value.trim(), address = document.getElementById("leadAddress").value.trim();
-    var problem = document.getElementById("leadProblem").value.trim(), wish = document.getElementById("leadWish").value.trim();
+    var problem = document.getElementById("leadProblem").value.trim();
     if (neededService.length < 5) { errBox.textContent = "اكتب الخدمة اللي محتاجها بوضوح (5 أحرف على الأقل)."; errBox.classList.remove("d-none"); return; }
     if (!validPhone(phone)) { errBox.textContent = "اكتب رقم هاتف مصري صحيح (مثال: 01XXXXXXXXX)."; errBox.classList.remove("d-none"); return; }
     if (address.length < 5) { errBox.textContent = "العنوان لازم يكون 5 أحرف على الأقل."; errBox.classList.remove("d-none"); return; }
     if (problem.length < 10) { errBox.textContent = "اكتب وصف المشكلة بـ 10 أحرف على الأقل."; errBox.classList.remove("d-none"); return; }
     errBox.classList.add("d-none");
-    var body = { neededService: neededService, phone: phone, address: address, problemDescription: problem, wish: wish, photos: leadPhotos.slice(0, 3) };
+    var body = { neededService: neededService, phone: phone, address: address, problemDescription: problem, photos: leadPhotos.slice(0, 3) };
     var svc = document.getElementById("leadService").value;
     if (svc) body.serviceId = svc;
     var btn = document.getElementById("leadSubmit");

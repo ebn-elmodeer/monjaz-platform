@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=31">
+<link rel="stylesheet" href="../../assets/css/style.css?v=32">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -41,19 +41,19 @@
 </ul>
 <div id="list"></div>
 </div>
-<script src="../../assets/js/config.js?v=31"></script>
-<script src="../../assets/js/api.js?v=31"></script>
-<script src="../../assets/js/auth.js?v=31"></script>
+<script src="../../assets/js/config.js?v=32"></script>
+<script src="../../assets/js/api.js?v=32"></script>
+<script src="../../assets/js/auth.js?v=32"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=31"></script>
+<script src="../../assets/js/realtime.js?v=32"></script>
 <script>
 (function () {
   var el = function (id) { return document.getElementById(id); };
   var missing = [];
-  if (typeof CONFIG === "undefined") missing.push("assets/js/config.js?v=31");
-  if (typeof ApiService === "undefined") missing.push("assets/js/api.js?v=31");
-  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js?v=31");
-  if (typeof Mnjz === "undefined") missing.push("assets/js/api.js?v=31 (Mnjz)");
+  if (typeof CONFIG === "undefined") missing.push("assets/js/config.js?v=32");
+  if (typeof ApiService === "undefined") missing.push("assets/js/api.js?v=32");
+  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js?v=32");
+  if (typeof Mnjz === "undefined") missing.push("assets/js/api.js?v=32 (Mnjz)");
   if (missing.length) {
     el("bootErr").innerHTML = '<div class="alert alert-danger">تعذر تحميل ملفات النظام: <b>' + missing.join("، ") + '</b><br>تأكد أنك فاتح الفرونت من المسار الصحيح عبر Live Server ثم اعمل <b>Ctrl+F5</b>.</div>';
     return;
@@ -127,7 +127,7 @@
       '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card kpi"><h3>' + esc(Number(d.rating.averageRating || 0).toFixed(1)) + " ★</h3><small class='text-muted'>" + t("pd_k_rating") + " (" + esc(d.rating.reviewsCount) + ")</small></div></div>";
   }).catch(function (e) { el("stats").innerHTML = '<div class="col-12"><div class="alert alert-danger">' + t("pd_stats_err") + esc(e.message) + "</div></div>"; });
   async function load() {
-    el("list").innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>';
+    el("list").innerHTML = window.skeletonCards(4);
     try {
       if (tab === "reviews") {
         var rr = await ApiService.providerRecentReviews();
