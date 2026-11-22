@@ -663,10 +663,10 @@
     getCompany(id) {
       return fetch(base() + "/companies/" + id, { headers: authHeaders(false) }).then(parse);
     },
-    createCompanyLead(id, serviceId, details) {
+    createCompanyLead(id, body) {
       return fetch(base() + "/companies/" + id + "/leads", {
         method: "POST", headers: authHeaders(),
-        body: JSON.stringify({ serviceId, details }),
+        body: JSON.stringify(body),
       }).then(parse);
     },
     getMyCompanyLeads() {

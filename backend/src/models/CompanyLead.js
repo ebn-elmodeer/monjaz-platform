@@ -20,7 +20,27 @@ const companyLeadSchema = new mongoose.Schema({
   },
   customerPhone: {
     type: String,
-    trim: true
+    trim: true,
+    default: ''
+  },
+  customerAddress: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  problemDescription: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  customerWish: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  photos: {
+    type: [String],
+    default: []
   },
   serviceId: {
     type: mongoose.Schema.Types.ObjectId,

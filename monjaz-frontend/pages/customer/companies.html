@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=29">
+<link rel="stylesheet" href="../../assets/css/style.css?v=30">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -36,15 +36,20 @@
 <div id="err" class="alert alert-danger text-center d-none"></div>
 </div>
 
-<!-- نافذة طلب التواصل -->
-<div class="modal fade" id="leadModal" tabindex="-1" aria-labelledby="leadModalTitle"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+<!-- نافذة طلب التواصل الموسّدة -->
+<div class="modal fade" id="leadModal" tabindex="-1" aria-labelledby="leadModalTitle"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
 <div class="modal-header"><h5 class="modal-title fw-bold" id="leadModalTitle"><i class="fa-solid fa-paper-plane text-primary"></i> طلب تواصل مع الشركة</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
 <div class="modal-body" id="leadModalBody">
 <div id="leadFormWrap">
 <p id="leadTarget" class="small text-muted mb-3"></p>
 <form id="leadForm">
-<div class="mb-3"><label for="leadService" class="form-label small fw-bold">الخدمة المطلوبة</label><select id="leadService" class="form-select"><option value="">— اختر الخدمة —</option></select></div>
-<div class="mb-3"><label for="leadDetails" class="form-label small fw-bold">تفاصيل الطلب</label><textarea id="leadDetails" class="form-control" rows="4" placeholder="وضّح المطلوب والموقع بالتقريب..."></textarea><div class="form-text small text-muted">الحد الأدنى 10 أحرف.</div></div>
+<div class="mb-3" id="leadServiceGroup"><label for="leadService" class="form-label small fw-bold">الخدمة المطلوبة</label><select id="leadService" class="form-select"><option value="">— اختر الخدمة —</option></select></div>
+<div id="leadNoServicesHint" class="alert alert-light border small d-none">هذه الشركة بتقدّم خدماتها بشكل عام — اكتب تفاصيلك في الخانة تحت.</div>
+<div class="mb-3"><label for="leadPhone" class="form-label small fw-bold">رقم الهاتف <span class="text-danger">*</span></label><input id="leadPhone" type="tel" dir="ltr" class="form-control" placeholder="01XXXXXXXXX" required></div>
+<div class="mb-3"><label for="leadAddress" class="form-label small fw-bold">العنوان <span class="text-danger">*</span></label><input id="leadAddress" type="text" class="form-control" placeholder="العنوان بالتفصيل (الحد الأدنى 5 أحرف)" required minlength="5"></div>
+<div class="mb-3"><label for="leadProblem" class="form-label small fw-bold">وصف المشكلة <span class="text-danger">*</span></label><textarea id="leadProblem" class="form-control" rows="3" placeholder="وضّح المشكلة بالتقريب..." required minlength="10"></textarea></div>
+<div class="mb-3"><label for="leadWish" class="form-label small fw-bold">اللي عايزه بالظبط (ملاحظات إضافية)</label><textarea id="leadWish" class="form-control" rows="2" placeholder="اختياري..."></textarea></div>
+<div class="mb-3"><label for="leadPhotos" class="form-label small fw-bold">صور المشكلة (حتى 3)</label><input id="leadPhotos" type="file" accept="image/*" multiple class="form-control"><div id="leadThumbs" class="mt-2 d-flex flex-wrap"></div></div>
 <div id="leadErr" class="alert alert-danger py-2 small d-none"></div>
 <button type="submit" id="leadSubmit" class="btn btn-primary w-100">إرسال الطلب ✓</button>
 </form></div>
@@ -53,20 +58,55 @@
 </div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=29"></script>
-<script src="../../assets/js/api.js?v=29"></script>
-<script src="../../assets/js/auth.js?v=29"></script>
+<script src="../../assets/js/config.js?v=30"></script>
+<script src="../../assets/js/api.js?v=30"></script>
+<script src="../../assets/js/auth.js?v=30"></script>
 <script>
 (function () {
-  var curPage = 1, currentCompanyId = "", currentCompanyName = "";
+  var curPage = 1, allServices = [], currentCompany = null, leadPhotos = [];
   var $ = function (id) { return document.getElementById(id); };
 
+  // توافق مع توقيع ApiService: القديم (id, serviceId, details) والجديد (id, body)
+  function submitCompanyLead(companyId, body) {
+    if (typeof ApiService.createCompanyLead === "function" && ApiService.createCompanyLead.length < 3) {
+      return ApiService.createCompanyLead(companyId, body);
+    }
+    var headers = { "Content-Type": "application/json" };
+    var tk = (window.AuthManager && AuthManager.getToken && AuthManager.getToken()) ||
+      localStorage.getItem(CONFIG.TOKEN_KEY) || sessionStorage.getItem(CONFIG.TOKEN_KEY);
+    if (tk) headers["Authorization"] = "Bearer " + tk;
+    return fetch(CONFIG.API_BASE_URL + "/companies/" + encodeURIComponent(companyId) + "/leads", {
+      method: "POST", headers: headers, body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (b) {
+        if (!res.ok) throw new Error((b && b.message) || ("خطأ " + res.status));
+        return b;
+      });
+    });
+  }
+
+  function svcLabel(s) {
+    if (!s) return "";
+    if (typeof s === "object") return Mnjz.svcName(s) || s.name || "";
+    var found = allServices.find(function (x) { return (x._id || x.id) === s; });
+    return found ? Mnjz.svcName(found) : String(s);
+  }
+  function svcId(s) {
+    if (!s) return "";
+    return (typeof s === "object" && (s._id || s.id)) || String(s);
+  }
+  function validPhone(v) {
+    var d = String(v || "").replace(/\D/g, "");
+    if (/^20\d{10}$/.test(d)) d = d.slice(2);
+    return /^01[0-25]\d{8}$/.test(d);
+  }
+
   ApiService.getServices().then(function (r) {
-    var opts = (r.data || []).map(function (s) {
+    allServices = r.data || [];
+    var opts = allServices.map(function (s) {
       return '<option value="' + esc(s._id) + '">' + esc(Mnjz.svcName(s)) + "</option>";
     }).join("");
     $("fService").innerHTML = '<option value="">كل الخدمات</option>' + opts;
-    $("leadService").innerHTML = '<option value="">— اختر الخدمة —</option>' + opts;
   }).catch(function () {});
 
   $("apply").addEventListener("click", function () { curPage = 1; load(); });
@@ -88,23 +128,27 @@
       if (!arr.length) { empty.classList.remove("d-none"); return; }
       list.innerHTML = arr.map(function (c) {
         var cid = c.id || c._id || "";
+        var detailsUrl = "company-details.html?id=" + encodeURIComponent(cid);
         var svcs = (c.serviceIds || []).map(function (s) {
-          return '<span class="chip-toggle" style="cursor:default">' + esc(s && s.icon ? s.icon + " " : "") + esc((s && s.name) || s || "") + "</span>";
+          return '<span class="chip-toggle" style="cursor:default">' + esc(s && s.icon ? s.icon + " " : "") + esc(svcLabel(s)) + "</span>";
         }).join(" ");
         var areas = (c.serviceAreas || []).map(esc).join("، ");
+        var leadData = esc(JSON.stringify({ id: cid, name: c.name, serviceIds: c.serviceIds || [] }));
         return '<div class="col-md-6"><div class="monjaz-card hoverable h-100 d-flex flex-column justify-content-between">' +
           '<div><div class="d-flex gap-2 align-items-center mb-2">' + avatarHtml(c.name, c.logo) +
-          '<div class="flex-grow-1"><h5 class="fw-bold m-0">' + esc(c.name) + "</h5>" +
+          '<div class="flex-grow-1"><h5 class="fw-bold m-0"><a href="' + esc(detailsUrl) + '" class="text-decoration-none link-dark">' + esc(c.name) + "</a></h5>" +
           '<div class="small text-muted">' + (c.isVerified ? '<span class="verified-pill"><i class="fa-solid fa-shield-halved"></i> موثّقة</span>' : "") +
           (c.isActive ? "" : ' <span class="badge text-bg-secondary">غير نشطة</span>') + "</div></div></div>" +
           (svcs ? '<div class="mb-2 d-flex flex-wrap gap-1">' + svcs + "</div>" : "") +
           '<div class="small text-muted mb-2"><i class="fa-solid fa-location-dot"></i> ' + (areas || "—") + "</div>" +
           '<p class="small text-muted mb-3">' + esc(c.description || "—") + "</p></div>" +
-          '<div><button class="btn btn-primary btn-sm w-100" data-lead="' + esc(cid) + '" data-name="' + esc(c.name) + '"><i class="fa-solid fa-paper-plane"></i> اطلب تواصل</button></div>' +
-          "</div></div>";
+          '<div class="d-flex gap-2">' +
+          '<button class="btn btn-primary btn-sm flex-fill" data-lead=\'' + leadData + '\'><i class="fa-solid fa-paper-plane"></i> اطلب تواصل 📨</button>' +
+          '<a href="' + esc(detailsUrl) + '" class="btn btn-outline-primary btn-sm">عرض التفاصيل</a>' +
+          "</div></div></div>";
       }).join("");
       list.querySelectorAll("[data-lead]").forEach(function (b) {
-        b.addEventListener("click", function () { openLead(b.getAttribute("data-lead"), b.getAttribute("data-name")); });
+        b.addEventListener("click", function () { openLead(JSON.parse(b.getAttribute("data-lead"))); });
       });
       list.classList.remove("d-none");
       var pg = (r.data && r.data.pagination) || {};
@@ -119,32 +163,78 @@
     finally { loader.classList.add("d-none"); }
   }
 
-  function openLead(id, name) {
+  function renderThumbs() {
+    $("leadThumbs").innerHTML = leadPhotos.map(function (src, i) {
+      return '<div class="position-relative m-1"><img src="' + esc(src) + '" style="width:64px;height:64px;object-fit:cover;border-radius:8px" alt="صورة">' +
+        '<button type="button" class="btn btn-danger btn-sm position-absolute top-0 start-0 rounded-circle p-0" style="width:22px;height:22px;line-height:1" data-rm="' + i + '" aria-label="حذف">&times;</button></div>';
+    }).join("");
+    $("leadThumbs").querySelectorAll("[data-rm]").forEach(function (b) {
+      b.addEventListener("click", function () { leadPhotos.splice(Number(b.getAttribute("data-rm")), 1); renderThumbs(); });
+    });
+  }
+
+  function openLead(company) {
     if (!AuthManager.isAuthenticated()) {
       toast("سجّل الدخول أولًا عشان تطلب تواصل مع الشركة", "info");
       location.href = "../auth/login.html";
       return;
     }
-    currentCompanyId = id; currentCompanyName = name || "";
-    $("leadTarget").innerHTML = "الشركة: <b>" + esc(currentCompanyName) + "</b> — هيتواصل معاك فريق الإدارة لتأكيد الطلب.";
+    currentCompany = company || {};
+    var u = AuthManager.getUser();
+    $("leadTarget").innerHTML = "الشركة: <b>" + esc(currentCompany.name || "") + "</b> — هيتواصل معاك فريق الإدارة لتأكيد الطلب.";
     $("leadFormWrap").classList.remove("d-none");
     $("leadDone").classList.add("d-none");
     $("leadErr").classList.add("d-none");
-    $("leadService").value = "";
-    $("leadDetails").value = "";
+    $("leadPhone").value = (u && u.phone) || "";
+    $("leadAddress").value = "";
+    $("leadProblem").value = "";
+    $("leadWish").value = "";
+    $("leadPhotos").value = "";
+    leadPhotos = []; renderThumbs();
+
+    var svcs = currentCompany.serviceIds || [];
+    var sel = $("leadService");
+    if (!svcs.length) {
+      $("leadServiceGroup").classList.add("d-none");
+      $("leadNoServicesHint").classList.remove("d-none");
+      sel.innerHTML = "";
+    } else {
+      $("leadServiceGroup").classList.remove("d-none");
+      $("leadNoServicesHint").classList.add("d-none");
+      sel.innerHTML = '<option value="">— اختر الخدمة —</option>' + svcs.map(function (s) {
+        return '<option value="' + esc(svcId(s)) + '">' + esc(svcLabel(s)) + "</option>";
+      }).join("");
+    }
     new bootstrap.Modal($("leadModal")).show();
   }
 
+  $("leadPhotos").addEventListener("change", function () {
+    var files = Array.prototype.slice.call(this.files || []);
+    files.forEach(function (f) {
+      if (!/^image\//.test(f.type) || leadPhotos.length >= 3) return;
+      var reader = new FileReader();
+      reader.onload = function () { if (leadPhotos.length < 3) { leadPhotos.push(String(reader.result)); renderThumbs(); } };
+      reader.readAsDataURL(f);
+    });
+    this.value = "";
+  });
+
   $("leadForm").addEventListener("submit", async function (e) {
     e.preventDefault();
-    var serviceId = $("leadService").value, details = $("leadDetails").value.trim(), errBox = $("leadErr");
-    if (!serviceId) { errBox.textContent = "اختر الخدمة المطلوبة أولًا."; errBox.classList.remove("d-none"); return; }
-    if (details.length < 10) { errBox.textContent = "اكتب تفاصيل الطلب بـ 10 أحرف على الأقل."; errBox.classList.remove("d-none"); return; }
+    var errBox = $("leadErr");
+    var phone = $("leadPhone").value.trim(), address = $("leadAddress").value.trim();
+    var problem = $("leadProblem").value.trim(), wish = $("leadWish").value.trim();
+    if (!validPhone(phone)) { errBox.textContent = "اكتب رقم هاتف مصري صحيح (مثال: 01XXXXXXXXX)."; errBox.classList.remove("d-none"); return; }
+    if (address.length < 5) { errBox.textContent = "العنوان لازم يكون 5 أحرف على الأقل."; errBox.classList.remove("d-none"); return; }
+    if (problem.length < 10) { errBox.textContent = "اكتب وصف المشكلة بـ 10 أحرف على الأقل."; errBox.classList.remove("d-none"); return; }
     errBox.classList.add("d-none");
+    var body = { phone: phone, address: address, problemDescription: problem, wish: wish, photos: leadPhotos.slice(0, 3) };
+    var svc = $("leadService").value;
+    if (svc) body.serviceId = svc;
     var btn = $("leadSubmit");
     setLoading(btn, true, "جاري الإرسال...");
     try {
-      await ApiService.createCompanyLead(currentCompanyId, serviceId, details);
+      await submitCompanyLead(currentCompany.id || currentCompany._id, body);
       $("leadFormWrap").classList.add("d-none");
       $("leadDone").classList.remove("d-none");
     } catch (err) { errBox.textContent = err.message; errBox.classList.remove("d-none"); }

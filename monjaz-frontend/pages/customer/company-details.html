@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تفاصيل الشركة — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css?v=30">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<a href="companies.html" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-arrow-right"></i> شركات الصيانة</a></div></nav>
+<div class="container py-4">
+<nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="home.html">الرئيسية</a></li><li class="breadcrumb-item"><a href="companies.html">شركات الصيانة</a></li><li class="breadcrumb-item active">تفاصيل الشركة</li></ol></nav>
+<div id="loader" class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+<div id="content" class="d-none row g-3">
+<div class="col-md-8">
+<div class="monjaz-card mb-3">
+<div class="d-flex gap-3 align-items-center mb-2"><div id="coAvatar"></div>
+<div><h4 id="coName" class="fw-bold mb-0"></h4><div id="coVer" class="mt-1"></div></div></div>
+<p id="coDesc" class="text-muted mt-3"></p>
+<div class="mb-3"><b>الخدمات:</b><div id="coServices" class="mt-1"></div></div>
+<div class="row g-2 small">
+<div class="col-md-6"><i class="fa-solid fa-location-dot text-primary"></i> <b>مناطق الخدمة:</b><div id="coAreas" class="text-muted mt-1"></div></div>
+<div class="col-md-6"><i class="fa-solid fa-phone text-primary"></i> <b>الهاتف:</b><div id="coPhone" class="text-muted mt-1" dir="ltr"></div></div>
+<div class="col-md-6"><i class="fa-solid fa-comments text-primary"></i> <b>طريقة التواصل:</b><div id="coContact" class="text-muted mt-1"></div></div>
+<div class="col-md-6"><i class="fa-solid fa-file-contract text-primary"></i> <b>السجل التجاري:</b><div id="coReg" class="text-muted mt-1" dir="ltr"></div></div>
+</div>
+<div class="alert alert-light border small mb-0 mt-3"><i class="fa-solid fa-shield-halved text-success"></i> شركة معتمدة من إدارة مُنجَز — طلب التواصل بيوصل للإدارة أولًا لتأكيده.</div>
+</div>
+</div>
+<div class="col-md-4"><div class="monjaz-card text-center sticky-book">
+<div class="fw-bold text-primary mb-2"><i class="fa-solid fa-building fa-2x"></i></div>
+<p class="small text-muted">عايز تتواصل مع الشركة؟ اطلب تواصل وهيتواصل معاك فريق الإدارة لتأكيد الطلب.</p>
+<button id="leadBtn" class="btn btn-primary w-100 fw-bold"><i class="fa-solid fa-paper-plane"></i> اطلب تواصل 📨</button>
+<a href="companies.html" class="btn btn-outline-secondary w-100 mt-2">كل الشركات</a>
+</div></div>
+</div>
+</div>
+
+<!-- نافذة طلب التواصل الموسّدة -->
+<div class="modal fade" id="leadModal" tabindex="-1" aria-labelledby="leadModalTitle"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title fw-bold" id="leadModalTitle"><i class="fa-solid fa-paper-plane text-primary"></i> طلب تواصل مع الشركة</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
+<div class="modal-body" id="leadModalBody">
+<div id="leadFormWrap">
+<p id="leadTarget" class="small text-muted mb-3"></p>
+<form id="leadForm">
+<div class="mb-3" id="leadServiceGroup"><label for="leadService" class="form-label small fw-bold">الخدمة المطلوبة</label><select id="leadService" class="form-select"><option value="">— اختر الخدمة —</option></select></div>
+<div id="leadNoServicesHint" class="alert alert-light border small d-none">هذه الشركة بتقدّم خدماتها بشكل عام — اكتب تفاصيلك في الخانة تحت.</div>
+<div class="mb-3"><label for="leadPhone" class="form-label small fw-bold">رقم الهاتف <span class="text-danger">*</span></label><input id="leadPhone" type="tel" dir="ltr" class="form-control" placeholder="01XXXXXXXXX" required></div>
+<div class="mb-3"><label for="leadAddress" class="form-label small fw-bold">العنوان <span class="text-danger">*</span></label><input id="leadAddress" type="text" class="form-control" placeholder="العنوان بالتفصيل (الحد الأدنى 5 أحرف)" required minlength="5"></div>
+<div class="mb-3"><label for="leadProblem" class="form-label small fw-bold">وصف المشكلة <span class="text-danger">*</span></label><textarea id="leadProblem" class="form-control" rows="3" placeholder="وضّح المشكلة بالتقريب..." required minlength="10"></textarea></div>
+<div class="mb-3"><label for="leadWish" class="form-label small fw-bold">اللي عايزه بالظبط (ملاحظات إضافية)</label><textarea id="leadWish" class="form-control" rows="2" placeholder="اختياري..."></textarea></div>
+<div class="mb-3"><label for="leadPhotos" class="form-label small fw-bold">صور المشكلة (حتى 3)</label><input id="leadPhotos" type="file" accept="image/*" multiple class="form-control"><div id="leadThumbs" class="mt-2 d-flex flex-wrap"></div></div>
+<div id="leadErr" class="alert alert-danger py-2 small d-none"></div>
+<button type="submit" id="leadSubmit" class="btn btn-primary w-100">إرسال الطلب ✓</button>
+</form></div>
+<div id="leadDone" class="d-none"><div class="alert alert-success mb-2">تم إرسال طلب التواصل للإدارة — هتواصل معاك الشركة قريبًا</div><button type="button" class="btn btn-outline-primary w-100" data-bs-dismiss="modal">تمام</button></div>
+</div>
+</div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/config.js?v=30"></script>
+<script src="../../assets/js/api.js?v=30"></script>
+<script src="../../assets/js/auth.js?v=30"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var id = new URLSearchParams(location.search).get("id");
+  var allServices = [], company = null, leadPhotos = [];
+
+  // توافق مع توقيع ApiService: القديم (id, serviceId, details) والجديد (id, body)
+  function submitCompanyLead(companyId, body) {
+    if (typeof ApiService.createCompanyLead === "function" && ApiService.createCompanyLead.length < 3) {
+      return ApiService.createCompanyLead(companyId, body);
+    }
+    var headers = { "Content-Type": "application/json" };
+    var tk = (window.AuthManager && AuthManager.getToken && AuthManager.getToken()) ||
+      localStorage.getItem(CONFIG.TOKEN_KEY) || sessionStorage.getItem(CONFIG.TOKEN_KEY);
+    if (tk) headers["Authorization"] = "Bearer " + tk;
+    return fetch(CONFIG.API_BASE_URL + "/companies/" + encodeURIComponent(companyId) + "/leads", {
+      method: "POST", headers: headers, body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (b) {
+        if (!res.ok) throw new Error((b && b.message) || ("خطأ " + res.status));
+        return b;
+      });
+    });
+  }
+
+  function svcLabel(s) {
+    if (!s) return "";
+    if (typeof s === "object") return Mnjz.svcName(s) || s.name || "";
+    var found = allServices.find(function (x) { return (x._id || x.id) === s; });
+    return found ? Mnjz.svcName(found) : String(s);
+  }
+  function svcId(s) {
+    if (!s) return "";
+    return (typeof s === "object" && (s._id || s.id)) || String(s);
+  }
+  function contactLabel(m) {
+    m = String(m || "").toLowerCase();
+    return m === "whatsapp" ? "واتساب" : m === "phone" ? "هاتف" : m === "other" ? "أخرى" : (m || "—");
+  }
+
+  ApiService.getServices().then(function (r) { allServices = r.data || []; }).catch(function () {});
+
+  if (!id) { $("loader").innerHTML = '<div class="alert alert-danger">معرف الشركة مفقود</div>'; return; }
+  ApiService.getCompany(id).then(function (r) {
+    company = r.data || r.company || r;
+    $("loader").classList.add("d-none");
+    $("content").classList.remove("d-none");
+
+    var logo = company.logo
+      ? '<img src="' + esc(Mnjz.imgUrl(company.logo)) + '" width="80" height="80" style="width:80px;height:80px;object-fit:cover;border-radius:16px" alt="">'
+      : '<span class="avatar-initial bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width:80px;height:80px;border-radius:16px;font-size:2.4rem">' + esc((company.name || "ش").charAt(0)) + "</span>";
+    $("coAvatar").innerHTML = logo;
+    $("coName").innerText = company.name || "—";
+    $("coVer").innerHTML = (company.isVerified ? '<span class="verified-pill"><i class="fa-solid fa-shield-halved"></i> موثّقة من مُنجَز</span>' : "") +
+      (company.isActive === false ? ' <span class="badge text-bg-secondary">غير نشطة</span>' : "");
+    $("coDesc").innerText = company.description || "لا يوجد وصف متاح.";
+    var svcs = company.serviceIds || [];
+    $("coServices").innerHTML = svcs.length
+      ? svcs.map(function (s) { return '<span class="chip-toggle" style="cursor:default">' + esc(svcLabel(s)) + "</span>"; }).join(" ")
+      : '<span class="text-muted small">تقدّم خدماتها بشكل عام</span>';
+    $("coAreas").innerText = (company.serviceAreas || []).length ? (company.serviceAreas || []).join("، ") : "—";
+    $("coPhone").innerText = company.phone || "—";
+
+    var cm = contactLabel(company.contactMethod), cv = company.contactValue || "—";
+    if (String(company.contactMethod || "").toLowerCase() === "whatsapp") {
+      var dg = String(cv).replace(/\D/g, "");
+      $("coContact").innerHTML = esc(cm) + ': <a href="https://wa.me/' + esc(dg) + '" target="_blank" rel="noopener" dir="auto">' + esc(cv) + "</a>";
+    } else {
+      $("coContact").innerHTML = esc(cm) + ': <span dir="auto">' + esc(cv) + "</span>";
+    }
+    $("coReg").innerText = company.commercialRegistration || "—";
+    $("leadBtn").addEventListener("click", function () { openLead(); });
+  }).catch(function (e) {
+    $("loader").innerHTML = '<div class="alert alert-danger">تعذّر تحميل بيانات الشركة: ' + esc(e.message) + "</div>";
+  });
+
+  function renderThumbs() {
+    $("leadThumbs").innerHTML = leadPhotos.map(function (src, i) {
+      return '<div class="position-relative m-1"><img src="' + esc(src) + '" style="width:64px;height:64px;object-fit:cover;border-radius:8px" alt="صورة">' +
+        '<button type="button" class="btn btn-danger btn-sm position-absolute top-0 start-0 rounded-circle p-0" style="width:22px;height:22px;line-height:1" data-rm="' + i + '" aria-label="حذف">&times;</button></div>';
+    }).join("");
+    $("leadThumbs").querySelectorAll("[data-rm]").forEach(function (b) {
+      b.addEventListener("click", function () { leadPhotos.splice(Number(b.getAttribute("data-rm")), 1); renderThumbs(); });
+    });
+  }
+
+  function openLead() {
+    if (!AuthManager.isAuthenticated()) {
+      toast("سجّل الدخول أولًا عشان تطلب تواصل مع الشركة", "info");
+      location.href = "../auth/login.html";
+      return;
+    }
+    var u = AuthManager.getUser();
+    $("leadTarget").innerHTML = "الشركة: <b>" + esc(company && company.name || "") + "</b> — هيتواصل معاك فريق الإدارة لتأكيد الطلب.";
+    $("leadFormWrap").classList.remove("d-none");
+    $("leadDone").classList.add("d-none");
+    $("leadErr").classList.add("d-none");
+    $("leadPhone").value = (u && u.phone) || "";
+    $("leadAddress").value = "";
+    $("leadProblem").value = "";
+    $("leadWish").value = "";
+    $("leadPhotos").value = "";
+    leadPhotos = []; renderThumbs();
+
+    var svcs = (company && company.serviceIds) || [];
+    var sel = $("leadService");
+    if (!svcs.length) {
+      $("leadServiceGroup").classList.add("d-none");
+      $("leadNoServicesHint").classList.remove("d-none");
+      sel.innerHTML = "";
+    } else {
+      $("leadServiceGroup").classList.remove("d-none");
+      $("leadNoServicesHint").classList.add("d-none");
+      sel.innerHTML = '<option value="">— اختر الخدمة —</option>' + svcs.map(function (s) {
+        return '<option value="' + esc(svcId(s)) + '">' + esc(svcLabel(s)) + "</option>";
+      }).join("");
+    }
+    new bootstrap.Modal($("leadModal")).show();
+  }
+
+  $("leadPhotos").addEventListener("change", function () {
+    var files = Array.prototype.slice.call(this.files || []);
+    files.forEach(function (f) {
+      if (!/^image\//.test(f.type) || leadPhotos.length >= 3) return;
+      var reader = new FileReader();
+      reader.onload = function () { if (leadPhotos.length < 3) { leadPhotos.push(String(reader.result)); renderThumbs(); } };
+      reader.readAsDataURL(f);
+    });
+    this.value = "";
+  });
+
+  function validPhone(v) {
+    var d = String(v || "").replace(/\D/g, "");
+    if (/^20\d{10}$/.test(d)) d = d.slice(2);
+    return /^01[0-25]\d{8}$/.test(d);
+  }
+
+  $("leadForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var errBox = $("leadErr");
+    var phone = $("leadPhone").value.trim(), address = $("leadAddress").value.trim();
+    var problem = $("leadProblem").value.trim(), wish = $("leadWish").value.trim();
+    if (!validPhone(phone)) { errBox.textContent = "اكتب رقم هاتف مصري صحيح (مثال: 01XXXXXXXXX)."; errBox.classList.remove("d-none"); return; }
+    if (address.length < 5) { errBox.textContent = "العنوان لازم يكون 5 أحرف على الأقل."; errBox.classList.remove("d-none"); return; }
+    if (problem.length < 10) { errBox.textContent = "اكتب وصف المشكلة بـ 10 أحرف على الأقل."; errBox.classList.remove("d-none"); return; }
+    errBox.classList.add("d-none");
+    var body = { phone: phone, address: address, problemDescription: problem, wish: wish, photos: leadPhotos.slice(0, 3) };
+    var svc = $("leadService").value;
+    if (svc) body.serviceId = svc;
+    var btn = $("leadSubmit");
+    setLoading(btn, true, "جاري الإرسال...");
+    try {
+      await submitCompanyLead((company && (company.id || company._id)) || id, body);
+      $("leadFormWrap").classList.add("d-none");
+      $("leadDone").classList.remove("d-none");
+    } catch (err) { errBox.textContent = err.message; errBox.classList.remove("d-none"); }
+    finally { setLoading(btn, false); }
+  });
+})();
+</script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F4C3F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مُنجَز"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
+</html>

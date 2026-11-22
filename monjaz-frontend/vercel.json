@@ -9,6 +9,7 @@
     { "source": "/pages/auth/verification-pending", "destination": "/pages/auth/verification-pending.html" },
     { "source": "/pages/chat", "destination": "/pages/chat.html" },
     { "source": "/pages/customer/companies", "destination": "/pages/customer/companies.html" },
+    { "source": "/pages/customer/company-details", "destination": "/pages/customer/company-details.html" },
     { "source": "/pages/customer/company-leads", "destination": "/pages/customer/company-leads.html" },
     { "source": "/pages/customer/compare", "destination": "/pages/customer/compare.html" },
     { "source": "/pages/customer/home", "destination": "/pages/customer/home.html" },

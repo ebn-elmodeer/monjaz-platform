@@ -18,6 +18,13 @@ const fail = (message, status = 422) => {
 };
 
 const toBool = (v) => v === true || v === 'true';
+// أول قيمة نصية غير فارغة (يدعم الأسماء الجديدة والقديمة للحقول)
+const firstText = (...vals) => {
+  for (const v of vals) {
+    if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+  }
+  return '';
+};
 const cleanIds = (v) => (Array.isArray(v) ? v.filter(isId) : []);
 const cleanAreas = (v) => (Array.isArray(v)
   ? v.map((a) => String(a == null ? '' : a).trim()).filter(Boolean)
@@ -86,35 +93,72 @@ const createLead = async (companyId, customerId, data = {}) => {
   if (!company) fail('الشركة غير موجودة', 404);
   if (!company.isActive) fail('هذه الشركة غير متاحة حاليًا', 404);
 
-  const serviceId = data.serviceId;
-  if (!serviceId || !isId(serviceId)) fail('معرف الخدمة غير صحيح');
-  const service = await Service.findById(serviceId);
-  if (!service) fail('الخدمة غير موجودة', 404);
-
-  const details = String(data.details == null ? '' : data.details).trim();
-  if (details.length < 10 || details.length > 1000) {
-    fail('يرجى كتابة تفاصيل الطلب بين 10 و 1000 حرف');
-  }
-
   const customer = await User.findById(customerId).select('name phone');
   if (!customer) fail('المستخدم غير موجود', 404);
+
+  // الخدمة اختيارية — قد يكتب العميل وصفًا حرًا بدل اختيار خدمة من القائمة
+  let service = null;
+  const serviceId = data.serviceId;
+  if (serviceId !== undefined && serviceId !== null && String(serviceId).trim() !== '') {
+    if (!isId(serviceId)) fail('معرف الخدمة غير صحيح');
+    service = await Service.findById(serviceId);
+    if (!service) fail('الخدمة غير موجودة', 404);
+  }
+
+  // رقم الهاتف: يُفضَّل المرسل في الطلب، وإلا يُؤخذ من حساب المستخدم
+  const phone = firstText(data.phone, data.customerPhone) || firstText(customer.phone);
+  if (!phone) fail('رقم الهاتف مطلوب');
+  if (!/^01[0-9]{9}$/.test(phone)) fail('رقم الهاتف غير صحيح — يجب أن يكون 11 رقمًا مصريًا');
+
+  const address = firstText(data.address, data.customerAddress);
+  if (address.length < 5 || address.length > 300) {
+    fail('يرجى كتابة العنوان بين 5 و 300 حرف');
+  }
+
+  // وصف المشكلة — details مقبول كاسم قديم عندما لا يُرسل problemDescription
+  const problemDescription = firstText(data.problemDescription, data.details);
+  if (problemDescription.length < 10 || problemDescription.length > 2000) {
+    fail('يرجى كتابة تفاصيل الطلب بين 10 و 2000 حرف');
+  }
+
+  const wish = firstText(data.wish, data.customerWish);
+  if (wish.length > 2000) fail('رغبة العميل يجب ألا تتجاوز 2000 حرف');
+
+  // الصور: data URI، حتى 3 صور وبحد 3 ميجابايت للصورة الواحدة
+  const rawPhotos = data.photos == null ? [] : data.photos;
+  if (!Array.isArray(rawPhotos)) fail('الصور يجب أن تكون قائمة');
+  if (rawPhotos.length > 3) fail('يمكن إرفاق 3 صور كحد أقصى');
+  const MAX_PHOTO_LENGTH = 3 * 1024 * 1024;
+  const photos = rawPhotos.map((photo) => {
+    if (typeof photo !== 'string' || !photo.startsWith('data:image/')) fail('صورة غير صحيحة');
+    if (photo.length > MAX_PHOTO_LENGTH) fail('حجم الصورة كبير جدًا — الحد الأقصى 3 ميجابايت');
+    return photo;
+  });
 
   const lead = await CompanyLead.create({
     companyId: company._id,
     companyName: company.name,
     customerId: customer._id,
     customerName: customer.name,
-    customerPhone: customer.phone,
-    serviceId: service._id,
-    serviceName: service.name,
-    details,
+    customerPhone: phone,
+    customerAddress: address,
+    serviceId: service ? service._id : undefined,
+    serviceName: service ? service.name : '',
+    details: problemDescription, // مرآة للاسم القديم حتى لا تنكسر العروض الحالية
+    problemDescription,
+    customerWish: wish,
+    photos,
     status: 'pending',
     channel: 'whatsapp'
   });
 
   // إشعار كل الأدمن بوصول طلب تواصل جديد (لا يُفشل الطلب لو فشل الإشعار)
   const admins = await User.find({ role: 'admin' }).select('_id').lean();
-  const message = `طلب تواصل جديد من ${customer.name} لشركة ${company.name} — خدمة ${service.name}`;
+  const excerpt = problemDescription.length > 120
+    ? problemDescription.slice(0, 120) + '…'
+    : problemDescription;
+  const message = `طلب تواصل جديد من ${customer.name} (${phone}) لشركة ${company.name}`
+    + `${service ? ` — خدمة ${service.name}` : ''} — وصف الطلب: ${excerpt}`;
   for (const admin of admins) {
     Notification.create({
       userId: admin._id,
@@ -295,13 +339,20 @@ const sendLead = async (id, data = {}) => {
   lead.sentAt = new Date();
   await lead.save();
 
-  // إشعار العميل بأن طلبه وصل للشركة
+  // إشعار العميل بأن طلبه وصل للشركة، مع بيانات التواصل التي يحتاجها
   if (lead.customerId) {
+    const contactInfo = [
+      lead.customerPhone ? `رقم التواصل: ${lead.customerPhone}` : '',
+      lead.customerAddress ? `العنوان: ${lead.customerAddress}` : ''
+    ].filter(Boolean).join(' — ');
+    const message = `تم إرسال طلبك لشركة ${lead.companyName}`
+      + `${note ? ' — ملاحظة: ' + note : ''}`
+      + `${contactInfo ? ' — ' + contactInfo : ''}`;
     Notification.create({
       userId: lead.customerId,
       type: 'COMPANY_LEAD_SENT',
       title: 'تم إرسال طلبك للشركة',
-      message: `تم إرسال طلبك لشركة ${lead.companyName} ${note ? '— ملاحظة: ' + note : ''}`
+      message
     }).catch(() => {});
   }
 

@@ -60,6 +60,10 @@ a:hover { color: var(--primary-hover); }
 /* الأزرار داخل الكروت تحافظ على لونها (أبيض داخل .btn-primary) */
 .monjaz-card.hoverable a.btn-primary { color: #fff !important; }
 .monjaz-card.hoverable a.btn-outline-primary { color: var(--primary) !important; }
+.monjaz-card a.btn-outline-primary:hover,
+.monjaz-card.hoverable a.btn-outline-primary:hover { color: #fff !important; background: var(--primary) !important; border-color: var(--primary) !important; }
+[data-theme="dark"] .monjaz-card a.btn-outline-primary:hover,
+[data-theme="dark"] .monjaz-card.hoverable a.btn-outline-primary:hover { color: #fff !important; background: #0f766e !important; border-color: #0f766e !important; }
 
 /* ===== Logo (مطابق _5) ===== */
 .logo-mark { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 10px; background: var(--teal-bright); color: #fff; font-weight: 800; font-size: 15px; }
