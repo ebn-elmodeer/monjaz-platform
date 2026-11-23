@@ -90,4 +90,8 @@ router.patch('/company-leads/:id/close', companyController.closeLead);
 // سجل التدقيق — من فعل ماذا ومتى
 router.get('/audit-logs', auditController.list);
 
+// رموز التحقق النشطة — الدعم يقرأ الكود ويرسله للعميل عبر واتساب (قناة مجانية)
+router.get('/otps', adminController.adminListOtps);
+router.delete('/otps/:phone', adminController.adminInvalidateOtp);
+
 module.exports = router;

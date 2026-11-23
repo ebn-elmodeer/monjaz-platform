@@ -142,18 +142,20 @@ const forgotPassword = async (req, res) => {
       });
     }
 
-    // Generate secure OTP
-    const { generateOTP, setOTP } = require('../utils/otp');
+    // Generate secure OTP — محفوظ في MongoDB (مش في الذاكرة)
     const otp = generateOTP();
-    
+
     // Store OTP with 10-minute TTL
-    setOTP(phone, otp, 10);
-    
-    // في الإنتاج: يُرسل عبر SMS/واتساب — لا يُسجّل في اللوج
-    
+    await setOTP(phone, otp, 10);
+
+    // في الإنتاج: الدعم يقرأ الرمز من لوحة الأدمن ويرسله عبر واتساب — لا يُطبع في اللوج أبدًا
+    // في التطوير فقط نرجّعه في الرد عشان اختبار محلي من غير أي خدمة خارجية
+    const devOtp = process.env.NODE_ENV !== 'production' ? { devOtp: otp } : {};
+
     res.json({
       success: true,
-      message: 'تم إرسال رمز التحقق'
+      message: 'تم إرسال رمز التحقق',
+      ...devOtp
     });
   } catch (error) {
     console.error('Forgot password error:', error);
@@ -168,11 +170,12 @@ const resetPassword = async (req, res) => {
   try {
     const { phone, otp, newPassword } = req.body;
     
-    const allowed = hitAttempt(phone);
-    if (!allowed) {
+    // الدالة القديمة كانت ترجّع true = مسموح؛ النسخة الجديدة (MongoDB) ترجّع true = محظور
+    const blocked = await hitAttempt(phone);
+    if (blocked) {
       return res.status(429).json({ success: false, message: 'محاولات كثيرة جدًا — اطلب رمزًا جديدًا بعد 10 دقائق' });
     }
-    if (!verifyOTP(phone, otp)) {
+    if (!(await verifyOTP(phone, otp))) {
       return res.status(400).json({
         success: false,
         message: 'رمز التحقق غير صحيح أو منتهي الصلاحية'

@@ -113,7 +113,7 @@ function statusBadge(status) {
 
 function avatarHtml(name, img) {
   const ch = String((name || "؟").trim().charAt(0) || "؟").replace(/["<>]/g, "");
-  if (img) return '<img src="' + esc(Mnjz.imgUrl(img)) + '" class="rounded-circle" width="48" height="48" style="object-fit:cover" alt="" data-avname="' + ch + '" onerror="avatarImgFallback(this)">';
+  if (img) return '<img src="' + esc(Mnjz.imgUrl(img)) + '" class="rounded-circle" width="48" height="48" style="object-fit:cover" alt="" loading="lazy" decoding="async" data-avname="' + ch + '" onerror="avatarImgFallback(this)">';
   return '<div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width:48px;height:48px">' + ch + "</div>";
 }
 // أي صورة بروفايل مكسورة (مثلًا ملف مش موجود على السيرفر) ترجع للحرف الافتراضي بدل أيقونة مكسورة
@@ -132,7 +132,7 @@ function avatarEditHtml(name, img, size) {
   size = size || 96;
   const safe = String(name || "؟").replace(/[<>&"]/g, "");
   const inner = img
-    ? '<img src="' + esc(Mnjz.imgUrl(img)) + '" width="' + size + '" height="' + size + '" alt="">'
+    ? '<img src="' + esc(Mnjz.imgUrl(img)) + '" width="' + size + '" height="' + size + '" alt="" loading="lazy" decoding="async">'
     : '<div class="avatar-initial bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width:' + size + "px;height:" + size + "px;font-size:" + Math.round(size / 2.5) + 'px">' + (safe.trim().charAt(0) || "؟") + "</div>";
   return '<span class="avatar-edit" role="button" tabindex="0" title="اضغط لتغيير صورتك">' + inner + '<span class="avatar-overlay"><i class="fa-solid fa-camera"></i></span></span>';
 }
@@ -162,6 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.id = "themeToggle";
       btn.className = "btn btn-outline-secondary btn-sm theme-toggle";
       btn.title = "وضع ليلي / نهاري";
+      btn.setAttribute("aria-label", "تبديل الوضع الليلي / النهاري");
       btn.innerHTML = document.documentElement.getAttribute("data-theme") === "dark" ? "☀️" : "🌙";
       btn.addEventListener("click", () => {
         applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");

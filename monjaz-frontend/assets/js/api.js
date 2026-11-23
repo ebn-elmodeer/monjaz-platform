@@ -536,6 +536,13 @@
     getSiteReviews(limit = 6) {
       return fetch(base() + "/site-reviews?limit=" + (limit || 6), { headers: authHeaders(false) }).then(parse);
     },
+    // الإدارة: رموز التحقق النشطة (للدعم يسلّمها عبر واتساب) — GET /admin/otps
+    adminGetOtps() {
+      return fetch(base() + "/admin/otps", { headers: authHeaders(false) }).then(parse);
+    },
+    adminInvalidateOtp(phone) {
+      return fetch(base() + "/admin/otps/" + encodeURIComponent(phone), { method: "DELETE", headers: authHeaders(false) }).then(parse);
+    },
     // الإدارة: كل آراء الموقع (ظاهرة ومخفية) — GET /site-reviews/admin
     adminGetSiteReviews(q = {}) {
       return fetch(base() + "/site-reviews/admin" + qs(q), { headers: authHeaders(false) }).then(parse);

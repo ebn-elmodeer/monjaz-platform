@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=36">
+<link rel="stylesheet" href="../../assets/css/style.css?v=37">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script></head>
@@ -40,18 +40,18 @@
 <div class="monjaz-card mb-3">
 <h6 class="fw-bold"><i class="fa-solid fa-comments text-primary"></i> <span data-i18n="tr_chat">المحادثة مع الفني</span></h6>
 <div id="msgs" style="max-height:300px;overflow-y:auto" class="mb-2 d-flex flex-column gap-2"></div>
-<div id="chatImgPreview" class="mb-2 d-none"><div class="d-inline-block position-relative"><img id="chatImgThumb" src="" alt="" style="max-width:120px;max-height:120px" class="rounded border"><button type="button" id="chatImgRemove" class="btn btn-sm btn-danger rounded-circle position-absolute top-0 start-0 p-0" style="width:24px;height:24px;line-height:1" title="إزالة الصورة">×</button></div></div>
-<div class="input-group"><button type="button" id="attachChatImg" class="btn btn-outline-secondary" title="إرفاق صورة"><i class="fa-solid fa-paperclip"></i></button><input id="msgIn" class="form-control" data-i18n-ph="tr_msg_ph" placeholder="اكتب رسالة..."><button id="sendMsg" class="btn btn-primary" data-i18n="tr_send">إرسال</button></div>
+<div id="chatImgPreview" class="mb-2 d-none"><div class="d-inline-block position-relative"><img id="chatImgThumb" src="" alt="" loading="lazy" decoding="async" style="max-width:120px;max-height:120px" class="rounded border"><button type="button" id="chatImgRemove" class="btn btn-sm btn-danger rounded-circle position-absolute top-0 start-0 p-0" style="width:24px;height:24px;line-height:1" title="إزالة الصورة" aria-label="إزالة الصورة">×</button></div></div>
+<div class="input-group"><button type="button" id="attachChatImg" class="btn btn-outline-secondary" title="إرفاق صورة" aria-label="إرفاق صورة"><i class="fa-solid fa-paperclip"></i></button><input id="msgIn" class="form-control" data-i18n-ph="tr_msg_ph" placeholder="اكتب رسالة..."><button id="sendMsg" class="btn btn-primary" data-i18n="tr_send">إرسال</button></div>
 <input type="file" id="chatImgInput" accept="image/*" class="d-none">
 <div class="small text-muted mt-1" id="sockState" data-i18n="tr_sock_off">غير متصل بالمحادثة الفورية</div>
 </div>
 <div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary"></i><div class="small mb-2" data-i18n="tr_support">دعم مُنجَز 24/7 — كلمنا واتساب</div><a id="waSupport" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span data-i18n="tr_wa">واتساب الدعم</span></a></div>
 </div></div>
 </div></div>
-<script src="../../assets/js/config.js?v=36"></script>
-<script src="../../assets/js/api.js?v=36"></script>
-<script src="../../assets/js/auth.js?v=36"></script>
-<script src="../../assets/js/realtime.js?v=36"></script>
+<script src="../../assets/js/config.js?v=37"></script>
+<script src="../../assets/js/api.js?v=37"></script>
+<script src="../../assets/js/auth.js?v=37"></script>
+<script src="../../assets/js/realtime.js?v=37"></script>
 <script>
 (function () {
   const me = AuthManager.requireAuth(["customer", "provider", "admin"]);
@@ -122,7 +122,7 @@
       "<br>" + t("tr_addr") + [x.address.governorate, x.address.city, x.address.area, x.address.street, x.address.building].filter(Boolean).map(esc).join(" - ") +
       "<br>" + t("tr_time") + esc(new Date(x.preferredTime.date).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US") + " (" + (x.preferredTime.timeFrom || "") + "-" + (x.preferredTime.timeTo || "") + ")") +
       "<br>" + t("tr_fee") + "<b>" + esc(x.inspectionFee) + " " + t("tr_cash") + "</b>" +
-      (x.images && x.images.length ? "<br>" + x.images.map(function (im) { return '<img src="' + esc(Mnjz.imgUrl(im)) + '" width="80" height="80" class="rounded border m-1" style="object-fit:cover">'; }).join("") : "");
+      (x.images && x.images.length ? "<br>" + x.images.map(function (im) { return '<img src="' + esc(Mnjz.imgUrl(im)) + '" width="80" height="80" class="rounded border m-1" style="object-fit:cover" loading="lazy" decoding="async" alt="صورة مرفقة بالطلب">'; }).join("") : "");
     // سياسة الإلغاء حسب حركة الفني: لسه متحركش = مجاني — اتحرك (طريق/وصل) = 10ج للمنصة من المبلغ المحجوز
     const lateCancel = ["ON_THE_WAY", "ARRIVED"].includes(x.status);
     renderPay(x);
@@ -290,7 +290,7 @@
     if ((x.completionPhotos && x.completionPhotos.length) || x.status === "COMPLETED" || x.status === "RATED") {
       const canConfirmReceipt = x.status === "COMPLETED" && !x.customerConfirmed && me.role === "customer";
       h += "<div class='alert alert-light border small mt-2 mb-0'>📸 <b>صور إثبات الإنجاز:</b><br>" +
-        ((x.completionPhotos || []).map(function (im) { return '<a target="_blank" href="' + esc(Mnjz.imgUrl(im)) + '"><img src="' + esc(Mnjz.imgUrl(im)) + '" width="80" height="80" class="rounded border m-1" style="object-fit:cover"></a>'; }).join("") || "—") +
+        ((x.completionPhotos || []).map(function (im) { return '<a target="_blank" href="' + esc(Mnjz.imgUrl(im)) + '"><img src="' + esc(Mnjz.imgUrl(im)) + '" width="80" height="80" class="rounded border m-1" style="object-fit:cover" loading="lazy" decoding="async" alt="صورة مرفقة بالطلب"></a>'; }).join("") || "—") +
         (x.completionNote ? "<br>ملاحظة الفني: " + esc(x.completionNote) : "") +
         "<br>الاستلام: <b>" + (x.customerConfirmed ? "مؤكد من العميل ✓" : "بانتظار تأكيد العميل") + "</b>" +
         (canConfirmReceipt ? "<br><button class='btn btn-sm btn-success mt-2' id='confirmReceiptBtn'>✅ تأكيد استلام الشغل</button>" : "") +
@@ -371,7 +371,7 @@
     box.innerHTML = arr.map(function (m) {
       const sid = String((m.senderId && (m.senderId._id || m.senderId)) || "");
       const mine = sid === myId;
-      return '<div class="' + (mine ? "chat-bubble-me align-self-start" : "chat-bubble-other align-self-end") + ' p-2 px-3" style="max-width:85%">' + esc(m.text || "") + (m.image ? '<br><img src="' + esc(Mnjz.imgUrl(m.image)) + '" style="max-width:150px" class="rounded">' : "") + "</div>";
+      return '<div class="' + (mine ? "chat-bubble-me align-self-start" : "chat-bubble-other align-self-end") + ' p-2 px-3" style="max-width:85%">' + esc(m.text || "") + (m.image ? '<br><img src="' + esc(Mnjz.imgUrl(m.image)) + '" style="max-width:150px" class="rounded" loading="lazy" decoding="async" alt="صورة في المحادثة">' : "") + "</div>";
     }).join("");
     box.scrollTop = box.scrollHeight;
   }

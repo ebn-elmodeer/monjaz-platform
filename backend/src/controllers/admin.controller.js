@@ -304,6 +304,49 @@ const toggleCoupon = async (req, res) => {
   }
 };
 
+// عرض رموز التحقق النشطة — قناة التوصيل عبر واتساب (الدعم ينسخ الكود ويرسله)
+const adminListOtps = async (req, res) => {
+  try {
+    const otps = await adminService.listActiveOtps();
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'OTP_VIEWED',
+      targetType: 'OtpCode',
+      details: `عرض ${otps.length} رمز نشط`
+    });
+    res.json({ success: true, data: { otps } });
+  } catch (error) {
+    console.error('List OTPs error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+// إبطال رمز/رموز رقم معيّن
+const adminInvalidateOtp = async (req, res) => {
+  try {
+    const phone = String(req.params.phone || '').trim();
+    const result = await adminService.invalidateOtp(phone);
+    const count = result && result.modifiedCount ? result.modifiedCount : 0;
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'OTP_INVALIDATED',
+      targetType: 'OtpCode',
+      targetId: phone,
+      details: `إبطال ${count} رمز`
+    });
+    res.json({
+      success: true,
+      message: count ? 'تم إبطال رمز التحقق' : 'لا توجد رموز نشطة لهذا الرقم',
+      data: { invalidated: count }
+    });
+  } catch (error) {
+    console.error('Invalidate OTP error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
 module.exports = {
   getDashboardStats,
   getUsers,
@@ -322,5 +365,7 @@ module.exports = {
   resolveDispute,
   listCoupons,
   createCoupon,
-  toggleCoupon
+  toggleCoupon,
+  adminListOtps,
+  adminInvalidateOtp
 };

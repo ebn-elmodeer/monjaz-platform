@@ -2,6 +2,7 @@ const User = require('../models/User');
 const ProviderProfile = require('../models/ProviderProfile');
 const ServiceRequest = require('../models/ServiceRequest');
 const Review = require('../models/Review');
+const OtpCode = require('../models/OtpCode');
 const cache = require('../utils/cache');
 
 const STATS_KEY = 'admin:stats';
@@ -393,6 +394,22 @@ const settleDebt = async (id, notes) => {
   return entry;
 };
 
+// رموز التحقق النشطة — الدعم يقرأ الكود ويرسله للعميل عبر واتساب (بدون أي خدمة مدفوعة)
+const listActiveOtps = async () => {
+  return OtpCode.find({ used: false, expiresAt: { $gt: new Date() } })
+    .select('phone code expiresAt attempts createdAt')
+    .sort({ createdAt: -1 })
+    .lean();
+};
+
+// إبطال كل رموز الهاتف (مثلًا لو العميل طلب إلغاء الرمز)
+const invalidateOtp = async (phone) => {
+  return OtpCode.updateMany(
+    { phone, used: false },
+    { $set: { used: true, expiresAt: new Date() } }
+  );
+};
+
 module.exports = {
   getDashboardStats,
   getUsers,
@@ -406,5 +423,7 @@ module.exports = {
   getLedger,
   settleDebt,
   confirmDebtPayment,
-  rejectDebtPayment
+  rejectDebtPayment,
+  listActiveOtps,
+  invalidateOtp
 };

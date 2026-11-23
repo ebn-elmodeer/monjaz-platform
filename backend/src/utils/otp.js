@@ -1,84 +1,91 @@
 const crypto = require('crypto');
+const OtpCode = require('../models/OtpCode');
 
-// In-memory OTP store with TTL (in production, use Redis)
-class OTPStore {
-  constructor() {
-    this.store = new Map();
-    this.attempts = new Map(); // حدود محاولات التخمين لكل رقم
-    this.cleanupInterval = setInterval(() => this.cleanup(), 60000); // Cleanup every minute
-  }
+// كل الدوال هنا async ومبنية على MongoDB — مفيش أي Map في الذاكرة
+// كده الرموز بتفضل محفوظة بعد إعادة تشغيل السيرفر، والدعم يقدر يشوفها من لوحة الأدمن
 
-  generateOTP() {
-    return crypto.randomInt(100000, 999999).toString();
-  }
+// رمز من 6 أرقام
+const generateOTP = () => crypto.randomInt(100000, 999999).toString();
 
-  // حد لمحاولات التخمين: 5 محاولات خاطئة في 10 دقائق لكل رقم هاتف
-  hitAttempt(phone, max = 5, ttlMinutes = 10) {
-    const now = Date.now();
-    let e = this.attempts.get(phone);
-    if (!e || now > e.resetAt) e = { count: 0, resetAt: now + ttlMinutes * 60 * 1000 };
-    e.count += 1;
-    this.attempts.set(phone, e);
-    return e.count <= max;
-  }
+// تخزين/تجديد رمز الهاتف: نبطل كل الرموز القديمة وننشئ أو نحدّث رمز واحد نشط
+const setOTP = async (phone, code, ttlMinutes = 10) => {
+  const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
 
-  resetAttempts(phone) {
-    this.attempts.delete(phone);
-  }
+  // رمز جديد = إبطال كل الرموز القديمة لهذا الرقم + تصفير عدّاد المحاولات
+  await OtpCode.updateMany({ phone, used: false }, { $set: { used: true } });
 
-  setOTP(phone, otp, ttlMinutes = 10) {
-    const expiresAt = Date.now() + ttlMinutes * 60 * 1000;
-    this.store.set(phone, { otp, expiresAt });
-    this.resetAttempts(phone); // رمز جديد = تنظيف عدّاد المحاولات
-  }
+  return OtpCode.findOneAndUpdate(
+    { phone },
+    { $set: { code: String(code), expiresAt, attempts: 0, used: false } },
+    { upsert: true, new: true, setDefaultsOnInsert: true }
+  );
+};
 
-  getOTP(phone) {
-    const entry = this.store.get(phone);
-    if (!entry) return null;
-    if (Date.now() > entry.expiresAt) {
-      this.store.delete(phone);
-      return null;
-    }
-    return entry.otp;
-  }
+// التحقق: نجيب أحدث رمز غير مستخدم وغير منتهي، ولو طابق نعلّمه مستخدم (مرة واحدة بس)
+const verifyOTP = async (phone, code) => {
+  const now = new Date();
+  const entry = await OtpCode.findOne({
+    phone,
+    used: false,
+    expiresAt: { $gt: now }
+  }).sort({ createdAt: -1, _id: -1 });
 
-  verifyOTP(phone, otp) {
-    const storedOTP = this.getOTP(phone);
-    if (!storedOTP) return false;
-    if (storedOTP !== otp) return false;
-    this.store.delete(phone); // OTP can only be used once
-    this.resetAttempts(phone);
+  if (!entry) return false;
+  if (entry.code !== String(code || '')) return false;
+
+  entry.used = true; // الكود يُستخدم مرة واحدة فقط
+  await entry.save();
+  return true;
+};
+
+// حد محاولات التخمين (5 محاولات في 10 دقائق مثلًا)
+// يرجّع true معناها "محظور" — لازم المتصل يوقف ويطلب رمز جديد
+const hitAttempt = async (phone, max = 5, ttlMinutes = 10) => {
+  const now = new Date();
+  const entry = await OtpCode.findOne({
+    phone,
+    used: false,
+    expiresAt: { $gt: now }
+  }).sort({ createdAt: -1, _id: -1 });
+
+  if (!entry) return false; // مفيش رمز نشط → مفيش حاجة نتتبعها
+
+  const cooldownMs = ttlMinutes * 60 * 1000;
+  const lastAttemptAt = entry.updatedAt || entry.createdAt;
+
+  // فترة تهدئة: لو وصلنا للحد، نمنع أي محاولة لمدة ttlMinutes من آخر محاولة
+  if (entry.attempts >= max && lastAttemptAt && (now.getTime() - lastAttemptAt.getTime()) < cooldownMs) {
     return true;
   }
 
-  cleanup() {
-    const now = Date.now();
-    for (const [phone, entry] of this.store.entries()) {
-      if (now > entry.expiresAt) {
-        this.store.delete(phone);
-      }
-    }
-    for (const [phone, entry] of this.attempts.entries()) {
-      if (now > entry.resetAt) {
-        this.attempts.delete(phone);
-      }
-    }
+  entry.attempts += 1;
+
+  // بلوغ الحد الأقصى: نبطل الكود فورًا عشان ما يتخمّنش بعد كده
+  if (entry.attempts >= max) {
+    entry.expiresAt = now; // TTL هيمسح السجل تلقائيًا بعدين
   }
 
-  shutdown() {
-    clearInterval(this.cleanupInterval);
-    this.store.clear();
-    this.attempts.clear();
-  }
-}
+  await entry.save();
+  return entry.attempts >= max;
+};
 
-const otpStore = new OTPStore();
+// تصفير عدّاد المحاولات على الرمز النشط (بعد إرسال رمز جديد مثلًا)
+const resetAttempts = async (phone) => {
+  await OtpCode.updateMany(
+    { phone, used: false, expiresAt: { $gt: new Date() } },
+    { $set: { attempts: 0, updatedAt: new Date() } }
+  );
+  return true;
+};
+
+// محتاجين نبقي الاسم ده للتوافق مع الكود القديم — بقى no-op (مفيش timer أو خريطة ننظفها)
+const shutdown = () => {};
 
 module.exports = {
-  generateOTP: () => otpStore.generateOTP(),
-  setOTP: (phone, otp, ttlMinutes) => otpStore.setOTP(phone, otp, ttlMinutes),
-  verifyOTP: (phone, otp) => otpStore.verifyOTP(phone, otp),
-  hitAttempt: (phone, max, ttlMinutes) => otpStore.hitAttempt(phone, max, ttlMinutes),
-  resetAttempts: (phone) => otpStore.resetAttempts(phone),
-  shutdown: () => otpStore.shutdown()
+  generateOTP,
+  setOTP,
+  verifyOTP,
+  hitAttempt,
+  resetAttempts,
+  shutdown
 };
