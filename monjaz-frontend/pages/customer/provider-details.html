@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=38">
+<link rel="stylesheet" href="../../assets/css/style.css?v=39">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -33,18 +33,83 @@
 <p class="small text-muted">رسوم الكشف — تُدفع قبل الوصول ، ولا يُحَرّر للفني إلا بعد تأكيدك لاستلام الشغل</p>
 <div id="wAvail" class="mb-3"></div>
 <a id="reqBtn" class="btn btn-primary w-100 fw-bold mb-2">طلب الخدمة الآن ←</a>
+<button id="meetBtn" class="btn btn-outline-primary w-100 mb-2"><i class="fa-solid fa-calendar-plus"></i> احجز استشارة أونلاين 📅</button>
 <button id="cmpBtn" class="btn btn-outline-secondary w-100">+ إضافة للمقارنة</button>
 <hr><p class="small text-muted mb-0"><i class="fa-solid fa-lock text-success"></i> مستحقات الفني محجوزة عند المنصة حتى تتأكد استلام الشغل</p>
 </div></div>
 </div></div>
-<script src="../../assets/js/config.js?v=38"></script>
-<script src="../../assets/js/api.js?v=38"></script>
-<script src="../../assets/js/auth.js?v=38"></script>
-<script src="../../assets/js/compare.js?v=38"></script>
+
+<!-- نافذة اقتراح استشارة أونلاين -->
+<div class="modal fade" id="meetModal" tabindex="-1" aria-labelledby="meetModalTitle"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+<div class="modal-header"><h5 class="modal-title fw-bold" id="meetModalTitle"><i class="fa-solid fa-video text-primary"></i> احجز استشارة أونلاين 📅</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
+<div class="modal-body">
+<p id="meetTarget" class="small text-muted mb-3"></p>
+<form id="meetForm">
+<div class="mb-3"><label for="meetService" class="form-label small fw-bold">الخدمة (اختياري)</label><select id="meetService" class="form-select"><option value="">— اختر الخدمة —</option></select></div>
+<div class="row g-2 mb-3"><div class="col-6"><label for="meetDate" class="form-label small fw-bold">التاريخ <span class="text-danger">*</span></label><input id="meetDate" type="date" class="form-control" required></div><div class="col-3"><label for="meetFrom" class="form-label small fw-bold">من</label><input id="meetFrom" type="time" class="form-control" value="10:00" required></div><div class="col-3"><label for="meetTo" class="form-label small fw-bold">إلى</label><input id="meetTo" type="time" class="form-control" value="11:00" required></div></div>
+<div class="mb-3"><label for="meetNotes" class="form-label small fw-bold">ملاحظات (اختياري)</label><textarea id="meetNotes" class="form-control" rows="3" placeholder="موضوع الاستشارة..."></textarea></div>
+<div class="mb-3"><label for="meetUrlIn" class="form-label small fw-bold">رابط الميتنج (اختياري)</label><input id="meetUrlIn" type="url" dir="ltr" class="form-control" placeholder="https://meet.google.com/..."></div>
+<div id="meetErr" class="alert alert-danger py-2 small d-none"></div>
+<button type="submit" id="meetSubmit" class="btn btn-primary w-100">إرسال الاقتراح ✓</button>
+</form></div>
+</div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/js/config.js?v=39"></script>
+<script src="../../assets/js/api.js?v=39"></script>
+<script src="../../assets/js/auth.js?v=39"></script>
+<script src="../../assets/js/compare.js?v=39"></script>
 <script>
 (function () {
   var id = new URLSearchParams(location.search).get("id");
   if (!id) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">معرف الفني مفقود</div>'; return; }
+
+  /* ---------- اقتراح استشارة أونلاين ---------- */
+  var providerId = null, meetModal = null;
+  function todayStr() {
+    var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+  }
+  document.getElementById("meetDate").min = todayStr();
+  function fillMeetServices(svcs) {
+    document.getElementById("meetService").innerHTML = '<option value="">— اختر الخدمة —</option>' + (svcs || []).map(function (s) {
+      var sid = (s && typeof s === "object") ? (s._id || s.id || "") : s;
+      var nm = (s && typeof s === "object") ? (s.name || "") : String(s || "");
+      return '<option value="' + esc(sid) + '">' + esc(nm) + "</option>";
+    }).join("");
+  }
+  document.getElementById("meetForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var errBox = document.getElementById("meetErr");
+    errBox.classList.add("d-none");
+    var date = document.getElementById("meetDate").value;
+    var from = document.getElementById("meetFrom").value;
+    var to = document.getElementById("meetTo").value;
+    var urlVal = document.getElementById("meetUrlIn").value.trim();
+    if (!providerId || !date || !from || !to) {
+      errBox.textContent = "اختر التاريخ والوقت أولًا"; errBox.classList.remove("d-none"); return;
+    }
+    if (urlVal && !/^https?:\/\//i.test(urlVal)) {
+      errBox.textContent = "رابط الميتنج لازم يبدأ بـ https://"; errBox.classList.remove("d-none"); return;
+    }
+    var btn = document.getElementById("meetSubmit");
+    setLoading(btn, true, "جاري الإرسال...");
+    try {
+      await ApiService.createMeeting({
+        providerId: providerId,
+        serviceId: document.getElementById("meetService").value || undefined,
+        date: date, timeFrom: from, timeTo: to,
+        notes: document.getElementById("meetNotes").value.trim() || undefined,
+        meetUrl: urlVal || undefined
+      });
+      toast("تم اقتراح الميتنج — الفني هيراجع الطلب ✓");
+      if (meetModal) meetModal.hide();
+      document.getElementById("meetForm").reset();
+      document.getElementById("meetDate").min = todayStr();
+    } catch (err) {
+      errBox.textContent = err.message; errBox.classList.remove("d-none");
+    } finally { setLoading(btn, false); }
+  });
+
   ApiService.getProviderById(id).then(function (r) {
     var p = r.data;
     document.getElementById("loader").classList.add("d-none");
@@ -66,6 +131,14 @@
     document.getElementById("pAreas").innerText = (p.serviceAreas || []).join("، ");
     document.getElementById("pSvcs").innerHTML = (p.services || []).map(function (s) { return '<span class="chip-toggle" style="cursor:default">' + esc(s.name || s) + "</span> "; }).join("");
     document.getElementById("reqBtn").href = "request-service?providerId=" + encodeURIComponent(p.id || id);
+    providerId = p.id || id;
+    fillMeetServices(p.services || []);
+    document.getElementById("meetTarget").innerText = "استشارة أونلاين مع " + (p.name || "الفني");
+    document.getElementById("meetBtn").addEventListener("click", function () {
+      if (!AuthManager.requireAuth(["customer"])) return;
+      if (!meetModal) meetModal = new bootstrap.Modal(document.getElementById("meetModal"));
+      meetModal.show();
+    });
     document.getElementById("cmpBtn").addEventListener("click", function () {
       CompareManager.addProvider({ _id: p.id || id, name: p.name, experienceYears: p.experienceYears, inspectionFee: p.inspectionFee, rating: p.averageRating, reviewsCount: p.reviewsCount, serviceAreas: p.serviceAreas, profession: p.profession || "", topProvider: !!p.topProvider, avgResponseMinutes: p.avgResponseMinutes || 0 });
     });

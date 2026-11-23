@@ -13,6 +13,7 @@
     { "source": "/pages/customer/company-leads", "destination": "/pages/customer/company-leads.html" },
     { "source": "/pages/customer/compare", "destination": "/pages/customer/compare.html" },
     { "source": "/pages/customer/home", "destination": "/pages/customer/home.html" },
+    { "source": "/pages/customer/meetings", "destination": "/pages/customer/meetings.html" },
     { "source": "/pages/customer/profile", "destination": "/pages/customer/profile.html" },
     { "source": "/pages/customer/provider-details", "destination": "/pages/customer/provider-details.html" },
     { "source": "/pages/customer/providers", "destination": "/pages/customer/providers.html" },

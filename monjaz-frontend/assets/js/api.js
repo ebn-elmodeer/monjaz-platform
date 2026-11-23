@@ -745,6 +745,35 @@
         body: JSON.stringify({ note: note || "" }),
       }).then(parse);
     },
+
+    /* ---------- Meetings (استشارات أونلاين) ---------- */
+    // العميل والفني يشوفوا كل الميتنجات المرتبطة بحسابهم
+    getMyMeetings() {
+      return fetch(base() + "/meetings/my", { headers: authHeaders(false) }).then(parse);
+    },
+    // اقتراح ميتنج جديد: {providerId, requestId?, serviceId?, date, timeFrom, timeTo, notes?, meetUrl?}
+    createMeeting(data) {
+      return fetch(base() + "/meetings", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify(data),
+      }).then(parse);
+    },
+    // رد الفني على ميتنج مقترح — meetUrl اختياري (رابط Google Meet مثلًا)
+    respondMeeting(id, accept, meetUrl) {
+      return fetch(base() + "/meetings/" + id + "/respond", {
+        method: "PATCH", headers: authHeaders(),
+        body: JSON.stringify({ accept: !!accept, meetUrl: meetUrl || undefined }),
+      }).then(parse);
+    },
+    completeMeeting(id) {
+      return fetch(base() + "/meetings/" + id + "/complete", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
+    cancelMeeting(id) {
+      return fetch(base() + "/meetings/" + id + "/cancel", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
   };
 
   window.ApiService = ApiService;

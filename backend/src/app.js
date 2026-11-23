@@ -17,6 +17,7 @@ const adminRoutes = require('./routes/admin.routes');
 const siteReviewRoutes = require('./routes/siteReview.routes');
 const subscriptionRoutes = require('./routes/subscription.routes');
 const companyRoutes = require('./routes/company.routes');
+const meetingRoutes = require('./routes/meeting.routes');
 
 const app = express();
 
@@ -78,6 +79,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/site-reviews', siteReviewRoutes);
 app.use('/api/subscriptions', subscriptionRoutes);
 app.use('/api/companies', companyRoutes);
+app.use('/api/meetings', meetingRoutes);
 
 // تقسيم مصر (المحافظة → المناطق) — عام، بدون مصادقة
 app.get('/api/geo', (req, res) => res.json({ success: true, data: require('./data/egypt-geo').EGYPT_GEO }));

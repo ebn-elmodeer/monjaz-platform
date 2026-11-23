@@ -1,13 +1,13 @@
 ﻿/* مُنجَز — Service Worker: Shell caching + Offline fallback */
-const VERSION = "monjaz-v30";
+const VERSION = "monjaz-v31";
 const SHELL = [
   "/",
   "/index.html",
   "/offline.html",
-  "/assets/css/style.css?v=38",
-  "/assets/js/config.js?v=38",
-  "/assets/js/api.js?v=38",
-  "/assets/js/auth.js?v=38",
+  "/assets/css/style.css?v=39",
+  "/assets/js/config.js?v=39",
+  "/assets/js/api.js?v=39",
+  "/assets/js/auth.js?v=39",
   "/assets/img/logo.svg"
 ];
 

@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=38">
+<link rel="stylesheet" href="../../assets/css/style.css?v=39">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -16,6 +16,7 @@
 <span class="verified-pill"><span class="avail-dot"></span> <span id="availPill" data-i18n="pd_avail_pill">متاح للعمل</span></span>
 <span id="uName" class="small fw-bold"></span>
 <a href="profile.html" class="btn btn-sm btn-outline-primary" data-i18n="pd_profile">ملفي المهني</a>
+<a href="../customer/meetings.html" class="btn btn-sm btn-outline-primary">ميتنجاتي 🎥</a>
 <a href="../notifications.html" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-bell"></i></a>
 <button class="btn btn-sm btn-outline-danger" data-logout="../../index.html">خروج</button>
 </div></div></nav>
@@ -41,19 +42,19 @@
 </ul>
 <div id="list"></div>
 </div>
-<script src="../../assets/js/config.js?v=38"></script>
-<script src="../../assets/js/api.js?v=38"></script>
-<script src="../../assets/js/auth.js?v=38"></script>
+<script src="../../assets/js/config.js?v=39"></script>
+<script src="../../assets/js/api.js?v=39"></script>
+<script src="../../assets/js/auth.js?v=39"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=38"></script>
+<script src="../../assets/js/realtime.js?v=39"></script>
 <script>
 (function () {
   var el = function (id) { return document.getElementById(id); };
   var missing = [];
-  if (typeof CONFIG === "undefined") missing.push("assets/js/config.js?v=38");
-  if (typeof ApiService === "undefined") missing.push("assets/js/api.js?v=38");
-  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js?v=38");
-  if (typeof Mnjz === "undefined") missing.push("assets/js/api.js?v=38 (Mnjz)");
+  if (typeof CONFIG === "undefined") missing.push("assets/js/config.js?v=39");
+  if (typeof ApiService === "undefined") missing.push("assets/js/api.js?v=39");
+  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js?v=39");
+  if (typeof Mnjz === "undefined") missing.push("assets/js/api.js?v=39 (Mnjz)");
   if (missing.length) {
     el("bootErr").innerHTML = '<div class="alert alert-danger">تعذر تحميل ملفات النظام: <b>' + missing.join("، ") + '</b><br>تأكد أنك فاتح الفرونت من المسار الصحيح عبر Live Server ثم اعمل <b>Ctrl+F5</b>.</div>';
     return;
