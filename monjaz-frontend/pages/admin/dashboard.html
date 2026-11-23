@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=33">
+<link rel="stylesheet" href="../../assets/css/style.css?v=34">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -47,11 +47,11 @@
 <div class="modal-body" id="providerDataBody"><div class="monjaz-card skeleton-card"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line" style="width:90%"></div><div class="skeleton skeleton-line" style="width:75%"></div><div class="skeleton skeleton-line mt-3" style="width:40%"></div></div></div>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=33"></script>
-<script src="../../assets/js/api.js?v=33"></script>
-<script src="../../assets/js/auth.js?v=33"></script>
+<script src="../../assets/js/config.js?v=34"></script>
+<script src="../../assets/js/api.js?v=34"></script>
+<script src="../../assets/js/auth.js?v=34"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=33"></script>
+<script src="../../assets/js/realtime.js?v=34"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
@@ -319,15 +319,12 @@
               '</div></div>';
           }).join("") : '<div class="alert alert-light border text-center">لا توجد شركات مضافة بعد.</div>');
         const logoIn = document.getElementById("coLogo");
-        if (logoIn) logoIn.addEventListener("change", function () {
+        if (logoIn) logoIn.addEventListener("change", async function () {
           const f = this.files && this.files[0];
           if (!f) return;
-          const reader = new FileReader();
-          reader.onload = function () {
-            companyLogoData = String(reader.result);
-            document.getElementById("coLogoPrev").innerHTML = '<img src="' + companyLogoData + '" width="48" height="48" style="object-fit:cover;border-radius:8px">';
-          };
-          reader.readAsDataURL(f);
+          // ضغط اللوجو قبل تخزينه كـ data URI في قاعدة البيانات
+          companyLogoData = await window.compressImageFile(f);
+          document.getElementById("coLogoPrev").innerHTML = '<img src="' + companyLogoData + '" width="48" height="48" style="object-fit:cover;border-radius:8px">';
         });
       } else if (tab === "companyLeads") {
         const ldata = (await ApiService.adminGetCompanyLeads(leadStatus === "all" ? "" : leadStatus)).data || {};

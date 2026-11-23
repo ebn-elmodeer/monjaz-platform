@@ -727,6 +727,81 @@
   }
   window.Mnjz = { imgUrl, shortId, STATUS_AR, svcName, svcDesc };
 
+  /* ---------- ضغط الصور في المتصفح قبل الإرسال ----------
+     الهدف: تقليل حجم الصور من ~3MB إلى أقل من 200KB غالبًا — توفير مساحة MongoDB والباندويدث.
+     Max side = 1600px, JPEG quality = 0.7 افتراضيًا. عند أي خطأ نرجّع الأصل بدل تعطيل الرفع. */
+  function __compressPrepare(file, maxSide, quality, onReady, onFail) {
+    maxSide = Number(maxSide) || 1600;
+    quality = quality || 0.7;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var original = String(reader.result);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (!w || !h) { onFail(original, file); return; }
+          var scale = Math.min(1, maxSide / Math.max(w, h));
+          var tw = Math.max(1, Math.round(w * scale));
+          var th = Math.max(1, Math.round(h * scale));
+          var canvas = document.createElement("canvas");
+          canvas.width = tw;
+          canvas.height = th;
+          var ctx = canvas.getContext("2d");
+          // خلفية بيضاء عشان الشفافية ما تتحولش لسود في JPEG
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, tw, th);
+          ctx.drawImage(img, 0, 0, tw, th);
+          onReady(canvas, original, file);
+        } catch (e) { onFail(original, file); }
+      };
+      img.onerror = function () { onFail(original, file); };
+      img.src = original;
+    };
+    reader.onerror = function () { onFail("", file); };
+    reader.readAsDataURL(file);
+  }
+
+  // data URI مضغوط — للحقول اللي بتتخزن كنص في قاعدة البيانات (صور الطلبات/لوجو الشركة)
+  window.compressImageFile = function (file, maxSide, quality) {
+    return new Promise(function (resolve) {
+      if (!file || !/^image\//.test(file.type || "")) { resolve(""); return; }
+      __compressPrepare(file, maxSide, quality, function (canvas, original) {
+        try {
+          var out = canvas.toDataURL("image/jpeg", quality || 0.7);
+          resolve(out || original);
+        } catch (e) { resolve(original); }
+      }, function (original) { resolve(original); });
+    });
+  };
+
+  // مصفوفة ملفات → مصفوفة data URIs مضغوطة (نفس الترتيب)
+  window.compressImageFiles = async function (files, maxSide, quality) {
+    var arr = Array.prototype.slice.call(files || []);
+    return Promise.all(arr.map(function (f) {
+      return window.compressImageFile(f, maxSide, quality);
+    }));
+  };
+
+  // File مضغوط (JPEG) للحقول اللي بتتبعت multipart — يحتفظ بالاسم بامتداد .jpg
+  window.compressImageToFile = function (file, maxSide, quality) {
+    return new Promise(function (resolve) {
+      if (!file || !/^image\//.test(file.type || "")) { resolve(file); return; }
+      __compressPrepare(file, maxSide, quality, function (canvas, original, srcFile) {
+        try {
+          var name = String(srcFile.name || "image").replace(/\.[^.]+$/, "") + ".jpg";
+          if (typeof canvas.toBlob !== "function") { resolve(srcFile); return; }
+          canvas.toBlob(function (blob) {
+            if (!blob) { resolve(srcFile); return; }
+            try { resolve(new File([blob], name, { type: "image/jpeg" })); }
+            catch (e) { resolve(srcFile); }
+          }, "image/jpeg", quality || 0.7);
+        } catch (e) { resolve(srcFile); }
+      }, function (original, srcFile) { resolve(srcFile); });
+    });
+  };
+
   // بطاقات هيكلية (skeleton) بدل مؤشرات الدوران على الاتصالات البطيئة
   window.skeletonCards = function (n) {
     n = Math.max(1, Number(n) || 4);

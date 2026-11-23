@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=33">
+<link rel="stylesheet" href="../../assets/css/style.css?v=34">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -61,17 +61,17 @@
 <div class="mb-3"><label for="leadAddress" class="form-label small fw-bold">العنوان <span class="text-danger">*</span></label><input id="leadAddress" type="text" class="form-control" placeholder="العنوان بالتفصيل (الحد الأدنى 5 أحرف)" required minlength="5"></div>
 <div class="mb-3"><label for="leadProblem" class="form-label small fw-bold">وصف المشكلة <span class="text-danger">*</span></label><textarea id="leadProblem" class="form-control" rows="3" placeholder="وضّح المشكلة بالتقريب..." required minlength="10"></textarea></div>
 
-<div class="mb-3"><label for="leadPhotos" class="form-label small fw-bold">صور المشكلة (حتى 3)</label><input id="leadPhotos" type="file" accept="image/*" multiple class="form-control"><div id="leadThumbs" class="mt-2 d-flex flex-wrap"></div></div>
+<div class="mb-3"><label for="leadPhotos" class="form-label small fw-bold">صور المشكلة (حتى 3)</label><input id="leadPhotos" type="file" accept="image/*" multiple class="form-control"><div class="form-text small">الصور بتتضغط تلقائيًا قبل الإرسال</div><div id="leadThumbs" class="mt-2 d-flex flex-wrap"></div></div>
 <div id="leadErr" class="alert alert-danger py-2 small d-none"></div>
 <button type="submit" id="leadSubmit" class="btn btn-primary w-100">إرسال الطلب ✓</button>
 </form></div>
 <div id="leadDone" class="d-none"><div class="alert alert-success mb-2">تم إرسال طلب التواصل للإدارة — هتواصل معاك الشركة قريبًا</div><button type="button" class="btn btn-outline-primary w-100" data-bs-dismiss="modal">تمام</button></div>
 </div></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=33"></script>
-<script src="../../assets/js/api.js?v=33"></script>
-<script src="../../assets/js/auth.js?v=33"></script>
-<script src="../../assets/js/compare.js?v=33"></script>
+<script src="../../assets/js/config.js?v=34"></script>
+<script src="../../assets/js/api.js?v=34"></script>
+<script src="../../assets/js/auth.js?v=34"></script>
+<script src="../../assets/js/compare.js?v=34"></script>
 <script>
 (function(){
   var params = new URLSearchParams(location.search);
@@ -221,15 +221,16 @@
     new bootstrap.Modal(document.getElementById("leadModal")).show();
   }
 
-  document.getElementById("leadPhotos").addEventListener("change", function () {
-    var files = Array.prototype.slice.call(this.files || []);
-    files.forEach(function (f) {
-      if (!/^image\//.test(f.type) || leadPhotos.length >= 3) return;
-      var reader = new FileReader();
-      reader.onload = function () { if (leadPhotos.length < 3) { leadPhotos.push(String(reader.result)); renderThumbs(); } };
-      reader.readAsDataURL(f);
-    });
+  document.getElementById("leadPhotos").addEventListener("change", async function () {
+    var files = Array.prototype.slice.call(this.files || []).filter(function (f) {
+      return /^image\//.test(f.type);
+    }).slice(0, Math.max(0, 3 - leadPhotos.length));
     this.value = "";
+    if (!files.length) return;
+    // ضغط الصور في المتصفح قبل التخزين في leadPhotos (حتى 1600px / JPEG 0.7)
+    var compressed = await window.compressImageFiles(files);
+    compressed.forEach(function (src) { if (src && leadPhotos.length < 3) leadPhotos.push(src); });
+    renderThumbs();
   });
 
   document.getElementById("leadForm").addEventListener("submit", async function (e) {
