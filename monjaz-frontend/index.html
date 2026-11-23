@@ -53,7 +53,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
-<link rel="stylesheet" href="assets/css/style.css?v=35">
+<link rel="stylesheet" href="assets/css/style.css?v=36">
 <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 </head>
@@ -172,21 +172,21 @@
 <div class="col-md-3"><h6 data-i18n="ld_f_services">خدماتنا</h6><div class="d-flex flex-column gap-1 small"><a href="pages/customer/providers.html">سباكة</a><a href="pages/customer/providers.html">كهرباء</a><a href="pages/customer/providers.html">تكييف</a><a href="pages/customer/providers.html">نجارة</a></div></div>
 <div class="col-md-3"><h6 data-i18n="ld_f_links">روابط</h6><div class="d-flex flex-column gap-1 small"><a href="pages/auth/login.html" data-i18n="nav_login">تسجيل الدخول</a><a href="pages/auth/register-customer.html" data-i18n="nav_register">حساب جديد</a><a href="pages/auth/register-provider.html" data-i18n="ld_join_btn">انضم كفني</a><a href="pages/terms.html">الشروط والأحكام</a><a href="pages/privacy.html">سياسة الخصوصية</a><a href="pages/refund-policy.html">سياسة الاسترجاع</a><a href="pages/provider-agreement.html">اتفاقية الفنيين</a></div></div>
 <div class="col-md-3"><h6 data-i18n="ld_f_contact">تواصل</h6><p class="small mb-2" data-i18n="ld_f_pay">الدفع عبر المحفظة بضمان المنصة</p><a id="waFooter" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span dir="ltr">01555972489</span></a></div>
-</div><hr class="border-secondary"><p class="text-center small mb-1">متاح أندرويد فقط — النسخة 1.3.0</p><p class="text-center small mb-0" data-i18n="ld_rights">مُنجَز © 2026 — جميع الحقوق محفوظة</p></div></footer>
+</div><hr class="border-secondary"><p class="text-center small mb-0" data-i18n="ld_rights">مُنجَز © 2026 — جميع الحقوق محفوظة</p></div></footer>
 <script>
 document.getElementById("waFooter").href = "https://wa.me/201555972489?text=" + encodeURIComponent("أحتاج مساعدة في منصة مُنجَز");
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
-<script src="assets/js/config.js?v=35"></script>
-<script src="assets/js/api.js?v=35"></script>
-<script src="assets/js/auth.js?v=35"></script>
+<script src="assets/js/config.js?v=36"></script>
+<script src="assets/js/api.js?v=36"></script>
+<script src="assets/js/auth.js?v=36"></script>
 <script>
 (function(){
   var missing = [];
-  if (typeof CONFIG === "undefined") missing.push("assets/js/config.js?v=35");
-  if (typeof ApiService === "undefined") missing.push("assets/js/api.js?v=35");
-  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js?v=35");
+  if (typeof CONFIG === "undefined") missing.push("assets/js/config.js?v=36");
+  if (typeof ApiService === "undefined") missing.push("assets/js/api.js?v=36");
+  if (typeof AuthManager === "undefined") missing.push("assets/js/auth.js?v=36");
   if (missing.length) {
     document.getElementById("servicesGrid").innerHTML = '<div class="alert alert-danger">تعذر تحميل ملفات النظام (' + missing.join("، ") + '). افتح الفرونت من المسار الصحيح عبر Live Server ثم اعمل <b>Ctrl+F5</b>.</div>';
     return;
