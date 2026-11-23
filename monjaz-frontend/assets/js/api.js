@@ -540,6 +540,12 @@
     adminGetOtps() {
       return fetch(base() + "/admin/otps", { headers: authHeaders(false) }).then(parse);
     },
+    // الإدارة: توليد رمز استعادة للعميل — POST /admin/otps/:phone
+    adminGenerateOtp(phone) {
+      return fetch(base() + "/admin/otps/" + encodeURIComponent(phone), {
+        method: "POST", headers: authHeaders(false),
+      }).then(parse);
+    },
     adminInvalidateOtp(phone) {
       return fetch(base() + "/admin/otps/" + encodeURIComponent(phone), { method: "DELETE", headers: authHeaders(false) }).then(parse);
     },

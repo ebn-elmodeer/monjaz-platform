@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=37">
+<link rel="stylesheet" href="../../assets/css/style.css?v=38">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -48,11 +48,11 @@
 <div class="modal-body" id="providerDataBody"><div class="monjaz-card skeleton-card"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line" style="width:90%"></div><div class="skeleton skeleton-line" style="width:75%"></div><div class="skeleton skeleton-line mt-3" style="width:40%"></div></div></div>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=37"></script>
-<script src="../../assets/js/api.js?v=37"></script>
-<script src="../../assets/js/auth.js?v=37"></script>
+<script src="../../assets/js/config.js?v=38"></script>
+<script src="../../assets/js/api.js?v=38"></script>
+<script src="../../assets/js/auth.js?v=38"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=37"></script>
+<script src="../../assets/js/realtime.js?v=38"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
@@ -69,7 +69,7 @@
   }));
 
   /* ---------- تصدير CSV ---------- */
-  let usersExportRows = [], leadsExportRows = [], couponsExportRows = [];
+  let usersExportRows = [], leadsExportRows = [], couponsExportRows = [], providersExportRows = [];
   window.downloadCsv = function (filename, rows) {
     // BOM في الأول عشان Excel يقرأ الحروف العربية صح
     const cell = function (v) {
@@ -116,6 +116,16 @@
       })
     ));
   };
+  window.exportProvidersCsv = function () {
+    window.downloadCsv("providers.csv", [["الاسم", "الهاتف", "المهنة", "التخصصات", "المناطق", "رسوم الكشف", "حالة التوثيق"]].concat(
+      providersExportRows.map(function (p) {
+        const u = p.userId || {};
+        return [u.name || "", u.phone || "", p.profession || "",
+          (p.serviceIds || []).map(function (s) { return (s && s.name) || s || ""; }).join("، "),
+          (p.serviceAreas || []).join("، "), p.inspectionFee || 0, p.verificationStatus || ""];
+      })
+    ));
+  };
 
   async function load() {
     const c = document.getElementById("content");
@@ -132,7 +142,8 @@
           "<br>معلقة: " + d.requests.pending + " • نشطة: " + d.requests.active + " • مرفوضة: " + d.requests.rejected + " • ملغاة: " + d.requests.cancelled + "</div></div></div>";
       } else if (tab === "verify") {
         const arr = (await ApiService.adminGetProviders({ verificationStatus: "pending", limit: 50 })).data.providers || [];
-        c.innerHTML = '<h5 class="fw-bold mb-3">طابور مراجعة الفنيين (' + arr.length + ")</h5>" + (arr.length ? arr.map(function (p) {
+        providersExportRows = arr;
+        c.innerHTML = '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h5 class="fw-bold mb-0">طابور مراجعة الفنيين (' + arr.length + ')</h5><button class="btn btn-sm btn-outline-primary" onclick="exportProvidersCsv()"><i class="fa-solid fa-file-csv"></i> تصدير CSV</button></div>' + (arr.length ? arr.map(function (p) {
           const uid = p.userId && (p.userId._id || p.userId);
           const docImg = function (path, label) {
             if (!path) return '<span class="badge text-bg-secondary">' + esc(label) + ': —</span>';
@@ -160,6 +171,7 @@
             const isAdmin = x.role === "admin";
             return "<tr><td><b>" + esc(x.name) + "</b></td><td dir='ltr'>" + esc(x.phone) + "</td><td><span class='verified-pill'>" + esc(x.role) + "</span></td><td>" + esc(x.status) + "</td><td>" +
               (x.status === "suspended" ? '<button class="btn btn-sm btn-outline-success" onclick="ustat(\'' + x._id + "','active')\">تفعيل</button>" : '<button class="btn btn-sm btn-outline-danger" onclick="ustat(\'' + x._id + "','suspended')\">تعليق</button>") +
+              (x.phone ? '<button class="btn btn-sm btn-outline-primary" onclick="adminGenOtp(\'' + esc(x.phone) + '\')">رمز استعادة 🔑</button>' : "") +
               (isAdmin ? "" : '<button class="btn btn-sm btn-danger" onclick="delUser(\'' + x._id + '\')">حذف نهائى 🗑️</button>') + "</td></tr>";
           }).join("") + "</tbody></table></div>";
       } else if (tab === "services") {
@@ -525,6 +537,18 @@
     if (!confirm("إبطال هذا الرمز؟")) return;
     try { await ApiService.adminInvalidateOtp(phone); toast("تم إبطال الرمز"); load(); }
     catch (e) { toast(e.message, "error"); }
+  };
+  // توليد رمز استعادة للمستخدم ثم فتح تبويب الرموز + إظهار الرمز للنسخ
+  window.adminGenOtp = async function (phone) {
+    try {
+      const r = await ApiService.adminGenerateOtp(phone);
+      const d = r.data || {};
+      const code = d.code || d.otp || "";
+      toast("تم توليد رمز الاستعادة 🔑");
+      const otpLink = document.querySelector('[data-t="otps"]');
+      if (otpLink) otpLink.click();
+      if (code) window.prompt("رمز الاستعادة — انسخه (Ctrl+C) وأرسله للعميل:", String(code));
+    } catch (e) { toast(e.message, "error"); }
   };
   window.siteReviewToggle = async function (id, isVisible) {
     if (!isVisible && !confirm("إخفاء هذا الرأي عن الموقع؟")) return;

@@ -347,6 +347,42 @@ const adminInvalidateOtp = async (req, res) => {
   }
 };
 
+// توليد رمز استعادة يدويًا لأدمن — الكود يُعرض مرة واحدة في الاستجابة ولا يُسجّل في الكونسول
+const adminGenerateOtp = async (req, res) => {
+  try {
+    const phone = String(req.params.phone || '').trim();
+    if (!/^01[0-9]{9}$/.test(phone)) {
+      return res.status(422).json({ success: false, message: 'رقم الهاتف غير صحيح' });
+    }
+
+    const user = await require('../models/User').findOne({ phone });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
+    }
+
+    const { generateOTP, setOTP } = require('../utils/otp');
+    const code = generateOTP();
+    const entry = await setOTP(phone, code, 10);
+    const expiresAt = entry && entry.expiresAt;
+
+    if (typeof auditService.record === 'function') {
+      auditService.record({
+        actorId: req.user.userId,
+        actorName: req.user.name || 'أدمن',
+        action: 'OTP_GENERATED',
+        targetType: 'User',
+        targetId: user._id ? user._id.toString() : phone,
+        details: phone
+      });
+    }
+
+    res.json({ success: true, message: 'تم توليد رمز الاستعادة', data: { phone, code, expiresAt } });
+  } catch (error) {
+    console.error('Generate OTP error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
 module.exports = {
   getDashboardStats,
   getUsers,
@@ -367,5 +403,6 @@ module.exports = {
   createCoupon,
   toggleCoupon,
   adminListOtps,
-  adminInvalidateOtp
+  adminInvalidateOtp,
+  adminGenerateOtp
 };

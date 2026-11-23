@@ -93,5 +93,6 @@ router.get('/audit-logs', auditController.list);
 // رموز التحقق النشطة — الدعم يقرأ الكود ويرسله للعميل عبر واتساب (قناة مجانية)
 router.get('/otps', adminController.adminListOtps);
 router.delete('/otps/:phone', adminController.adminInvalidateOtp);
+router.post('/otps/:phone', adminController.adminGenerateOtp);
 
 module.exports = router;

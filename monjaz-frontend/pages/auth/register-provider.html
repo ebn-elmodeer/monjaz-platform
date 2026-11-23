@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=37">
+<link rel="stylesheet" href="../../assets/css/style.css?v=38">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -38,6 +38,7 @@
 <div class="col-md-6 mb-3"><label class="form-label fw-bold">محفظة استلام الأرباح *</label><div class="d-flex gap-2"><select id="walletType" class="form-select" style="max-width:150px"><option value="vodafone_cash">فودافون كاش</option><option value="orange_cash">أورانج موني</option><option value="etisalat_cash">اتصالات كاش</option><option value="instapay">انستا باي</option><option value="fawry">فوري</option></select><input id="walletNumber" class="form-control" dir="ltr" required pattern="01[0-9]{9}" placeholder="01xxxxxxxxx"></div></div>
 </div>
 <div class="monjaz-card mb-3" style="background:var(--bg-soft)"><h6 class="fw-bold mb-2"><i class="fa-solid fa-id-card-clip text-primary"></i> مستندات التوثيق (لا تظهر للعملاء)</h6>
+<div class="small text-muted mb-2">الصور بتتضغط تلقائيًا قبل الرفع</div>
 <div class="row g-2">
 <div class="col-md-4"><label class="form-label small fw-bold">بطاقة وش *</label><input id="idFront" type="file" class="form-control" accept="image/*" required></div>
 <div class="col-md-4"><label class="form-label small fw-bold">بطاقة ضهر *</label><input id="idBack" type="file" class="form-control" accept="image/*" required></div>
@@ -61,9 +62,9 @@
 <hr><div class="d-flex gap-3 text-center"><div><b class="text-primary">+4500</b><div class="small text-muted">طلب شهري</div></div><div><b class="text-primary">98%</b><div class="small text-muted">رضا العملاء</div></div><div><b class="text-primary">24h</b><div class="small text-muted">مراجعة الطلب</div></div></div></div>
 <div class="monjaz-card"><h6 class="fw-bold">المستندات المطلوبة لاحقًا</h6><p class="small text-muted mb-0">صورة البطاقة وش وضهر • سيلفي بالبطاقة • صور شغل سابق (اختياري). تُراجع يدويًا ولا تظهر للعملاء أبدًا.</p></div>
 </div></div></div>
-<script src="../../assets/js/config.js?v=37"></script>
-<script src="../../assets/js/api.js?v=37"></script>
-<script src="../../assets/js/auth.js?v=37"></script>
+<script src="../../assets/js/config.js?v=38"></script>
+<script src="../../assets/js/api.js?v=38"></script>
+<script src="../../assets/js/auth.js?v=38"></script>
 <script>
 ApiService.getServices().then(function (r) {
   var services = r.data || [];
@@ -87,7 +88,7 @@ document.getElementById("f").addEventListener("submit", async (e) => {
   const fSelfie = document.getElementById("selfie").files[0];
   if (!fFront || !fBack || !fSelfie) return showAlert("alert", "أرفق صور البطاقة وش وضهر + سيلفي بالبطاقة");
   const btn = document.getElementById("btn");
-  setLoading(btn, true, "جاري الإرسال...");
+  setLoading(btn, true, "جاري ضغط الصور والإرسال...");
   try {
     const email = document.getElementById("email").value.trim();
     const d = { name: document.getElementById("name").value.trim(), phone: document.getElementById("phone").value.trim(), password: document.getElementById("password").value, confirmPassword: document.getElementById("confirmPassword").value,
@@ -101,10 +102,12 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     AuthManager.saveSession(res.data.token, res.data.user);
     // خطوة 2: رفع مستندات التوثيق على حسابه الجديد
     try {
+      // ضغط صور التوثيق قبل الإرسال (1600px / JPEG 0.75) — نفس أسماء الحقول
+      const cf = (f) => window.compressImageToFile(f, 1600, 0.75);
       await ApiService.uploadVerificationDocs({
         nationalId, walletType: d.walletType, walletNumber,
-        idFront: fFront, idBack: fBack, selfie: fSelfie,
-        portfolio: [...(document.getElementById("portfolio").files || [])]
+        idFront: await cf(fFront), idBack: await cf(fBack), selfie: await cf(fSelfie),
+        portfolio: await Promise.all([...(document.getElementById("portfolio").files || [])].map(cf))
       });
     } catch (docErr) {
       console.warn("docs upload:", docErr.message);
