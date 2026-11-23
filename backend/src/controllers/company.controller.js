@@ -1,4 +1,5 @@
 const companyService = require('../services/company.service');
+const auditService = require('../services/audit.service');
 
 // أخطاء التحقق (422) والعدم (404) تصل من الخدمة عبر error.status
 const handleError = (res, error, label) => {
@@ -75,6 +76,14 @@ const listCompaniesAdmin = async (req, res) => {
 const createCompany = async (req, res) => {
   try {
     const company = await companyService.createCompany(req.body);
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'COMPANY_CREATED',
+      targetType: 'Company',
+      targetId: company && company._id ? company._id.toString() : undefined,
+      details: req.body.name || ''
+    });
     res.status(201).json({ success: true, message: 'تم إنشاء الشركة بنجاح', data: company });
   } catch (error) {
     handleError(res, error, 'Create company error:');
@@ -84,6 +93,13 @@ const createCompany = async (req, res) => {
 const updateCompany = async (req, res) => {
   try {
     const company = await companyService.updateCompany(req.params.id, req.body);
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'COMPANY_UPDATED',
+      targetType: 'Company',
+      targetId: req.params.id
+    });
     res.json({ success: true, message: 'تم تحديث الشركة بنجاح', data: company });
   } catch (error) {
     handleError(res, error, 'Update company error:');
@@ -93,6 +109,13 @@ const updateCompany = async (req, res) => {
 const deleteCompany = async (req, res) => {
   try {
     const result = await companyService.deleteCompany(req.params.id);
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'COMPANY_DELETED',
+      targetType: 'Company',
+      targetId: req.params.id
+    });
     res.json({ success: true, message: 'تم حذف الشركة بنجاح', data: result });
   } catch (error) {
     handleError(res, error, 'Delete company error:');
@@ -113,6 +136,13 @@ const listCompanyLeads = async (req, res) => {
 const sendLead = async (req, res) => {
   try {
     const lead = await companyService.sendLead(req.params.id, req.body);
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'LEAD_SENT',
+      targetType: 'CompanyLead',
+      targetId: req.params.id
+    });
     res.json({ success: true, message: 'تم إرسال الطلب للشركة ✓', data: lead });
   } catch (error) {
     handleError(res, error, 'Send company lead error:');
@@ -122,6 +152,13 @@ const sendLead = async (req, res) => {
 const closeLead = async (req, res) => {
   try {
     const lead = await companyService.closeLead(req.params.id, req.body);
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'LEAD_CLOSED',
+      targetType: 'CompanyLead',
+      targetId: req.params.id
+    });
     res.json({ success: true, message: 'تم إغلاق الطلب بنجاح', data: lead });
   } catch (error) {
     handleError(res, error, 'Close company lead error:');

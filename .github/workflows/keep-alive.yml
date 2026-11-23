@@ -1,0 +1,16 @@
+# مجاني تمامًا — يمنع الدخول في وضع السكون (Cold Starts) على خطة Render المجانية
+# Free GitHub Actions workflow — pings the Render health endpoint every 9 minutes
+# so the free-tier dyno stays warm and users don't hit cold starts.
+name: Keep Render Awake
+
+on:
+  schedule:
+    - cron: '*/9 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health endpoint
+        run: curl -fsS https://monjaz-platform.onrender.com/api/health

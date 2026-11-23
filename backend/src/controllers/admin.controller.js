@@ -1,4 +1,5 @@
 const adminService = require('../services/admin.service');
+const auditService = require('../services/audit.service');
 
 const getDashboardStats = async (req, res) => {
   try {
@@ -39,6 +40,14 @@ const updateUserStatus = async (req, res) => {
     if (!user) {
       return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
     }
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'USER_STATUS_CHANGED',
+      targetType: 'User',
+      targetId: req.params.id,
+      details: req.body.status || ''
+    });
     res.json({ success: true, message: 'تم تحديث حالة المستخدم بنجاح', data: user });
   } catch (error) {
     if (error.name === 'ValidationError') {
@@ -53,6 +62,13 @@ const updateUserStatus = async (req, res) => {
 const deleteUser = async (req, res) => {
   try {
     const result = await adminService.deleteUser(req.params.id);
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'USER_DELETED',
+      targetType: 'User',
+      targetId: req.params.id
+    });
     res.json({ success: true, message: 'تم حذف المستخدم نهائيًا', data: result });
   } catch (error) {
     const msg = error.message || '';
@@ -97,6 +113,14 @@ const updateProviderVerification = async (req, res) => {
     if (!provider) {
       return res.status(404).json({ success: false, message: 'مقدم الخدمة غير موجود' });
     }
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: req.body.verificationStatus === 'approved' ? 'PROVIDER_APPROVED' : 'PROVIDER_REJECTED',
+      targetType: 'Provider',
+      targetId: req.params.id,
+      details: req.body.verificationNotes || req.body.rejectionReason || ''
+    });
     res.json({ success: true, message: 'تم تحديث حالة التحقق بنجاح', data: provider });
   } catch (error) {
     if (error.name === 'ValidationError') {
@@ -139,6 +163,14 @@ const settleDebt = async (req, res) => {
     if (!entry) {
       return res.status(404).json({ success: false, message: 'المديونية غير موجودة' });
     }
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'DEBT_SETTLED',
+      targetType: 'Ledger',
+      targetId: req.params.id,
+      details: req.body.notes || ''
+    });
     res.json({ success: true, message: 'تم تسجيل السداد', data: entry });
   } catch (error) {
     if (error.message.includes('مسددة بالفعل')) {
@@ -152,6 +184,13 @@ const settleDebt = async (req, res) => {
 const confirmDebtPayment = async (req, res) => {
   try {
     const result = await adminService.confirmDebtPayment(req.params.providerId);
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'DEBT_PAYMENT_CONFIRMED',
+      targetType: 'Provider',
+      targetId: req.params.providerId
+    });
     res.json({ success: true, message: 'تم تأكيد سداد الفني وتصفير رصيده', data: result });
   } catch (error) {
     const code = error.message.includes('لا يوجد') ? 404 : 409;
@@ -162,6 +201,14 @@ const confirmDebtPayment = async (req, res) => {
 const rejectDebtPayment = async (req, res) => {
   try {
     const result = await adminService.rejectDebtPayment(req.params.providerId, req.body.reason);
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'DEBT_PAYMENT_REJECTED',
+      targetType: 'Provider',
+      targetId: req.params.providerId,
+      details: req.body.reason || ''
+    });
     res.json({ success: true, message: 'تم رفض الإيصال ورجوع المديونية مستحقة', data: result });
   } catch (error) {
     const code = error.message.includes('لا يوجد') ? 404 : 409;
@@ -184,6 +231,14 @@ const listDisputes = async (req, res) => {
 const resolveDispute = async (req, res) => {
   try {
     const dispute = await require('../services/dispute.service').resolveDispute(req.params.id, req.user.userId, req.body.outcome, req.body.note);
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'DISPUTE_RESOLVED',
+      targetType: 'Dispute',
+      targetId: req.params.id,
+      details: req.body.note || req.body.outcome || ''
+    });
     res.json({ success: true, message: 'تم حل النزاع وإشعار الطرفين', data: dispute });
   } catch (error) {
     if (error.message.includes('غير موجود')) return res.status(404).json({ success: false, message: error.message });
@@ -210,6 +265,14 @@ const listCoupons = async (req, res) => {
 const createCoupon = async (req, res) => {
   try {
     const coupon = await require('../services/coupon.service').createCoupon({ ...req.body, createdBy: req.user.userId });
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'COUPON_CREATED',
+      targetType: 'Coupon',
+      targetId: coupon && coupon._id ? coupon._id.toString() : undefined,
+      details: req.body.code || ''
+    });
     res.status(201).json({ success: true, message: 'تم إنشاء الكوبون', data: coupon });
   } catch (error) {
     if (['مطلوب', 'موجود', 'صحيحة', 'أقل', 'أكبر', 'لا يمكن'].some(k => error.message.includes(k))) {
@@ -226,6 +289,14 @@ const toggleCoupon = async (req, res) => {
     const active = req.body.isActive === true || req.body.isActive === 'true';
     const coupon = await require('../services/coupon.service').toggleCoupon(req.params.id, active);
     if (!coupon) return res.status(404).json({ success: false, message: 'الكوبون غير موجود' });
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'COUPON_TOGGLED',
+      targetType: 'Coupon',
+      targetId: req.params.id,
+      details: coupon.isActive ? 'تم التفعيل' : 'تم التعطيل'
+    });
     res.json({ success: true, message: coupon.isActive ? 'تم تفعيل الكوبون' : 'تم تعطيل الكوبون', data: coupon });
   } catch (error) {
     console.error('Toggle coupon error:', error);

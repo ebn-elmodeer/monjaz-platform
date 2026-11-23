@@ -1,4 +1,5 @@
 const subscriptionService = require('../services/subscription.service');
+const auditService = require('../services/audit.service');
 
 const getMine = async (req, res) => {
   try {
@@ -34,6 +35,13 @@ const adminList = async (req, res) => {
 const adminConfirm = async (req, res) => {
   try {
     const data = await subscriptionService.adminConfirm(req.params.userId);
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'SUBSCRIPTION_CONFIRMED',
+      targetType: 'User',
+      targetId: req.params.userId
+    });
     res.json({ success: true, message: 'تم تفعيل الاشتراك الشهري', data });
   } catch (error) {
     const code = error.message.includes('غير موجود') ? 404 : 409;
@@ -44,6 +52,14 @@ const adminConfirm = async (req, res) => {
 const adminReject = async (req, res) => {
   try {
     const data = await subscriptionService.adminReject(req.params.userId, req.body.reason);
+    auditService.record({
+      actorId: req.user.userId,
+      actorName: req.user.name || 'أدمن',
+      action: 'SUBSCRIPTION_REJECTED',
+      targetType: 'User',
+      targetId: req.params.userId,
+      details: req.body.reason || ''
+    });
     res.json({ success: true, message: 'تم رفض إيصال الاشتراك', data });
   } catch (error) {
     const code = error.message.includes('غير موجود') ? 404 : 409;

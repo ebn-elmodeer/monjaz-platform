@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const adminController = require('../controllers/admin.controller');
 const companyController = require('../controllers/company.controller');
+const auditController = require('../controllers/audit.controller');
 const {
   getUserValidation,
   getProviderValidation,
@@ -85,5 +86,8 @@ router.delete('/companies/:id', companyController.deleteCompany);
 router.get('/company-leads', companyController.listCompanyLeads);
 router.patch('/company-leads/:id/send', companyController.sendLead);
 router.patch('/company-leads/:id/close', companyController.closeLead);
+
+// سجل التدقيق — من فعل ماذا ومتى
+router.get('/audit-logs', auditController.list);
 
 module.exports = router;

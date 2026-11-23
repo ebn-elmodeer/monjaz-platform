@@ -56,6 +56,11 @@
     return s ? "?" + s : "";
   }
 
+  // إبطال كاش الخدمات بعد أي تعديل إداري عشان لوحة الإدارة تشوف التغيير فورًا
+  function clearServicesCache() {
+    try { localStorage.removeItem("monjaz_services"); } catch (e) {}
+  }
+
   function imgUrl(path) {
     if (!path) return "";
     if (/^https?:\/\//i.test(path)) return path;
@@ -161,8 +166,25 @@
     },
 
     /* ---------- Services ---------- */
+    // كاش لمدة ساعة في localStorage — يقلل الضغط على Render ويمنع انتظار الاستيقاظ
     getServices() {
-      return fetch(base() + "/services", { headers: authHeaders(false) }).then(parse);
+      const CACHE_KEY = "monjaz_services";
+      const TTL_MS = 60 * 60 * 1000; // ساعة واحدة
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+        if (cached && Number(cached.at) && (Date.now() - Number(cached.at)) < TTL_MS && cached.data) {
+          return Promise.resolve(cached.data);
+        }
+        if (cached) localStorage.removeItem(CACHE_KEY); // انتهت الصلاحية
+      } catch (e) {
+        // كاش تالف — نمسحه ونجلب البيانات من السيرفر
+        try { localStorage.removeItem(CACHE_KEY); } catch (e2) {}
+      }
+      return fetch(base() + "/services", { headers: authHeaders(false) }).then(parse).then(function (res) {
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: res })); }
+        catch (e) {} // localStorage ممتلئ/محظور — نكمل بدون كاش
+        return res;
+      });
     },
     getServiceById(id) {
       return fetch(base() + "/services/" + id, { headers: authHeaders(false) }).then(parse);
@@ -558,22 +580,26 @@
       return fetch(base() + "/admin/attendance" + qs(q), { headers: authHeaders(false) }).then(parse);
     },
     adminCreateService(d) {
+      clearServicesCache();
       return fetch(base() + "/services", {
         method: "POST", headers: authHeaders(), body: JSON.stringify(d),
       }).then(parse);
     },
     adminUpdateService(id, d) {
+      clearServicesCache();
       return fetch(base() + "/services/" + id, {
         method: "PUT", headers: authHeaders(), body: JSON.stringify(d),
       }).then(parse);
     },
     adminDeleteService(id) {
+      clearServicesCache();
       return fetch(base() + "/services/" + id, {
         method: "DELETE", headers: authHeaders(false),
       }).then(parse);
     },
     // مسح نهائي (يفشل لو الخدمة مرتبطة بفنيين/طلبات) — DELETE /services/:id/permanent
     adminPermanentDeleteService(id) {
+      clearServicesCache();
       return fetch(base() + "/services/" + id + "/permanent", {
         method: "DELETE", headers: authHeaders(false),
       }).then(parse);

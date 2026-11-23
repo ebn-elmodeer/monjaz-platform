@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=34">
+<link rel="stylesheet" href="../../assets/css/style.css?v=35">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script></head>
@@ -20,7 +20,7 @@
 <div class="monjaz-card mb-3" style="border-right:4px solid var(--emerald)">
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
 <div><b id="reqNo">—</b> <span class="verified-pill"><span class="avail-dot"></span> <span data-i18n="tr_active">خدمة نشطة الآن</span></span><div class="small text-muted" data-i18n="tr_live">تحديث مباشر لحالة الفني</div></div>
-<div id="statusLine"></div></div></div>
+<div id="statusLine"></div><button id="printBtn" type="button" class="btn btn-sm btn-outline-secondary no-print d-none">🖨️ طباعة الإيصال</button></div></div>
 <div class="monjaz-card mb-3"><h6 class="fw-bold mb-3" data-i18n="tr_steps">مراحل تنفيذ الطلب</h6><div id="timeline" class="stepper"></div><div id="rejectBox"></div>
 <div class="d-flex gap-2 mt-3 flex-wrap"><button id="cancelBtn" class="btn btn-outline-danger btn-sm d-none" data-i18n="tr_cancel">إلغاء الطلب</button>
 <a id="rateBtn" class="btn btn-primary btn-sm d-none" data-i18n="tr_rate">قيّم الخدمة الآن ←</a>
@@ -48,10 +48,10 @@
 <div class="monjaz-card text-center"><i class="fa-solid fa-headset text-primary"></i><div class="small mb-2" data-i18n="tr_support">دعم مُنجَز 24/7 — كلمنا واتساب</div><a id="waSupport" class="btn btn-sm btn-success" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> <span data-i18n="tr_wa">واتساب الدعم</span></a></div>
 </div></div>
 </div></div>
-<script src="../../assets/js/config.js?v=34"></script>
-<script src="../../assets/js/api.js?v=34"></script>
-<script src="../../assets/js/auth.js?v=34"></script>
-<script src="../../assets/js/realtime.js?v=34"></script>
+<script src="../../assets/js/config.js?v=35"></script>
+<script src="../../assets/js/api.js?v=35"></script>
+<script src="../../assets/js/auth.js?v=35"></script>
+<script src="../../assets/js/realtime.js?v=35"></script>
 <script>
 (function () {
   const me = AuthManager.requireAuth(["customer", "provider", "admin"]);
@@ -73,6 +73,12 @@
     if (x.isUrgent) document.getElementById("reqNo").innerHTML += ' <span class="badge text-bg-warning">⚡ مستعجل</span>';
     document.getElementById("waSupport").href = CONFIG.waLink(t("tr_wa_q") + Mnjz.shortId(x));
     document.getElementById("statusLine").innerHTML = statusBadge(x.status);
+    // إيصال قابل للطباعة للطلبات المكتملة/المقيّمة فقط
+    if (["COMPLETED", "RATED"].includes(x.status)) {
+      const pb = document.getElementById("printBtn");
+      pb.classList.remove("d-none");
+      pb.onclick = function () { window.print(); };
+    }
     if (["PENDING", "ACCEPTED", "ON_THE_WAY", "ARRIVED"].includes(x.status)) document.getElementById("cancelBtn").classList.remove("d-none");
     if (x.status === "COMPLETED" && x.customerConfirmed) { const rb = document.getElementById("rateBtn"); rb.classList.remove("d-none"); rb.href = "rating-review?id=" + x._id; }
     // فتح نزاع — متاح للطرفين (ال后端 بيتحقق من الملكية)

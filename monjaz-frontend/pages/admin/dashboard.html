@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=34">
+<link rel="stylesheet" href="../../assets/css/style.css?v=35">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -47,11 +47,11 @@
 <div class="modal-body" id="providerDataBody"><div class="monjaz-card skeleton-card"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line" style="width:90%"></div><div class="skeleton skeleton-line" style="width:75%"></div><div class="skeleton skeleton-line mt-3" style="width:40%"></div></div></div>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=34"></script>
-<script src="../../assets/js/api.js?v=34"></script>
-<script src="../../assets/js/auth.js?v=34"></script>
+<script src="../../assets/js/config.js?v=35"></script>
+<script src="../../assets/js/api.js?v=35"></script>
+<script src="../../assets/js/auth.js?v=35"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=34"></script>
+<script src="../../assets/js/realtime.js?v=35"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function () {
@@ -66,6 +66,56 @@
     document.querySelectorAll("[data-t]").forEach(x => x.classList.remove("active"));
     a.classList.add("active"); tab = a.getAttribute("data-t"); load();
   }));
+
+  /* ---------- تصدير CSV ---------- */
+  let usersExportRows = [], leadsExportRows = [], couponsExportRows = [];
+  window.downloadCsv = function (filename, rows) {
+    // BOM في الأول عشان Excel يقرأ الحروف العربية صح
+    const cell = function (v) {
+      const s = (v === null || v === undefined) ? "" : String(v);
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const csv = "\uFEFF" + (rows || []).map(function (r) {
+      return (r || []).map(cell).join(",");
+    }).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename || "export.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  };
+  const csvDate = function (v) {
+    if (!v) return "";
+    try { return new Date(v).toLocaleString("ar-EG"); } catch (e) { return String(v); }
+  };
+  window.exportUsersCsv = function () {
+    window.downloadCsv("users.csv", [["الاسم", "الهاتف", "الدور", "الحالة", "تاريخ التسجيل"]].concat(
+      usersExportRows.map(function (x) { return [x.name, x.phone, x.role, x.status, csvDate(x.createdAt)]; })
+    ));
+  };
+  window.exportCompanyLeadsCsv = function () {
+    window.downloadCsv("company-leads.csv", [["الخدمة المطلوبة", "العميل", "الهاتف", "الشركة", "العنوان", "وصف المشكلة", "الحالة", "الملاحظة", "التاريخ"]].concat(
+      leadsExportRows.map(function (x) {
+        return [x.neededService || x.serviceName || x.details || "",
+          x.customerName || (x.userId && x.userId.name) || x.customer || x.userName || "",
+          x.phone, x.companyName, x.address, x.problemDescription || x.details || "",
+          x.status, x.adminNote, csvDate(x.sentAt || x.createdAt)];
+      })
+    ));
+  };
+  window.exportCouponsCsv = function () {
+    window.downloadCsv("coupons.csv", [["الكود", "النوع", "القيمة", "الاستخدامات", "الحالة", "تاريخ الانتهاء"]].concat(
+      couponsExportRows.map(function (x) {
+        return [x.code, x.type === "percent" ? "نسبة %" : "مبلغ ثابت ج", x.value,
+          x.usedCount || 0, x.isActive ? "مفعل" : "معطل", csvDate(x.expiresAt)];
+      })
+    ));
+  };
+
   async function load() {
     const c = document.getElementById("content");
     if (liveMap) { try { liveMap.remove(); } catch (e) {} liveMap = null; }
@@ -103,7 +153,8 @@
         }).join("") : '<div class="alert alert-success">لا يوجد فنيون بانتظار الاعتماد.</div>');
       } else if (tab === "users") {
         const arr = (await ApiService.adminGetUsers({ limit: 30 })).data.users || [];
-        c.innerHTML = '<h5 class="fw-bold mb-3">إدارة المستخدمين</h5><div class="table-responsive"><table class="table table-hover bg-white rounded"><thead><tr><th>الاسم</th><th>الهاتف</th><th>الدور</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>' +
+        usersExportRows = arr;
+        c.innerHTML = '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h5 class="fw-bold mb-0">إدارة المستخدمين</h5><button class="btn btn-sm btn-outline-primary" onclick="exportUsersCsv()"><i class="fa-solid fa-file-csv"></i> تصدير CSV</button></div><div class="table-responsive"><table class="table table-hover bg-white rounded"><thead><tr><th>الاسم</th><th>الهاتف</th><th>الدور</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>' +
           arr.map(function (x) {
             const isAdmin = x.role === "admin";
             return "<tr><td><b>" + esc(x.name) + "</b></td><td dir='ltr'>" + esc(x.phone) + "</td><td><span class='verified-pill'>" + esc(x.role) + "</span></td><td>" + esc(x.status) + "</td><td>" +
@@ -225,7 +276,8 @@
           }).join("") : '<div class="alert alert-success">لا توجد نزاعات مفتوحة 🎉</div>');
       } else if (tab === "coupons") {
         const arr = (((await ApiService.adminListCoupons()).data || {}).coupons) || [];
-        c.innerHTML = '<h5 class="fw-bold mb-3">🎟️ الكوبونات</h5>' +
+        couponsExportRows = arr;
+        c.innerHTML = '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h5 class="fw-bold mb-0">🎟️ الكوبونات</h5><button class="btn btn-sm btn-outline-primary" onclick="exportCouponsCsv()"><i class="fa-solid fa-file-csv"></i> تصدير CSV</button></div>' +
           '<div class="monjaz-card mb-3"><div class="row g-2 align-items-center">' +
             '<div class="col-md-3"><input id="copCode" class="form-control" dir="ltr" placeholder="الكود (EXAMPLE10)" maxlength="32" style="text-transform:uppercase"></div>' +
             '<div class="col-md-2"><select id="copType" class="form-select"><option value="percent">نسبة %</option><option value="flat">مبلغ ثابت ج</option></select></div>' +
@@ -329,13 +381,14 @@
       } else if (tab === "companyLeads") {
         const ldata = (await ApiService.adminGetCompanyLeads(leadStatus === "all" ? "" : leadStatus)).data || {};
         const arr = ldata.leads || [];
+        leadsExportRows = arr;
         const badgeAr = function (st) {
           const s = String(st || "pending").toLowerCase();
           if (s === "sent") return '<span class="badge text-bg-info">تم الإرسال</span>';
           if (s === "closed") return '<span class="badge text-bg-secondary">مغلق</span>';
           return '<span class="badge text-bg-warning">جديد</span>';
         };
-        c.innerHTML = '<h5 class="fw-bold mb-3">🤝 طلبات تواصل الشركات</h5>' +
+        c.innerHTML = '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h5 class="fw-bold mb-0">🤝 طلبات تواصل الشركات</h5><button class="btn btn-sm btn-outline-primary" onclick="exportCompanyLeadsCsv()"><i class="fa-solid fa-file-csv"></i> تصدير CSV</button></div>' +
           '<div class="d-flex align-items-center gap-2 mb-3"><label class="small fw-bold mb-0">الحالة:</label>' +
           '<select class="form-select form-select-sm" style="max-width:220px" onchange="companyLeadFilter(this.value)">' +
           [["pending", "جديد"], ["sent", "تم الإرسال"], ["closed", "مغلق"], ["all", "كل الحالات"]].map(function (o) {
