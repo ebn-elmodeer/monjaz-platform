@@ -166,25 +166,30 @@
     },
 
     /* ---------- Services ---------- */
-    // كاش لمدة ساعة في localStorage — يقلل الضغط على Render ويمنع انتظار الاستيقاظ
+    // كاش قصير (10 دقائق) + تحديث في الخلفية — عشان الخدمات الجديدة تظهر بسرعة
     getServices() {
-      const CACHE_KEY = "monjaz_services";
-      const TTL_MS = 60 * 60 * 1000; // ساعة واحدة
+      const CACHE_KEY = "monjaz_services_v2";
+      const TTL_MS = 10 * 60 * 1000;
+      // امسح مفتاح النسخة القديمة (كان بيخزّن القائمة لمدة ساعة)
+      try { localStorage.removeItem("monjaz_services"); } catch (e) {}
+      const refresh = function () {
+        return fetch(base() + "/services", { headers: authHeaders(false) }).then(parse).then(function (res) {
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: res })); } catch (e) {}
+          return res;
+        });
+      };
       try {
         const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
         if (cached && Number(cached.at) && (Date.now() - Number(cached.at)) < TTL_MS && cached.data) {
+          // Stale-while-revalidate: رجّع المخزّن فورًا وحدّثه بهدوء في الخلفية
+          refresh().catch(function () {});
           return Promise.resolve(cached.data);
         }
-        if (cached) localStorage.removeItem(CACHE_KEY); // انتهت الصلاحية
+        if (cached) localStorage.removeItem(CACHE_KEY);
       } catch (e) {
-        // كاش تالف — نمسحه ونجلب البيانات من السيرفر
         try { localStorage.removeItem(CACHE_KEY); } catch (e2) {}
       }
-      return fetch(base() + "/services", { headers: authHeaders(false) }).then(parse).then(function (res) {
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: res })); }
-        catch (e) {} // localStorage ممتلئ/محظور — نكمل بدون كاش
-        return res;
-      });
+      return refresh();
     },
     getServiceById(id) {
       return fetch(base() + "/services/" + id, { headers: authHeaders(false) }).then(parse);
