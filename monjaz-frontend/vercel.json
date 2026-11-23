@@ -8,6 +8,8 @@
     { "source": "/pages/auth/register-provider", "destination": "/pages/auth/register-provider.html" },
     { "source": "/pages/auth/verification-pending", "destination": "/pages/auth/verification-pending.html" },
     { "source": "/pages/chat", "destination": "/pages/chat.html" },
+    { "source": "/pages/customer/agreements", "destination": "/pages/customer/agreements.html" },
+    { "source": "/pages/customer/agreement-details", "destination": "/pages/customer/agreement-details.html" },
     { "source": "/pages/customer/companies", "destination": "/pages/customer/companies.html" },
     { "source": "/pages/customer/company-details", "destination": "/pages/customer/company-details.html" },
     { "source": "/pages/customer/company-leads", "destination": "/pages/customer/company-leads.html" },

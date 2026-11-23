@@ -110,6 +110,7 @@ const assertParty = (meeting, userId, message) => {
 
 // الفني يرد على الميتنج: قبول (مع رابط أو رابط تلقائي) أو رفض
 const respondMeeting = async (meetingId, providerId, data = {}) => {
+  if (!validId(meetingId)) throw notFound();
   const meeting = await Meeting.findById(meetingId);
   if (!meeting) throw notFound();
   assertParty(meeting, providerId);
@@ -154,6 +155,7 @@ const respondMeeting = async (meetingId, providerId, data = {}) => {
 
 // إكمال الميتنج — متاح لأي من الطرفين
 const completeMeeting = async (meetingId, userId) => {
+  if (!validId(meetingId)) throw notFound();
   const meeting = await Meeting.findById(meetingId);
   if (!meeting) throw notFound();
   assertParty(meeting, userId);
@@ -164,6 +166,7 @@ const completeMeeting = async (meetingId, userId) => {
 
 // إلغاء الميتنج — متاح لأي من الطرفين
 const cancelMeeting = async (meetingId, userId) => {
+  if (!validId(meetingId)) throw notFound();
   const meeting = await Meeting.findById(meetingId);
   if (!meeting) throw notFound();
   assertParty(meeting, userId);

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تفاصيل الاتفاقية — مُنجَز</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="../../assets/css/style.css?v=40">
+<link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
+<body>
+<nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
+<a class="navbar-brand d-flex align-items-center gap-2" href="../../index.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
+<div class="d-flex gap-2 align-items-center">
+<a id="homeLink" href="home.html" class="btn btn-sm btn-outline-secondary">الرئيسية</a>
+<a href="agreements.html" class="btn btn-sm btn-outline-primary">اتفاقياتي 📝</a>
+</div></div></nav>
+<div class="container py-4" style="max-width:1000px">
+<nav aria-label="breadcrumb" class="no-print"><ol class="breadcrumb small"><li class="breadcrumb-item"><a id="crumbHome" href="home.html">الرئيسية</a></li><li class="breadcrumb-item"><a href="agreements.html">اتفاقياتي</a></li><li class="breadcrumb-item active">تفاصيل الاتفاقية</li></ol></nav>
+<div id="loader"><div class="monjaz-card mb-2 d-flex gap-2 align-items-center"><div class="skeleton skeleton-avatar"></div><div class="flex-grow-1"><div class="skeleton skeleton-line" style="width:55%"></div><div class="skeleton skeleton-line" style="width:35%"></div></div></div><div class="monjaz-card"><div class="skeleton skeleton-line" style="width:85%"></div><div class="skeleton skeleton-line" style="width:65%"></div><div class="skeleton skeleton-line" style="width:72%"></div><div class="skeleton skeleton-line" style="width:50%"></div></div></div>
+<div id="err" class="alert alert-danger d-none"></div>
+<div id="box" class="d-none">
+<div class="monjaz-card mb-3" style="border-right:4px solid var(--emerald)">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+<div><div class="d-flex align-items-center gap-2"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><b class="logo-word">مُنجَز</b></div>
+<div class="small text-muted mt-2">رقم الاتفاقية: <b dir="ltr" id="agId">—</b></div>
+<div class="small text-muted">رقم الطلب: <b dir="ltr" id="reqNo">—</b></div></div>
+<div id="statusBadge"></div></div></div>
+<div class="row g-3"><div class="col-md-6"><div class="monjaz-card h-100" id="custCard"></div></div><div class="col-md-6"><div class="monjaz-card h-100" id="provCard"></div></div></div>
+<div class="monjaz-card mt-3"><h6 class="fw-bold mb-3"><i class="fa-solid fa-file-contract text-primary"></i> تفاصيل الخدمة والشروط</h6>
+<div id="info" class="small"></div><hr><h6 class="fw-bold small">الشروط المتفق عليها</h6><ol id="terms" class="small mb-0"></ol></div>
+<div class="monjaz-card mt-3" id="signCard"><h6 class="fw-bold mb-3"><i class="fa-solid fa-signature text-primary"></i> التوقيع</h6><div id="signArea"></div></div>
+<div class="d-flex gap-2 flex-wrap mt-3 no-print">
+<button type="button" id="printBtn" class="btn btn-outline-secondary">🖨️ طباعة الاتفاق</button>
+<button type="button" id="cancelBtn" class="btn btn-outline-danger d-none">إلغاء الاتفاق</button>
+<a href="agreements.html" class="btn btn-outline-primary">← اتفاقياتي</a>
+</div></div></div>
+<script src="../../assets/js/config.js?v=40"></script>
+<script src="../../assets/js/api.js?v=40"></script>
+<script src="../../assets/js/auth.js?v=40"></script>
+<script>
+(function () {
+  var me = AuthManager.requireAuth(["customer", "provider"]);
+  if (!me) return;
+  var current = AuthManager.getUser() || me;
+  var role = current.role === "provider" ? "provider" : "customer";
+  if (role === "provider") {
+    document.getElementById("homeLink").href = "../provider/dashboard.html";
+    document.getElementById("crumbHome").href = "../provider/dashboard.html";
+  }
+  var qs = new URLSearchParams(location.search);
+  var urlId = qs.get("id");
+  if (!urlId) {
+    document.getElementById("loader").innerHTML = '<div class="alert alert-danger">معرف الاتفاقية مفقود</div>';
+    return;
+  }
+
+  function obj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
+  function oid(v) {
+    if (!v) return "";
+    if (typeof v === "object") return v._id || v.id || "";
+    return String(v);
+  }
+  function pick() {
+    for (var i = 0; i < arguments.length; i++) {
+      var v = arguments[i];
+      if (v !== undefined && v !== null && v !== "") return v;
+    }
+    return "";
+  }
+  function pName(p) { return pick(p && p.name, p && p.fullName, p && p.userName, "—"); }
+  function pPhone(p) { return pick(p && p.phone, p && p.mobile, p && p.phoneNumber, ""); }
+
+  function signatureOf(a, r) {
+    var raw = pick(
+      a[r + "Signature"], a[r + "_signature"], a[r + "Sign"],
+      (a.signatures && a.signatures[r]),
+      (obj(a.signatures)[r + "Signature"]),
+      (obj(a[r]).signature),
+      (obj(a[r]).sign)
+    );
+    if (typeof raw === "string") {
+      var looksImage = /^(data:image|https?:|\/)/i.test(raw);
+      return { signed: true, name: looksImage ? "" : raw, image: looksImage ? raw : "", at: "" };
+    }
+    var s = obj(raw);
+    var name = pick(s.name, s.signatureName, s.fullName, s.signedByName, s.signerName);
+    var image = pick(s.image, s.signatureImage, s.imageUrl, s.dataUrl, s.signatureData);
+    var at = pick(s.signedAt, s.signedDate, s.date, s.at, s.createdAt, s.updatedAt, s.timestamp);
+    return { signed: !!(name || image || at || s.signed === true), name: name, image: image, at: at };
+  }
+  function statusOf(a, cs, ps) {
+    var st = String(pick(a.status, a.state, a.agreementStatus) || "").toLowerCase();
+    if (st.indexOf("cancel") >= 0) return { key: "cancelled", label: "ملغي", cls: "text-bg-secondary" };
+    if (cs.signed && ps.signed) return { key: "signed", label: "موقّع ✓", cls: "text-bg-success" };
+    if ((st.indexOf("customer") >= 0 || st.indexOf("client") >= 0) && !cs.signed) return { key: "customer", label: "بانتظار توقيع العميل", cls: "text-bg-warning" };
+    if ((st.indexOf("provider") >= 0 || st.indexOf("technician") >= 0 || st.indexOf("tech") >= 0) && !ps.signed) return { key: "provider", label: "بانتظار توقيع الفني", cls: "text-bg-warning" };
+    if (!cs.signed && !ps.signed) return { key: "both", label: "بانتظار التوقيعين", cls: "text-bg-warning" };
+    if (!cs.signed) return { key: "customer", label: "بانتظار توقيع العميل", cls: "text-bg-warning" };
+    if (!ps.signed) return { key: "provider", label: "بانتظار توقيع الفني", cls: "text-bg-warning" };
+    return { key: "signed", label: "موقّع ✓", cls: "text-bg-success" };
+  }
+  function fmtDate(v) {
+    if (!v) return "—";
+    try { var d = new Date(v); if (!isNaN(d.getTime())) return d.toLocaleDateString("ar-EG"); } catch (e) {}
+    return String(v);
+  }
+  function money(v) {
+    if (v === "" || v === undefined || v === null) return "—";
+    var n = Number(v);
+    return isFinite(n) && n > 0 ? n.toLocaleString("ar-EG") : String(v);
+  }
+  function row(label, value) {
+    return '<div class="d-flex justify-content-between gap-3 py-1 border-bottom"><span class="text-muted">' + label + "</span><b>" + esc(value) + "</b></div>";
+  }
+  function partyCard(title, p, sig) {
+    var phone = pPhone(p);
+    var img = pick(p.profileImage, p.image, p.avatar, p.photo);
+    if (img && typeof img === "object") img = pick(img.url, img.path, img.image, "");
+    var sigState = sig.signed
+      ? '<span class="badge text-bg-success">موقّع ✓</span>'
+      : '<span class="badge text-bg-secondary">لم يوقّع بعد</span>';
+    return '<div class="d-flex gap-2 align-items-center">' +
+      avatarHtml(pName(p) === "—" ? title : pName(p), img) +
+      "<div><div class=\"small text-muted\">" + title + '</div><b>' + esc(pName(p)) + "</b>" +
+      (phone ? '<div class="small text-muted" dir="ltr">' + esc(phone) + "</div>" : "") + "</div></div>" +
+      '<div class="small mt-3"><div>حالة التوقيع: ' + sigState + "</div>" +
+      (sig.signed
+        ? '<div class="mt-1">الاسم: <b>' + esc(sig.name || "—") + "</b></div><div>التاريخ: " + esc(fmtDate(sig.at)) + "</div>"
+        : '<div class="text-muted mt-1">بانتظار توقيع هذا الطرف</div>') +
+      "</div>";
+  }
+  function materialsText(v) {
+    if (v === "" || v === undefined || v === null) return "غير محددة";
+    if (typeof v === "boolean") return v ? "المواد مشمولة في السعر ✓" : "المواد غير مشمولة — على حساب العميل";
+    if (Array.isArray(v)) {
+      return v.map(function (m) {
+        if (m && typeof m === "object") return pick(m.name, m.title, m.description, "بند") + (m.price ? " (" + m.price + " ج.م)" : "");
+        return String(m);
+      }).join("، ") || "غير محددة";
+    }
+    if (typeof v === "object") return pick(v.name, v.title, v.description, "غير محددة");
+    return String(v);
+  }
+
+  var aid = urlId;
+  function render(a) {
+    var req = obj(pick(a.requestId, a.request));
+    var cust = obj(pick(a.customerId, a.customer, a.clientId, a.client));
+    var prov = obj(pick(a.providerId, a.provider, a.technicianId, a.technician));
+    var cs = signatureOf(a, "customer"), ps = signatureOf(a, "provider");
+    var st = statusOf(a, cs, ps);
+    var mySig = role === "provider" ? ps : cs;
+    aid = oid(pick(a._id, a.id)) || aid;
+
+    document.getElementById("agId").textContent = Mnjz.shortId(aid);
+    document.getElementById("reqNo").textContent = Mnjz.shortId(pick(a.requestId, a.request, req.orderNumber, oid(req)));
+    document.getElementById("statusBadge").innerHTML = '<span class="badge ' + st.cls + '">' + st.label + "</span>";
+    document.getElementById("custCard").innerHTML = partyCard("العميل", cust, cs);
+    document.getElementById("provCard").innerHTML = partyCard("الفني", prov, ps);
+
+    var svcRaw = pick(a.serviceId, a.service, a.serviceName, req.serviceId, req.service);
+    var svcObj = obj(svcRaw);
+    var svcName = pick(svcObj.name, svcObj.nameEn, typeof svcRaw === "string" ? Mnjz.svcName(svcRaw) : "", svcRaw, "—");
+    var price = money(pick(a.price, a.agreedPrice, a.finalPrice, a.amount, req.agreedPrice, req.price));
+    var desc = pick(a.description, a.workDescription, a.notes, req.description, "—");
+    var dateRaw = pick(a.date, a.scheduledDate, a.serviceDate, a.appointmentDate, a.visitDate, obj(req.preferredTime).date, req.date);
+    var timeFrom = pick(obj(req.preferredTime).timeFrom, req.timeFrom, "");
+    var timeTo = pick(obj(req.preferredTime).timeTo, req.timeTo, "");
+    var dateText = fmtDate(dateRaw) + ((timeFrom || timeTo) ? " (" + timeFrom + "-" + timeTo + ")" : "");
+    var materials = materialsText(pick(a.materials, a.materialsIncluded, a.materialIncluded, req.materialsIncluded, req.materials));
+
+    document.getElementById("info").innerHTML =
+      row("الخدمة", svcName) +
+      row("السعر المتفق عليه", price === "—" ? price : price + " ج.م") +
+      row("المواد", materials) +
+      row("الموعد", dateText) +
+      '<div class="py-2"><span class="text-muted">وصف العمل:</span><div class="mt-1">' + esc(desc) + "</div></div>";
+
+    var terms = pick(a.terms, a.conditions, a.clauses);
+    if (!Array.isArray(terms) || !terms.length) {
+      terms = [
+        "السعر المتفق عليه بعد المعاينة نهائي، ولا يتغيّر إلا باتفاق الطرفين كتابةً.",
+        "يلتزم الفني بتنفيذ الخدمة في الموعد المتفق عليه وبالجودة المطلوبة.",
+        "المواد الموضّحة أعلاه داخل السعر، وأي زيادة تتم بموافقة العميل قبل إضافتها.",
+        "يُحجز المبلغ عند مُنجَز ويُفرج للفني بعد تأكيد العميل استلام الخدمة.",
+        "للطرفين حق إلغاء الاتفاقية قبل اكتمال التوقيع من الجانبين."
+      ];
+    }
+    document.getElementById("terms").innerHTML = terms.map(function (x) {
+      var txt = x && typeof x === "object" ? pick(x.text, x.title, x.description, x.label, "") : x;
+      return "<li>" + esc(txt || "—") + "</li>";
+    }).join("");
+
+    var signArea = document.getElementById("signArea");
+    if (st.key === "cancelled") {
+      signArea.innerHTML = '<div class="alert alert-secondary mb-0">تم إلغاء هذه الاتفاقية — لا يمكن التوقيع عليها.</div>';
+    } else if (mySig.signed) {
+      signArea.innerHTML = '<div class="alert alert-success">تم توقيعك على الاتفاقية ✓</div>' +
+        '<div class="d-flex align-items-center gap-3 flex-wrap">' +
+        (mySig.image ? '<img src="' + esc(Mnjz.imgUrl(mySig.image)) + '" alt="التوقيع المخزّن" class="border rounded bg-white p-2" style="max-width:280px;max-height:120px;object-fit:contain">' : "") +
+        "<div><div class=\"small text-muted\">الاسم</div><b>" + esc(mySig.name || me.name || "—") +
+        '</b><div class="small text-muted mt-1">التاريخ: ' + esc(fmtDate(mySig.at)) + "</div></div></div>";
+    } else {
+      signArea.innerHTML = '<div class="alert alert-info small">ارسم توقيعك في المربع، ثم اكتب اسمك الكامل واضغط «توقيع الاتفاق».</div>' +
+        '<canvas id="sigPad" class="border rounded bg-white w-100" style="height:180px;touch-action:none;cursor:crosshair" aria-label="مساحة رسم التوقيع"></canvas>' +
+        '<div class="d-flex gap-2 flex-wrap mt-2">' +
+        '<button type="button" id="clearSig" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-eraser"></i> مسح التوقيع</button>' +
+        '<input id="sigName" type="text" class="form-control" style="max-width:320px" placeholder="الاسم الكامل" value="' + esc(me.name || "") + '">' +
+        '<button type="button" id="signBtn" class="btn btn-success">توقيع الاتفاق ✍️</button></div>' +
+        '<div id="signErr" class="alert alert-danger small d-none mt-2"></div>';
+      setupPad();
+    }
+
+    document.getElementById("printBtn").onclick = function () { window.print(); };
+    var cancelBtn = document.getElementById("cancelBtn");
+    if (st.key === "cancelled" || (cs.signed && ps.signed)) {
+      cancelBtn.classList.add("d-none");
+    } else {
+      cancelBtn.classList.remove("d-none");
+      cancelBtn.onclick = async function () {
+        if (!confirm("تأكيد إلغاء الاتفاقية؟ لا يمكن التراجع.")) return;
+        setLoading(cancelBtn, true);
+        try { await ApiService.cancelAgreement(aid); toast("تم إلغاء الاتفاقية"); load(); }
+        catch (e) { toast(e.message, "error"); setLoading(cancelBtn, false); }
+      };
+    }
+  }
+
+  function setupPad() {
+    var canvas = document.getElementById("sigPad");
+    if (!canvas) return;
+    var ctx = canvas.getContext("2d");
+    var ratio = window.devicePixelRatio || 1;
+    var w = Math.max(260, Math.round(canvas.getBoundingClientRect().width || 600));
+    var h = 180;
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.strokeStyle = "#103b31";
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    var drawing = false, hasInk = false;
+
+    function point(e) {
+      var r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+    canvas.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      drawing = true;
+      var p = point(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + 0.1, p.y + 0.1);
+      ctx.stroke();
+      hasInk = true;
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!drawing) return;
+      e.preventDefault();
+      var p = point(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+    ["pointerup", "pointercancel"].forEach(function (ev) {
+      canvas.addEventListener(ev, function () { drawing = false; });
+    });
+    document.getElementById("clearSig").onclick = function () {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+      hasInk = false;
+    };
+    function showErr(msg) {
+      var box = document.getElementById("signErr");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove("d-none");
+    }
+    document.getElementById("signBtn").onclick = async function () {
+      var name = document.getElementById("sigName").value.trim();
+      if (name.length < 2) return showErr("اكتب اسمك الكامل أولًا.");
+      if (!hasInk) return showErr("ارسم توقيعك في المربع أولًا.");
+      var btn = this;
+      var image = canvas.toDataURL("image/png");
+      setLoading(btn, true, "جاري التوقيع...");
+      try {
+        await ApiService.signAgreement(aid, role, name, image);
+        toast("تم توقيع الاتفاقية ✍️");
+        load();
+      } catch (e) {
+        showErr(e.message);
+        setLoading(btn, false);
+      }
+    };
+  }
+
+  function load() {
+    document.getElementById("loader").classList.remove("d-none");
+    document.getElementById("box").classList.add("d-none");
+    document.getElementById("err").classList.add("d-none");
+    ApiService.getAgreement(urlId).then(function (r) {
+      var d = (r && r.data) || {};
+      var a = d.agreement || d;
+      if (d.request && !a.requestId) a.requestId = d.request;
+      if (d.customer && !a.customerId) a.customerId = d.customer;
+      if (d.provider && !a.providerId) a.providerId = d.provider;
+      render(a);
+      document.getElementById("loader").classList.add("d-none");
+      document.getElementById("box").classList.remove("d-none");
+    }).catch(function (e) {
+      document.getElementById("loader").innerHTML = '<div class="alert alert-danger">تعذّر تحميل الاتفاقية: ' + esc(e.message) + "</div>";
+      var errBox = document.getElementById("err");
+      errBox.textContent = e.message;
+      errBox.classList.remove("d-none");
+    });
+  }
+  load();
+})();
+</script>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0F4C3F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مُنجَز"><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body>
+</html>

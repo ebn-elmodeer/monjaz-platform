@@ -774,6 +774,37 @@
         method: "PATCH", headers: authHeaders(),
       }).then(parse);
     },
+
+    /* ---------- Agreements (اتفاقية توقيع الخدمة) ---------- */
+    // إنشاء اتفاقية من طلب مقبول: POST /agreements {requestId} → 201
+    createAgreement(requestId) {
+      return fetch(base() + "/agreements", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify({ requestId }),
+      }).then(parse);
+    },
+    // كل اتفاقيات المستخدم الحالي (عميل أو فني): { data: { agreements: [...] } }
+    getMyAgreements() {
+      return fetch(base() + "/agreements/my", { headers: authHeaders(false) }).then(parse);
+    },
+    getAgreement(id) {
+      return fetch(base() + "/agreements/" + id, { headers: authHeaders(false) }).then(parse);
+    },
+    // role: "customer" | "provider" — signatureImage: data URL من canvas.toDataURL("image/png")
+    signAgreement(id, role, signatureName, signatureImage) {
+      return fetch(base() + "/agreements/" + id + "/sign", {
+        method: "PATCH", headers: authHeaders(),
+        body: JSON.stringify({
+          role,
+          signatureName,
+          signatureImage: signatureImage || undefined,
+        }),
+      }).then(parse);
+    },
+    cancelAgreement(id) {
+      return fetch(base() + "/agreements/" + id + "/cancel", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
   };
 
   window.ApiService = ApiService;
