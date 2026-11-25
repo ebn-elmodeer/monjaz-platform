@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=42">
+<link rel="stylesheet" href="../../assets/css/style.css?v=43">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -24,9 +24,9 @@
 <div id="list"></div>
 <div id="err" class="alert alert-danger text-center d-none"></div>
 </div>
-<script src="../../assets/js/config.js?v=42"></script>
-<script src="../../assets/js/api.js?v=42"></script>
-<script src="../../assets/js/auth.js?v=42"></script>
+<script src="../../assets/js/config.js?v=43"></script>
+<script src="../../assets/js/api.js?v=43"></script>
+<script src="../../assets/js/auth.js?v=43"></script>
 <script>
 (function () {
   var me = AuthManager.requireAuth(["customer", "provider"]);
@@ -99,7 +99,8 @@
       '<div class="d-flex gap-2 align-items-center">' + avatarHtml(other.name, other.profileImage) +
       '<div><div class="small text-muted">' + who + '</div><b>' + esc(other.name || "—") + "</b>" +
       (other.phone ? '<div class="small text-muted" dir="ltr">' + esc(other.phone) + "</div>" : "") + "</div></div>" +
-      '<span class="badge ' + si.cls + '">' + si.label + "</span></div>" +
+      '<span class="badge ' + si.cls + '">' + si.label + "</span>" +
+      (x.purpose === "inspection" ? '<span class="badge text-bg-info">كشف بالفيديو 🎥 (الافتراضي)</span>' : "") + "</div>" +
       '<div class="small mt-3 fw-bold text-primary"><i class="fa-solid ' + esc(icon) + '"></i> ' + esc(svcName) + "</div>" +
       '<div class="small text-muted mt-1"><i class="fa-regular fa-calendar"></i> ' + esc(fmtDate(x.date)) +
       ' • <span dir="ltr">' + esc(x.timeFrom || "—") + " - " + esc(x.timeTo || "—") + "</span></div>" +
@@ -108,6 +109,10 @@
         : "") +
       (x.notes ? '<div class="small mt-2"><i class="fa-solid fa-note-sticky"></i> ' + esc(x.notes) + "</div>" : "") +
       (x.requestId ? '<div class="small text-muted mt-1"><i class="fa-solid fa-receipt"></i> ' + esc(Mnjz.shortId(x.requestId)) + "</div>" : "") +
+      // للعميل فقط: الكشف بالفيديو هو الافتراضي، والتحويل لكشف ميداني استثناء يتم من صفحة الطلب
+      (!isProvider && x.purpose === "inspection" && x.requestId
+        ? '<div class="mt-2"><a class="btn btn-sm btn-outline-warning" href="tracking.html?id=' + encodeURIComponent((x.requestId && (x.requestId._id || x.requestId.id)) || x.requestId) + '"><i class="fa-solid fa-house"></i> المشكلة مش واضحة — تحويل لكشف ميداني 🏠</a></div>'
+        : "") +
       '<div class="d-flex gap-2 flex-wrap mt-3">';
 
     if (st === "accepted" && meet) {

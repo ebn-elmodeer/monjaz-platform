@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const requestController = require('../controllers/request.controller');
-const { createRequestValidation, acceptRequestValidation, rejectRequestValidation, updateStatusValidation, cancelRequestValidation, createRatingValidation, getRequestValidation, priceOfferValidation, priceResponseValidation, priceCounterValidation, providerPriceResponseValidation, openDisputeValidation, providerRateValidation, checkCouponValidation } = require('../validators/request.validator');
+const { createRequestValidation, acceptRequestValidation, rejectRequestValidation, updateStatusValidation, cancelRequestValidation, createRatingValidation, getRequestValidation, priceOfferValidation, priceResponseValidation, priceCounterValidation, providerPriceResponseValidation, openDisputeValidation, providerRateValidation, checkCouponValidation, escalateInspectionValidation } = require('../validators/request.validator');
 const authMiddleware = require('../middleware/auth.middleware');
 const requireRole = require('../middleware/role.middleware');
 const { authRateLimiter } = require('../middleware/rateLimiter');
@@ -39,6 +39,9 @@ router.post(
 
 // Authenticated user gets their requests (customer, provider, or admin)
 router.get('/my', requestController.getMyRequests);
+
+// رقم تواصل العميل — للفني صاحب الطلب فقط (يجب أن يسبق مسار /:id العام)
+router.get('/:id/customer-contact', authMiddleware, requireRole('provider'), requestController.getCustomerContact);
 
 // Get request by id (customer, provider, or admin)
 router.get('/:id', getRequestValidation, handleValidationErrors, requestController.getRequestById);
@@ -104,6 +107,16 @@ router.patch(
   getRequestValidation,
   handleValidationErrors,
   requestController.confirmStart
+);
+
+// العميل يحوّل الكشف عن بُعد إلى زيارة ميدانية — صريحًا منه فقط (قبل أي مسار PATCH عام)
+router.patch(
+  '/:id/escalate-inspection',
+  authMiddleware,
+  requireRole('customer'),
+  escalateInspectionValidation,
+  handleValidationErrors,
+  requestController.escalateInspection
 );
 
 // الفني يشارك موقعه اللحظي أثناء الطريق (يظهر للعميل على الخريطة)

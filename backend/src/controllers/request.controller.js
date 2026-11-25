@@ -16,7 +16,8 @@ const createRequest = async (req, res) => {
       address: JSON.parse(req.body.address),
       preferredTime: JSON.parse(req.body.preferredTime),
       paymentMethod: 'wallet',
-      couponCode: req.body.couponCode || undefined
+      couponCode: req.body.couponCode || undefined,
+      inspectionType: req.body.inspectionType || 'remote'
     };
     
     const request = await requestService.createRequest(customerId, requestData);
@@ -84,6 +85,23 @@ const getRequestById = async (req, res) => {
       success: false,
       message: 'حدث خطأ في الخادم'
     });
+  }
+};
+
+// رقم تواصل العميل — يُكشف لفني الطلب فقط
+const getCustomerContact = async (req, res) => {
+  try {
+    const contact = await requestService.getCustomerContactForProvider(req.params.id, req.user.userId);
+    res.json({ success: true, data: { phone: contact.phone, name: contact.name } });
+  } catch (error) {
+    if (error.message.includes('غير موجود')) {
+      return res.status(404).json({ success: false, message: error.message });
+    }
+    if (error.message.includes('صلاحية')) {
+      return res.status(403).json({ success: false, message: error.message });
+    }
+    console.error('Get customer contact error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
   }
 };
 
@@ -412,6 +430,18 @@ const confirmArrival = async (req, res) => {
   }
 };
 
+// العميل يحوّل الكشف عن بُعد إلى زيارة ميدانية (إجراء صريح منه فقط)
+const escalateInspection = async (req, res) => {
+  try {
+    const request = await requestService.escalateToOnsite(req.params.id, req.user.userId, req.body.reason);
+    res.json({ success: true, message: 'تم تحويل الكشف إلى زيارة ميدانية — الفني هيحضر للموقع', data: request });
+  } catch (error) {
+    const code = error.status && error.status >= 400 && error.status < 500 ? error.status : 409;
+    console.error('Escalate inspection error:', error);
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
 const requestStart = async (req, res) => {
   try {
     const request = await requestService.requestStart(req.params.id, req.user.userId);
@@ -613,6 +643,7 @@ module.exports = {
   createRequest,
   getMyRequests,
   getRequestById,
+  getCustomerContact,
   acceptRequest,
   rejectRequest,
   updateRequestStatus,
@@ -638,6 +669,7 @@ module.exports = {
   updateLocation,
   markArrived,
   confirmArrival,
+  escalateInspection,
   requestStart,
   confirmStart,
   providerCancel,

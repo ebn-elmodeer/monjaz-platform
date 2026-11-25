@@ -2,6 +2,7 @@
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 const Meeting = require('../models/Meeting');
+const ServiceRequest = require('../models/ServiceRequest');
 const User = require('../models/User');
 const ProviderProfile = require('../models/ProviderProfile');
 const Notification = require('../models/Notification');
@@ -107,11 +108,21 @@ const proposeMeeting = async (customerId, data = {}) => {
   const requestId = optionalId(data.requestId, 'الطلب');
   const serviceId = optionalId(data.serviceId, 'الخدمة');
 
+  // لما الميتنج مرتبط بطلب كشف عن بُعد => غرضه "كشف" وليس "استشارة" (الطلب لسه متخزن في requestId)
+  let purpose = 'consultation';
+  if (requestId) {
+    const linkedRequest = await ServiceRequest.findById(requestId).select('inspectionType').lean();
+    if (linkedRequest && linkedRequest.inspectionType === 'remote') {
+      purpose = 'inspection';
+    }
+  }
+
   const meeting = await Meeting.create({
     customerId,
     providerId,
     requestId,
     serviceId,
+    purpose,
     date,
     timeFrom,
     timeTo,

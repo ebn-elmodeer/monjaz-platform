@@ -2,7 +2,9 @@ const providerService = require('../services/provider.service');
 
 const getProviderById = async (req, res) => {
   try {
-    const provider = await providerService.getProviderById(req.params.id);
+    const viewerId = req.user ? req.user.userId : null;
+    const viewerRole = req.user ? req.user.role : null;
+    const provider = await providerService.getProviderById(req.params.id, viewerId, viewerRole);
     
     if (!provider) {
       return res.status(404).json({
@@ -21,6 +23,23 @@ const getProviderById = async (req, res) => {
       success: false,
       message: 'حدث خطأ في الخادم'
     });
+  }
+};
+
+// رقم تواصل الفني — يُكشف فقط لعميل لديه طلب محجوز/مقبول مع هذا الفني
+const getProviderContact = async (req, res) => {
+  try {
+    const contact = await providerService.getProviderContact(req.params.id, req.user.userId);
+    if (!contact) {
+      return res.status(403).json({
+        success: false,
+        message: 'يمكنك التواصل بعد حجز كشف مع الفني'
+      });
+    }
+    res.json({ success: true, data: { phone: contact.phone } });
+  } catch (error) {
+    console.error('Get provider contact error:', error);
+    res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
   }
 };
 
@@ -390,6 +409,7 @@ const getProviderSlots = async (req, res) => {
 
 module.exports = {
   getProviderById,
+  getProviderContact,
   getDashboardStats,
   getIncomingRequests,
   getActiveRequests,

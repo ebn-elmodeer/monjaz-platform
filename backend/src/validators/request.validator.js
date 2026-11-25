@@ -72,6 +72,11 @@ const createRequestValidation = [
   // These fields should NOT be sent by client - they will be ignored
   body('inspectionFee')
     .optional(),
+
+  body('inspectionType')
+    .optional()
+    .isIn(['onsite', 'remote'])
+    .withMessage('نوع الكشف غير صحيح (onsite أو remote)'),
   
   body('paymentMethod')
     .optional()
@@ -368,6 +373,18 @@ const providerPriceResponseValidation = [
     .withMessage('سبب الرفض لا يتجاوز 500 حرف'),
 ];
 
+// تحويل الكشف عن بُعد إلى زيارة ميدانية — بطلب صريح من العميل فقط (السبب اختياري)
+const escalateInspectionValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+  body('reason')
+    .optional()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('سبب التحويل لا يتجاوز 500 حرف'),
+];
+
 module.exports = {
   createRequestValidation,
   rejectRequestValidation,
@@ -383,5 +400,6 @@ module.exports = {
   priceOfferValidation,
   priceResponseValidation,
   priceCounterValidation,
-  providerPriceResponseValidation
+  providerPriceResponseValidation,
+  escalateInspectionValidation
 };

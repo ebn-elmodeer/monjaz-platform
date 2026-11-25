@@ -56,7 +56,7 @@ const statusHistorySchema = new mongoose.Schema({
   status: {
     type: String,
     required: true,
-    enum: ['PENDING', 'ACCEPTED', 'ON_THE_WAY', 'ARRIVED', 'STARTED', 'COMPLETED', 'RATED', 'REJECTED', 'CANCELLED']
+    enum: ['PENDING', 'ACCEPTED', 'ON_THE_WAY', 'ARRIVED', 'STARTED', 'COMPLETED', 'RATED', 'REJECTED', 'CANCELLED', 'ESCALATED_TO_ONSITE']
   },
   changedBy: {
     type: mongoose.Schema.Types.ObjectId,
@@ -107,6 +107,21 @@ const serviceRequestSchema = new mongoose.Schema({
     type: Number,
     required: [true, 'رسوم المعاينة مطلوبة'],
     min: [0, 'رسوم المعاينة لا يمكن أن تكون سالبة']
+  },
+  // نوع الكشف: كشف عن بُعد عبر ميتنج فيديو (افتراضي) أو زيارة ميدانية
+  // التحويل للميداني يتم فقط بطلب صريح من العميل ( escalate-inspection ) — المسار الافتراضي عن بُعد
+  inspectionType: {
+    type: String,
+    enum: ['onsite', 'remote'],
+    default: 'remote'
+  },
+  // توثيق تحويل العميل من كشف عن بُعد إلى زيارة ميدانية
+  escalatedAt: { type: Date },
+  escalationReason: {
+    type: String,
+    trim: true,
+    maxlength: [500, 'سبب التحويل لا يتجاوز 500 حرف'],
+    default: ''
   },
   paymentMethod: {
     type: String,

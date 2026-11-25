@@ -22,6 +22,12 @@ const meetingSchema = new mongoose.Schema({
     ref: 'Service',
     default: null
   },
+  // غرض الميتنج: استشارة عادية أو كشف عن بُعد لطلب خدمة
+  purpose: {
+    type: String,
+    enum: ['consultation', 'inspection'],
+    default: 'consultation'
+  },
   date: {
     type: String,
     required: [true, 'التاريخ مطلوب'],

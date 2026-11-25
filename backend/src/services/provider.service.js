@@ -4,7 +4,16 @@ const ServiceRequest = require('../models/ServiceRequest');
 const Review = require('../models/Review');
 const { clampLimit, clampPage, cleanSearch, allowOne, escapeRegex } = require('../utils/security');
 
-const getProviderById = async (id) => {
+// الحالات التي يُعتبر فيها الطلب "محجوزًا" — فقط أطراف هذه الطلبات يرون رقم الفني
+const BOOKED_REQUEST_STATUSES = ['ACCEPTED', 'ON_THE_WAY', 'ARRIVED', 'STARTED', 'COMPLETED', 'RATED'];
+
+const hasBookedRequest = (customerId, providerId) => ServiceRequest.findOne({
+  customerId,
+  providerId,
+  status: { $in: BOOKED_REQUEST_STATUSES }
+}).select('_id').lean();
+
+const getProviderById = async (id, viewerId, viewerRole) => {
   const providerProfile = await ProviderProfile.findOne({ userId: id })
     .populate('serviceIds', 'name nameEn description descriptionEn icon isActive')
     .lean();
@@ -21,12 +30,20 @@ const getProviderById = async (id) => {
     return null;
   }
   
+  // رقم الفني خاص: الفني نفسه أو الأدمن أو عميل حجز معه كشف فقط. البريد لا يُعرض أبدًا هنا.
+  let showPhone = false;
+  if (viewerId) {
+    if (viewerRole === 'admin' || String(viewerId) === String(id)) {
+      showPhone = true;
+    } else if (await hasBookedRequest(viewerId, id)) {
+      showPhone = true;
+    }
+  }
+  
   // Combine user and provider profile info
-  return {
+  const result = {
     id: user.id,
     name: user.name,
-    phone: user.phone,
-    email: user.email,
     role: user.role,
     bio: providerProfile.bio,
     profession: providerProfile.profession,
@@ -47,6 +64,23 @@ const getProviderById = async (id) => {
     createdAt: user.createdAt,
     updatedAt: user.updatedAt
   };
+  
+  if (showPhone) {
+    result.phone = user.phone;
+  }
+  
+  return result;
+};
+
+// رقم تواصل الفني للعميل الذي حجز معه كشف فقط (يُستخدم لزر "اتصل الآن")
+const getProviderContact = async (providerId, customerId) => {
+  const booked = await hasBookedRequest(customerId, providerId);
+  if (!booked) {
+    return null;
+  }
+  const User = require('../models/User');
+  const provider = await User.findById(providerId).select('phone').lean();
+  return provider ? { phone: provider.phone } : null;
 };
 
 const getMyProfile = async (providerId) => {
@@ -515,7 +549,7 @@ const searchProviders = async (query = {}, userId) => {
   const skip = (pageNum - 1) * limitNum;
 
   const doQuery = (s, l) => ProviderProfile.find(profileFilter)
-    .populate({ path: 'userId', select: 'name phone email role status createdAt' })
+    .populate({ path: 'userId', select: 'name role status createdAt' })
     .populate('serviceIds', 'name nameEn description descriptionEn icon isActive')
     .sort(sortObj)
     .skip(s)
@@ -555,7 +589,6 @@ const searchProviders = async (query = {}, userId) => {
     id: pp.userId._id.toString(),
     _id: pp.userId._id.toString(),
     name: pp.userId.name,
-    phone: pp.userId.phone,
     bio: pp.bio,
     profession: pp.profession,
     topProvider: !!pp.topProvider,
@@ -680,6 +713,7 @@ const getMyAttendance = async (providerId) => {
 
 module.exports = {
   getProviderById,
+  getProviderContact,
   getMyProfile,
   submitVerificationDocs,
   getMyDebt,

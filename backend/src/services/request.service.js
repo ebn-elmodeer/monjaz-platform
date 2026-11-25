@@ -62,6 +62,8 @@ const arrivalConfirmed = (request) => ['confirmed', 'auto'].includes(request.arr
 
 const createRequest = async (customerId, requestData) => {
   const { providerId, serviceId, description, images, address, preferredTime, couponCode } = requestData;
+  // الكشف عن بُعد هو المسار الافتراضي — الزيارة الميدانية تتم فقط بطلب صريح من العميل بعد القبول
+  const inspectionType = requestData.inspectionType === 'onsite' ? 'onsite' : 'remote';
   
   // Verify provider exists and is a provider
   const provider = await User.findById(providerId);
@@ -137,6 +139,7 @@ const createRequest = async (customerId, requestData) => {
     address,
     preferredTime,
     inspectionFee,
+    inspectionType,
     priority: !!activeSubscriber,
     orderNumber,
     couponCode: couponCodeClean,
@@ -161,14 +164,16 @@ const createRequest = async (customerId, requestData) => {
     try { await incrementUsage(appliedCoupon.code); } catch (e) { console.error('Coupon increment error:', e.message); }
   }
 
-  // Create notification for provider (طلب المشترك يظهر بشارة أولوية)
+  // Create notification for provider (طلب المشترك يظهر بشارة أولوية + تنبيه للكشف عن بُعد)
+  const remoteNotice = inspectionType === 'remote' ? 'كشف عن بُعد — ابدأ ميتنج فيديو. ' : '';
+  const requestNotice = request.isUrgent
+    ? `طلب بأولوية (عميل مشترك) من ${description.substring(0, 50)}... — رد بسرعة.`
+    : `لديك طلب خدمة جديد من ${description.substring(0, 50)}...`;
   await Notification.create({
     userId: providerId,
     type: 'NEW_REQUEST',
     title: request.isUrgent ? 'طلب مشترك جديد ⚡' : 'طلب خدمة جديد',
-    message: request.isUrgent
-      ? `طلب بأولوية (عميل مشترك) من ${description.substring(0, 50)}... — رد بسرعة.`
-      : `لديك طلب خدمة جديد من ${description.substring(0, 50)}...`,
+    message: `${remoteNotice}${requestNotice}`,
     relatedRequestId: request._id
   });
   
@@ -252,6 +257,40 @@ const getRequestById = async (requestId, userId, userRole) => {
   await applyAutoConfirms(request);
 
   return request;
+};
+
+// رقم تواصل العميل — للفني صاحب الطلب فقط (يُستخدم لزر "اتصل الآن")
+const getCustomerContactForProvider = async (requestId, providerId) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) {
+    throw new Error('الطلب غير موجود');
+  }
+  if (request.providerId.toString() !== providerId) {
+    throw new Error('ليس لديك صلاحية لعرض بيانات تواصل العميل');
+  }
+
+  const customer = await User.findById(request.customerId).select('phone name').lean();
+  if (!customer) {
+    throw new Error('العميل غير موجود');
+  }
+
+  // تدقيق fire-and-forget — لا يكسر العملية لو خدمة التدقيق غير متوفرة
+  try {
+    const auditService = require('./audit.service');
+    if (typeof auditService.record === 'function') {
+      auditService.record({
+        actorId: providerId,
+        action: 'CUSTOMER_CONTACT_VIEWED',
+        targetType: 'ServiceRequest',
+        targetId: request._id.toString(),
+        details: `عرض فني الطلب رقم تواصل العميل ${request.customerId.toString()}`
+      });
+    }
+  } catch (e) {
+    // التدقيق لا يجب أن يفشل العملية الأصلية
+  }
+
+  return { phone: customer.phone, name: customer.name };
 };
 
 const acceptRequest = async (requestId, providerId) => {
@@ -466,14 +505,81 @@ const confirmArrival = async (requestId, customerId) => {
   return request;
 };
 
+// العميل يحوّل الكشف عن بُعد إلى زيارة ميدانية — بإجراء صريح منه فقط (مش قادر يشرح المشكلة على الكاميرا)
+const escalateToOnsite = async (requestId, customerId, reason) => {
+  const request = await ServiceRequest.findById(requestId).populate('customerId', 'name');
+  if (!request) {
+    const error = new Error('الطلب غير موجود');
+    error.status = 404;
+    throw error;
+  }
+
+  // الملكية: صاحب الطلب فقط يقدر يحوّل
+  const ownerId = request.customerId && request.customerId._id
+    ? request.customerId._id.toString()
+    : String(request.customerId);
+  if (ownerId !== String(customerId)) {
+    const error = new Error('ليس لديك صلاحية لتحويل هذا الطلب إلى كشف ميداني');
+    error.status = 403;
+    throw error;
+  }
+
+  // التحويل من الكشف عن بُعد فقط، وفي المراحل اللي قبل عرض السعر/بدء الشغل
+  if (request.inspectionType !== 'remote' || !['ACCEPTED', 'ON_THE_WAY', 'ARRIVED'].includes(request.status)) {
+    const error = new Error('التحويل إلى كشف ميداني متاح فقط للكشف عن بُعد في حالات القبول أو الطريق أو الوصول');
+    error.status = 422;
+    throw error;
+  }
+
+  const now = new Date();
+  request.inspectionType = 'onsite';
+  request.statusHistory.push({ status: 'ESCALATED_TO_ONSITE', changedBy: customerId, changedAt: now });
+  request.escalatedAt = now;
+  request.escalationReason = String(reason || '').trim().slice(0, 500);
+  await request.save();
+
+  // إشعار الفني: لازم يحضر للموقع بدل الميتنج
+  const customerName = (request.customerId && request.customerId.name) ? request.customerId.name : 'العميل';
+  await Notification.create({
+    userId: request.providerId,
+    type: 'INSPECTION_ESCALATED',
+    title: 'طلب تحويل لكشف ميداني 🏠',
+    message: `${customerName} طلب التحويل إلى كشف ميداني${request.escalationReason ? ` — السبب: ${request.escalationReason}` : ''} — العميل مش قادر يشرح المشكلة عن بُعد.`,
+    relatedRequestId: request._id
+  });
+
+  // تدقيق fire-and-forget — لا يكسر التحويل لو خدمة التدقيق غير متوفرة
+  try {
+    const auditService = require('./audit.service');
+    if (typeof auditService.record === 'function') {
+      auditService.record({
+        actorId: customerId,
+        actorName: customerName,
+        action: 'INSPECTION_ESCALATED',
+        targetType: 'ServiceRequest',
+        targetId: request._id.toString(),
+        details: request.escalationReason || ''
+      });
+    }
+  } catch (e) {
+    // التدقيق لا يجب أن يفشل العملية الأصلية
+  }
+
+  return request;
+};
+
 // الفني يطلب بدء الشغل: ARRIVED (بوصول مؤكد + سعر مقبول + مبلغ محجوز) -> طلب تأكيد البدء من العميل
 const requestStart = async (requestId, providerId) => {
   let request = await ServiceRequest.findById(requestId);
   if (!request) throw new Error('الطلب غير موجود');
   if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لبدء هذا الطلب');
   request = await applyAutoConfirms(request);
-  if (request.status !== 'ARRIVED') throw new Error('طلب البدء يتم بعد الوصول فقط');
-  if (!arrivalConfirmed(request)) throw new Error('استنى تأكيد العميل لوصولك أولًا (أو مهلة التأكيد التلقائي)');
+  const isRemote = request.inspectionType === 'remote';
+  // الكشف عن بُعد: المعاينة حصلت في الميتنج — ما فيش وصول ميداني مطلوب
+  if (request.status !== 'ARRIVED' && !(isRemote && request.status === 'ACCEPTED')) {
+    throw new Error(isRemote ? 'طلب البدء متاح بعد موافقة العميل على السعر' : 'طلب البدء يتم بعد الوصول فقط');
+  }
+  if (!isRemote && !arrivalConfirmed(request)) throw new Error('استنى تأكيد العميل لوصولك أولًا (أو مهلة التأكيد التلقائي)');
   if (request.priceStatus !== 'accepted') throw new Error('لا يمكن بدء العمل قبل موافقة العميل على السعر بعد المعاينة');
   if (request.paymentStatus !== 'held') throw new Error('لا يمكن بدء العمل قبل تأكيد حجز المبلغ عند المنصة');
   if (request.startStatus !== 'none') throw new Error('تم طلب بدء الشغل مسبقًا');
@@ -496,7 +602,10 @@ const confirmStart = async (requestId, customerId) => {
   if (!request) throw new Error('الطلب غير موجود');
   if (request.customerId.toString() !== customerId) throw new Error('ليس لديك صلاحية لتأكيد هذا الطلب');
   request = await applyAutoConfirms(request);
-  if (request.status !== 'ARRIVED') throw new Error('تأكيد البدء متاح في مرحلة الوصول فقط');
+  const isRemote = request.inspectionType === 'remote';
+  if (request.status !== 'ARRIVED' && !(isRemote && request.status === 'ACCEPTED')) {
+    throw new Error(isRemote ? 'تأكيد البدء متاح بعد موافقة العميل على السعر' : 'تأكيد البدء متاح في مرحلة الوصول فقط');
+  }
   if (request.startStatus !== 'pending') throw new Error('لا يوجد طلب بدء بانتظار تأكيدك');
   request.startStatus = 'confirmed';
   request.startConfirmedAt = new Date();
@@ -775,14 +884,21 @@ const calcFees = (agreedPrice) => {
   return { fee, payout: agreedPrice - fee };
 };
 
-// الفني يعرض السعر النهائي بعد المعاينة (حالة ARRIVED) — ويسمح بالتعديل بسبب موثق
+// الفني يعرض السعر النهائي بعد المعاينة — كشف عن بُعد يسمح بالتسعير بعد القبول مباشرة (بدون وصول فعلي)
 const offerPrice = async (requestId, providerId, agreedPrice, reason, materialsIncluded) => {
   const request = await ServiceRequest.findById(requestId);
   if (!request) throw new Error('الطلب غير موجود');
   if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لتسعير هذا الطلب');
-  if (request.status !== 'ARRIVED') throw new Error('التسعير يتم بعد الوصول للموقع والمعاينة فقط');
+  const isRemote = request.inspectionType === 'remote';
+  const allowedStatuses = isRemote ? ['ACCEPTED', 'ON_THE_WAY', 'ARRIVED'] : ['ARRIVED', 'STARTED'];
+  if (!allowedStatuses.includes(request.status)) {
+    throw new Error(isRemote
+      ? 'التسعير متاح بعد قبول الطلب في الكشف عن بُعد (ميتنج فيديو)'
+      : 'التسعير يتم بعد الوصول للموقع والمعاينة فقط');
+  }
   await applyAutoConfirms(request);
-  if (!arrivalConfirmed(request)) throw new Error('التسعير بعد تأكيد العميل لوصولك أولًا');
+  // الكشف عن بُعد ما فيهش وصول للموقع — مفيش حاجة لتأكيد العميل للوصول
+  if (!isRemote && !arrivalConfirmed(request)) throw new Error('التسعير بعد تأكيد العميل لوصولك أولًا');
   const price = Number(agreedPrice);
   if (!Number.isFinite(price) || price <= 0) throw new Error('السعر يجب أن يكون رقمًا أكبر من صفر');
 
@@ -1172,6 +1288,7 @@ module.exports = {
   createRequest,
   getUserRequests,
   getRequestById,
+  getCustomerContactForProvider,
   acceptRequest,
   rejectRequest,
   updateRequestStatus,
@@ -1185,6 +1302,7 @@ module.exports = {
   providerRespondPrice,
   markArrived,
   confirmArrival,
+  escalateToOnsite,
   requestStart,
   confirmStart,
   providerCancel,

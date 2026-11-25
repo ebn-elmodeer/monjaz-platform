@@ -208,6 +208,10 @@
     getProviderReviews(id, q = {}) {
       return fetch(base() + "/providers/" + id + "/reviews" + qs(q), { headers: authHeaders(false) }).then(parse);
     },
+    // رقم هاتف الفني — للعميل اللي عنده طلب محجوز بس — GET /providers/:id/contact (403 لغير ذلك)
+    getProviderContact(providerId) {
+      return fetch(base() + "/providers/" + encodeURIComponent(providerId) + "/contact", { headers: authHeaders(false) }).then(parse);
+    },
 
     /* ---------- Provider dashboard ---------- */
     getMyProviderProfile() {
@@ -254,8 +258,8 @@
     },
 
     /* ---------- Requests ---------- */
-    // الباك أند يستقبل multipart: providerId, serviceId, description, address(JSON string), preferredTime(JSON string), images[], couponCode? — الدفع محفظة فقط (الأولوية المستعجلة للمشتركين تلقائيًا)
-    createRequest({ providerId, serviceId, description, address, preferredTime, imageFiles = [], couponCode }) {
+    // الباك أند يستقبل multipart: providerId, serviceId, description, address(JSON string), preferredTime(JSON string), images[], couponCode?, inspectionType? ('onsite'|'remote') — الدفع محفظة فقط (الأولوية المستعجلة للمشتركين تلقائيًا)
+    createRequest({ providerId, serviceId, description, address, preferredTime, imageFiles = [], couponCode, inspectionType }) {
       const fd = new FormData();
       fd.append("providerId", providerId);
       fd.append("serviceId", serviceId);
@@ -263,6 +267,8 @@
       fd.append("address", JSON.stringify(address));
       fd.append("preferredTime", JSON.stringify(preferredTime));
       fd.append("paymentMethod", "wallet");
+      // نوع الكشف: كشف بالفيديو (افتراضي) أو كشف في البيت (حالات لا تشرح بالكاميرا)
+      if (inspectionType) fd.append("inspectionType", inspectionType);
       if (couponCode) fd.append("couponCode", couponCode);
       (imageFiles || []).slice(0, 3).forEach((f) => fd.append("images", f));
       return fetch(base() + "/requests", {
@@ -286,6 +292,10 @@
     getRequestById(id) {
       return fetch(base() + "/requests/" + id, { headers: authHeaders(false) }).then(parse);
     },
+    // رقم هاتف العميل — للفني صاحب الطلب فقط — GET /requests/:id/customer-contact (403/404 لغير ذلك)
+    getCustomerContact(requestId) {
+      return fetch(base() + "/requests/" + encodeURIComponent(requestId) + "/customer-contact", { headers: authHeaders(false) }).then(parse);
+    },
     acceptRequest(id) {
       return fetch(base() + "/requests/" + id + "/accept", {
         method: "POST", headers: authHeaders(),
@@ -299,6 +309,12 @@
     updateRequestStatus(id, status) {
       return fetch(base() + "/requests/" + id + "/status", {
         method: "PATCH", headers: authHeaders(), body: JSON.stringify({ status }),
+      }).then(parse);
+    },
+    // تحويل الكشف من بالفيديو (الافتراضي) إلى ميداني — للعميل فقط: PATCH /requests/:id/escalate-inspection { reason? }
+    escalateInspection(requestId, reason) {
+      return fetch(base() + "/requests/" + requestId + "/escalate-inspection", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify(reason ? { reason } : {}),
       }).then(parse);
     },
     // التأكيد المزدوج: الفني يعلن وصوله -> العميل يؤكد الوصول فعلًا

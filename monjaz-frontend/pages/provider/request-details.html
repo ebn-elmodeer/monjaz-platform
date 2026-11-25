@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=42">
+<link rel="stylesheet" href="../../assets/css/style.css?v=43">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -37,11 +37,11 @@
 <button id="rejGo" class="btn btn-danger btn-sm">تأكيد رفض الطلب</button></div>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=42"></script>
-<script src="../../assets/js/api.js?v=42"></script>
-<script src="../../assets/js/auth.js?v=42"></script>
+<script src="../../assets/js/config.js?v=43"></script>
+<script src="../../assets/js/api.js?v=43"></script>
+<script src="../../assets/js/auth.js?v=43"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=42"></script>
+<script src="../../assets/js/realtime.js?v=43"></script>
 <script>
 (function () {
   AuthManager.requireAuth(["provider"]);
@@ -63,15 +63,32 @@
       "<p>" + esc(req_.description) + "</p>" +
       (req_.images && req_.images.length ? "<div class='mb-2'>صور العميل:<br>" + req_.images.map(function (im) { return '<a target="_blank" href="' + esc(Mnjz.imgUrl(im)) + '"><img src="' + esc(Mnjz.imgUrl(im)) + '" width="90" height="90" class="rounded border m-1" style="object-fit:cover" loading="lazy" decoding="async" alt="صورة من العميل"></a>'; }).join("") + "</div>" : "") +
       "<div class='small'>الموقع: <b>" + [req_.address.governorate, req_.address.city, req_.address.area, req_.address.street, req_.address.building].filter(Boolean).map(esc).join(" - ") + "</b></div>" +
-      "<div class='small'>العميل: <b>" + esc((req_.customerId && req_.customerId.name) || "") + '</b> • <span dir="ltr">' + esc((req_.customerId && req_.customerId.phone) || "") + "</span></div>" +
+      "<div class='small'>العميل: <b>" + esc((req_.customerId && req_.customerId.name) || "") + "</b></div>" +
       "<div class='small'>الموعد: " + esc(new Date(req_.preferredTime.date).toLocaleDateString("ar-EG")) + " (" + esc(req_.preferredTime.timeFrom) + "-" + esc(req_.preferredTime.timeTo) + ")</div>" +
       "<div class='alert alert-info small mt-2 mb-0'>قيمة الكشف <b>" + esc(req_.inspectionFee) + " ج.م</b> محجوزة عند المنصة وتتحول لمحفظتك — والاتفاق على الإجمالي بعد الفحص</div>" +
-      '<div class="d-flex gap-2 mt-2"><a class="btn btn-sm btn-outline-primary" href="tel:' + esc((req_.customerId && req_.customerId.phone) || "") + '"><i class="fa-solid fa-phone"></i> اتصال بالعميل</a>' +
+      // رقم العميل ما بيظهرش في الصفحة خالص — الاتصال بيتم عند الطلب عبر نقطة محمية
+      '<div class="d-flex gap-2 mt-2"><button id="callCustBtn" class="btn btn-sm btn-outline-success d-none">📞 اتصل بالعميل</button>' +
       '<a class="btn btn-sm btn-outline-primary" href="../customer/tracking?id=' + encodeURIComponent(req_.id || req_._id) + '">محادثة فورية</a></div></div>';
     renderFlow();
     renderActions();
     renderPayBox();
     renderRate();
+    // الاتصال بالعميل عند الطلب فقط: الرقم مش موجود في بيانات الطلب العامة، بنجلبه من نقطة محمية عند الضغط
+    const callCustBtn = document.getElementById("callCustBtn");
+    if (callCustBtn) {
+      callCustBtn.classList.remove("d-none");
+      callCustBtn.onclick = async function () {
+        if (!req_ || !req_._id) return toast("معرف الطلب غير متاح", "error");
+        try {
+          const cr = await ApiService.getCustomerContact(req_._id);
+          const phone = cr && cr.data && cr.data.phone;
+          if (!phone) { toast("مفيش صلاحية لعرض رقم العميل", "error"); return; }
+          location.href = "tel:" + String(phone).replace(/\s+/g, "");
+        } catch (e) {
+          toast((e && (e.status === 403 || e.status === 404)) ? "مفيش صلاحية لعرض رقم العميل" : ((e && e.message) || "تعذّر الاتصال"), "error");
+        }
+      };
+    }
   }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; });
 
   function renderFlow() {

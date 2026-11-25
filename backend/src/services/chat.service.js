@@ -35,8 +35,8 @@ const getOrCreateConversation = async (requestId, userId, userRole) => {
 
 const getConversationById = async (conversationId, userId) => {
   const conversation = await Conversation.findById(conversationId)
-    .populate('customerId', 'name phone')
-    .populate('providerId', 'name phone')
+    .populate('customerId', 'name profileImage')
+    .populate('providerId', 'name profileImage')
     .populate('requestId', 'status serviceId');
   
   if (!conversation) {
@@ -70,8 +70,8 @@ const getUserConversations = async (userId, query = {}) => {
   
   const [conversations, total] = await Promise.all([
     Conversation.find(filter)
-      .populate('customerId', 'name phone')
-      .populate('providerId', 'name phone')
+      .populate('customerId', 'name profileImage')
+      .populate('providerId', 'name profileImage')
       .populate({
         path: 'requestId',
         select: 'status serviceId',

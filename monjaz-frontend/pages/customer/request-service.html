@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=42">
+<link rel="stylesheet" href="../../assets/css/style.css?v=43">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -54,6 +54,14 @@
 <div class="col-md-4 mb-2"><label class="form-label fw-bold">إلى *</label><input id="tt" type="time" class="form-control" required value="16:00"></div>
 </div>
 <div id="slotBox" class="mb-1 d-none"><label class="form-label fw-bold small">⏰ المواعيد المتاحة عند الفني (اختاري موعد)</label><select id="slot" class="form-select"><option value="">— اختاري موعد من جدول الفني —</option></select><div id="slotReason" class="small text-muted mt-1 d-none"></div></div></div>
+<div class="monjaz-card mb-3" style="border-right:4px solid var(--primary)">
+<h5 class="fw-bold mb-1">نوع الكشف *</h5><p class="small text-muted mb-3">الكشف بالفيديو 🎥 هو الافتراضي والأسرع — والكشف في البيت 🏠 استثناء للحالات اللي ما تنشرحش بالكاميرا:</p>
+<div class="row g-2">
+<div class="col-md-6"><label class="role-card small d-flex gap-2 align-items-start h-100 active" data-insp-card="remote"><input type="radio" name="inspectionType" value="remote" checked class="mt-1"><span><b>كشف بالفيديو 🎥 (الافتراضي)</b><br><span class="text-muted">هتعمل ميتنج فيديو مع الفني، توريّه المشكلة بالكاميرا ويحدد السعر من غير ما يروح. أرخص وأسرع.</span></span></label></div>
+<div class="col-md-6"><label class="role-card small d-flex gap-2 align-items-start h-100" data-insp-card="onsite"><input type="radio" name="inspectionType" value="onsite" class="mt-1"><span><b>كشف في البيت 🏠 (استثناء)</b><br><span class="text-muted">الفني هيجي للمكان ويعاين المشكلة على الطبيعة — بس لو المشكلة ما تنشرحش بالكاميرا.</span></span></label></div>
+</div>
+<div class="small text-muted mt-2"><i class="fa-solid fa-circle-info text-primary"></i> الكشف بالفيديو = ميتنج فيديو على المنصة، مش مجرد مكالمة، وهو <b>الافتراضي</b>. الكشف في البيت استثناء فقط؛ ولو المشكلة ما وضحتش أثناء الميتنج تقدر تحوّل لكشف ميداني من صفحة متابعة الطلب.</div>
+</div>
 <div id="reviewBox" class="monjaz-card d-none mb-3" style="border-right:4px solid var(--primary)"></div>
 </div>
 <div class="col-lg-4">
@@ -77,9 +85,9 @@
 <button id="sendBtn" type="submit" class="btn btn-primary w-100 d-none">تأكيد وإرسال الطلب الآن ✓</button>
 </div></div>
 </div></form></div>
-<script src="../../assets/js/config.js?v=42"></script>
-<script src="../../assets/js/api.js?v=42"></script>
-<script src="../../assets/js/auth.js?v=42"></script>
+<script src="../../assets/js/config.js?v=43"></script>
+<script src="../../assets/js/api.js?v=43"></script>
+<script src="../../assets/js/auth.js?v=43"></script>
 <script>
 AuthManager.requireAuth(["customer"]);
 const providerId = new URLSearchParams(location.search).get("providerId");
@@ -102,6 +110,18 @@ let provider = null;
 })();
 // المسودة: حفظ تلقائي لكل الحقول النصية — لو رحت للاشتراك ورجعت تلاقي كلامك زي ما هو (الصور فقط تُعاد لسبب أمان المتصفح)
 const DRAFT_KEY = "monjaz_req_draft_" + providerId;
+function selectedInspection() {
+  return (document.querySelector('input[name="inspectionType"]:checked') || {}).value || "remote";
+}
+function syncInspectionCards() {
+  document.querySelectorAll('input[name="inspectionType"]').forEach(function (r) {
+    const card = r.closest("[data-insp-card]");
+    if (card) card.classList.toggle("active", r.checked);
+  });
+}
+document.querySelectorAll('input[name="inspectionType"]').forEach(function (r) {
+  r.addEventListener("change", syncInspectionCards);
+});
 function saveDraft() {
   try {
     const g = (id) => (document.getElementById(id) || {}).value || "";
@@ -109,7 +129,7 @@ function saveDraft() {
     localStorage.setItem(DRAFT_KEY, JSON.stringify({
       service: g("service"), desc: g("desc"), gov: g("gov"), city: g("city"), area: g("area"),
       street: g("street"), bld: g("bld"), notes: g("notes"), date: g("date"),
-      tf: g("tf"), tt: g("tt"), urgent: u
+      tf: g("tf"), tt: g("tt"), urgent: u, inspectionType: selectedInspection()
     }));
   } catch (e) {}
 }
@@ -122,6 +142,11 @@ function restoreDraft() {
     s("street", d.street); s("bld", d.bld); s("notes", d.notes); s("date", d.date);
     s("tf", d.tf); s("tt", d.tt);
     if (d.service) { s("service", d.service); }
+    if (d.inspectionType) {
+      const r = document.querySelector('input[name="inspectionType"][value="' + d.inspectionType + '"]');
+      if (r) r.checked = true;
+      syncInspectionCards();
+    }
     return true;
   } catch (e) { return false; }
 }
@@ -241,6 +266,7 @@ function collect() {
     imageFiles: [...document.getElementById("imgs").files],
     paymentMethod: "wallet",
     couponCode: appliedCoupon || undefined,
+    inspectionType: selectedInspection(),
   };
 }
 // الأولوية المستعجلة: للمشترك (نشط/منتظر) تلقائيًا — وغير المشترك يعلّم صح فيتوجه للاشتراك ويرجع يكمل
@@ -286,6 +312,7 @@ document.getElementById("reviewBtn").onclick = () => {
   box.classList.remove("d-none");
   box.innerHTML = "<h5 class='fw-bold'>تأكيد ومطابقة تفاصيل الزيارة (2. مراجعة الطلب)</h5>" +
     "الفني: <b>" + esc(provider.name) + "</b> " + starsHtml(provider.averageRating) +
+    "<br>نوع الكشف: <b>" + (d.inspectionType === "remote" ? "كشف بالفيديو 🎥 (ميتنج على المنصة)" : "كشف في البيت 🏠") + "</b>" +
     "<br>الوصف: " + esc(d.description) +
     "<br>الموعد: <b>" + esc(d.preferredTime.date) + "</b> (" + esc(d.preferredTime.timeFrom) + " - " + esc(d.preferredTime.timeTo) + ")" +
     "<br>العنوان: " + [d.address.governorate, d.address.city, d.address.area, d.address.street, d.address.building].filter(Boolean).map(esc).join(" - ") +

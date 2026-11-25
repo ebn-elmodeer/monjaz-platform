@@ -82,12 +82,15 @@ router.get('/:id([0-9a-fA-F]{24})/slots', getSlotsValidation, handleValidationEr
 // Public search - اختياري المصادقة (للتحقق من اشتراك النخبة) — must be before /:id
 router.get('/', optionalAuthMiddleware, providerController.searchProviders);
 
-// Public route - anyone can view provider profile
+// Public route - anyone can view provider profile (المصادقة اختيارية لتحديد إمكانية إظهار رقم الفني من عدمه)
 // :id مقيد بصيغة MongoId حتى لا يبتلع مسارات /dashboard/* الحرفية
-router.get('/:id([0-9a-fA-F]{24})', getProviderValidation, handleValidationErrors, providerController.getProviderById);
+router.get('/:id([0-9a-fA-F]{24})', optionalAuthMiddleware, getProviderValidation, handleValidationErrors, providerController.getProviderById);
 
 // Public provider reviews
 router.get('/:id([0-9a-fA-F]{24})/reviews', getProviderValidation, handleValidationErrors, providerController.getProviderReviews);
+
+// رقم تواصل الفني — للعميل الذي حجز معه كشف فقط (يجب أن يسبق router.use(authMiddleware) + requireRole('provider'))
+router.get('/:id([0-9a-fA-F]{24})/contact', authMiddleware, requireRole('customer'), getProviderValidation, handleValidationErrors, providerController.getProviderContact);
 
 // Provider dashboard routes (authenticated providers only)
 router.use(authMiddleware);
