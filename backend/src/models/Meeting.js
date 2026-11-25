@@ -40,6 +40,18 @@ const meetingSchema = new mongoose.Schema({
     trim: true,
     match: [/^([01]\d|2[0-3]):[0-5]\d$/, 'صيغة الوقت غير صحيحة (HH:mm)']
   },
+  // مدة الاستشارة وسعرها — نسخة من إعدادات الفني وقت الاقتراح (لا تتغير بتعديل إعداداته لاحقًا)
+  durationMinutes: {
+    type: Number,
+    default: 60,
+    min: [15, 'مدة الاستشارة لا يمكن أن تقل عن 15 دقيقة'],
+    max: [480, 'مدة الاستشارة لا يمكن أن تتجاوز 480 دقيقة']
+  },
+  price: {
+    type: Number,
+    default: 0,
+    min: [0, 'سعر الاستشارة لا يمكن أن يكون سالبًا']
+  },
   notes: {
     type: String,
     default: '',

@@ -42,6 +42,8 @@ const getProviderById = async (id) => {
     averageRating: providerProfile.averageRating,
     reviewsCount: providerProfile.reviewsCount,
     services: providerProfile.serviceIds,
+    consultationPrice: providerProfile.consultationPrice ?? 50,
+    consultationDuration: providerProfile.consultationDuration ?? 60,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt
   };
@@ -84,6 +86,8 @@ const getMyProfile = async (providerId) => {
     averageRating: providerProfile.averageRating,
     reviewsCount: providerProfile.reviewsCount,
     services: providerProfile.serviceIds,
+    consultationPrice: providerProfile.consultationPrice ?? 50,
+    consultationDuration: providerProfile.consultationDuration ?? 60,
     // مستندات التوثيق — خاصة بالفني نفسه (لا تُرجع في البحث العام)
     nationalId: providerProfile.nationalId || '',
     idFrontImage: providerProfile.idFrontImage || '',
@@ -147,7 +151,7 @@ const submitVerificationDocs = async (providerId, textFields = {}, files = {}) =
 
 const updateProfile = async (providerId, updateData) => {
   // Only allow specific fields to be updated
-  const allowedFields = ['bio', 'profession', 'experienceYears', 'serviceAreas', 'serviceIds', 'inspectionFee', 'availability', 'nationalId', 'walletType', 'walletNumber'];
+  const allowedFields = ['bio', 'profession', 'experienceYears', 'serviceAreas', 'serviceIds', 'inspectionFee', 'availability', 'nationalId', 'walletType', 'walletNumber', 'consultationPrice', 'consultationDuration'];
   const update = {};
   
   for (const field of allowedFields) {
@@ -198,6 +202,8 @@ const updateProfile = async (providerId, updateData) => {
     averageRating: providerProfile.averageRating,
     reviewsCount: providerProfile.reviewsCount,
     services: providerProfile.serviceIds,
+    consultationPrice: providerProfile.consultationPrice ?? 50,
+    consultationDuration: providerProfile.consultationDuration ?? 60,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt
   };
@@ -238,6 +244,8 @@ const updateAvailability = async (providerId, availability) => {
     averageRating: providerProfile.averageRating,
     reviewsCount: providerProfile.reviewsCount,
     services: providerProfile.serviceIds,
+    consultationPrice: providerProfile.consultationPrice ?? 50,
+    consultationDuration: providerProfile.consultationDuration ?? 60,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt
   };

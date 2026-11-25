@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=41">
+<link rel="stylesheet" href="../../assets/css/style.css?v=42">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -33,6 +33,9 @@
 <div class="mb-2"><label class="form-label fw-bold">النبذة والخبرات</label><textarea id="bio" class="form-control" maxlength="500" rows="3"></textarea></div>
 <div class="row g-2"><div class="col-6 mb-2"><label class="form-label fw-bold">سنوات الخبرة</label><input id="exp" type="number" min="0" class="form-control"></div>
 <div class="col-6 mb-2"><label class="form-label fw-bold">تكلفة الكشف (ج.م)</label><input id="fee" type="number" min="0" class="form-control"></div></div>
+<div class="row g-2"><div class="col-6 mb-2"><label class="form-label fw-bold">سعر الاستشارة (ج.م)</label><input id="consultPrice" type="number" min="0" class="form-control"></div>
+<div class="col-6 mb-2"><label class="form-label fw-bold">مدة الاستشارة (دقيقة)</label><input id="consultDuration" type="number" min="1" class="form-control"></div></div>
+<small class="text-muted d-block mb-2">هذه هي مدة وسعر الاستشارة أونلاين — تظهر للعميل قبل إرسال الطلب.</small>
 <div class="mb-2"><label class="form-label fw-bold">مناطق التغطية (افصل بفاصلة)</label><input id="areas" class="form-control"></div>
 <div class="mb-2"><label class="form-label fw-bold">التخصصات</label><div id="svcs" class="border rounded p-2" style="border-radius:12px"></div></div>
 <div class="alert alert-warning small">حالة التوثيق يحددها فريق الإدارة فقط — لا يمكنك تعديلها بنفسك.</div>
@@ -60,9 +63,9 @@
 <div id="schedRows"></div>
 <button id="schedSave" class="btn btn-primary w-100 mt-2">حفظ جدولي</button>
 </div></div></div>
-<script src="../../assets/js/config.js?v=41"></script>
-<script src="../../assets/js/api.js?v=41"></script>
-<script src="../../assets/js/auth.js?v=41"></script>
+<script src="../../assets/js/config.js?v=42"></script>
+<script src="../../assets/js/api.js?v=42"></script>
+<script src="../../assets/js/auth.js?v=42"></script>
 <script>
 (function () {
   AuthManager.requireAuth(["provider"]);
@@ -79,6 +82,8 @@
     $("pName").innerText = d.name;
     $("pVer").innerHTML = d.verificationStatus === "approved" ? '<span class="verified-pill"><i class="fa-solid fa-badge-check"></i> فني معتمد — موثّق ✓</span>' : "";
     $("bio").value = d.bio || ""; $("profession").value = d.profession || ""; $("exp").value = d.experienceYears; $("fee").value = d.inspectionFee;
+    $("consultPrice").value = d.consultationPrice != null ? d.consultationPrice : 50;
+    $("consultDuration").value = d.consultationDuration != null ? d.consultationDuration : 60;
     $("areas").value = (d.serviceAreas || []).join("، ");
     const mine = new Set((d.services || []).map(x => String(x._id || x)));
     $("svcs").innerHTML = (s.data || []).map(function (x) {
@@ -190,6 +195,7 @@
     try {
       const serviceIds = [...document.querySelectorAll(".sc:checked")].map(x => x.value);
       await ApiService.updateMyProviderProfile({ bio: $("bio").value.trim(), profession: $("profession").value.trim(), experienceYears: Number($("exp").value), inspectionFee: Number($("fee").value),
+        consultationPrice: Number($("consultPrice").value), consultationDuration: Number($("consultDuration").value),
         serviceAreas: $("areas").value.split(/،|,/).map(s => s.trim()).filter(Boolean), serviceIds });
       $("ok").innerText = "تم تحديث الملف بنجاح"; $("ok").classList.remove("d-none"); toast("تم الحفظ");
     } catch (err) { showAlert("alert", err.message); }

@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=41">
+<link rel="stylesheet" href="../../assets/css/style.css?v=42">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script></head>
@@ -61,15 +61,17 @@
 <form id="meetForm">
 <div class="row g-2 mb-3"><div class="col-12 col-md-5"><label for="meetDate" class="form-label small fw-bold">التاريخ <span class="text-danger">*</span></label><input id="meetDate" type="date" class="form-control" required></div><div class="col-6 col-md-3"><label for="meetFrom" class="form-label small fw-bold">من</label><input id="meetFrom" type="time" class="form-control" value="10:00" required></div><div class="col-6 col-md-3"><label for="meetTo" class="form-label small fw-bold">إلى</label><input id="meetTo" type="time" class="form-control" value="11:00" required></div></div>
 <div class="mb-3"><label for="meetNotes" class="form-label small fw-bold">ملاحظات (اختياري)</label><textarea id="meetNotes" class="form-control" rows="3" placeholder="موضوع الاستشارة..."></textarea></div>
+<div id="meetInfo" class="small mb-3">المدة: 60 دقيقة • السعر: 50 ج.م</div>
+<div class="alert alert-light border small py-2 mb-3"><i class="fa-solid fa-video text-primary"></i> سيتم إنشاء رابط الميتنج تلقائيًا بعد إرسال الطلب 🎥</div>
 <div id="meetErr" class="alert alert-danger py-2 small d-none"></div>
 <button type="submit" id="meetSubmit" class="btn btn-primary w-100">إرسال الاقتراح ✓</button>
 </form></div>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=41"></script>
-<script src="../../assets/js/api.js?v=41"></script>
-<script src="../../assets/js/auth.js?v=41"></script>
-<script src="../../assets/js/realtime.js?v=41"></script>
+<script src="../../assets/js/config.js?v=42"></script>
+<script src="../../assets/js/api.js?v=42"></script>
+<script src="../../assets/js/auth.js?v=42"></script>
+<script src="../../assets/js/realtime.js?v=42"></script>
 <script>
 (function () {
   const me = AuthManager.requireAuth(["customer", "provider", "admin"]);
@@ -77,6 +79,12 @@
   const id = qs.get("id");
   let meetModal = null, meetProviderId = null, meetRequestId = null;
   function todayStr() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  // إعدادات الاستشارة من ملف الفني — القيم الافتراضية 60 دقيقة / 50 ج.م
+  function setMeetInfo(price, duration) {
+    var pr = Number(price), du = Number(duration);
+    document.getElementById("meetInfo").innerHTML = "المدة: <b>" + esc(Number.isFinite(du) && du > 0 ? du : 60) +
+      "</b> دقيقة • السعر: <b>" + esc(Number.isFinite(pr) && pr >= 0 ? pr : 50) + "</b> ج.م";
+  }
   document.getElementById("meetDate").min = todayStr();
   document.getElementById("meetForm").addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -137,14 +145,21 @@
     if (me.role === "customer" && x.providerId && ["ACCEPTED", "ON_THE_WAY", "ARRIVED"].includes(x.status)) {
       var mb = document.getElementById("meetBtn");
       mb.classList.remove("d-none");
-      mb.onclick = function () {
+      mb.onclick = async function () {
         meetProviderId = (typeof x.providerId === "object") ? (x.providerId._id || x.providerId.id) : x.providerId;
         meetRequestId = x._id;
         if (!meetProviderId) { toast("معرف الفني غير متاح", "error"); return; }
         document.getElementById("meetTarget").innerText = "استشارة أونلاين مع " + ((typeof x.providerId === "object" && x.providerId.name) || "الفني");
+        setMeetInfo(50, 60);
         document.getElementById("meetDate").min = todayStr();
         if (!meetModal) meetModal = new bootstrap.Modal(document.getElementById("meetModal"));
         meetModal.show();
+        // السعر والمدة الفعليان من إعدادات الفني — مع الإبقاء على الافتراضيين عند الفشل
+        try {
+          var pr = await ApiService.getProviderById(meetProviderId);
+          var pd = (pr && pr.data) || {};
+          setMeetInfo(pd.consultationPrice, pd.consultationDuration);
+        } catch (e) { /* يبقى العرض بالقيم الافتراضية */ }
       };
     }
     // اتفاقية الخدمة — متاحة للعميل والفني بعد قبول الطلب

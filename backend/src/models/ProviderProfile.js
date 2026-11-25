@@ -40,6 +40,18 @@ const providerProfileSchema = new mongoose.Schema({
     required: [true, 'Inspection fee is required'],
     min: [0, 'Inspection fee cannot be negative']
   },
+  // إعدادات الاستشارة أونلاين: السعر والمدة الافتراضية المستخدمة عند اقتراح ميتنج جديد
+  consultationPrice: {
+    type: Number,
+    default: 50,
+    min: [0, 'Consultation price cannot be negative']
+  },
+  consultationDuration: {
+    type: Number,
+    default: 60,
+    min: [15, 'Consultation duration cannot be less than 15 minutes'],
+    max: [480, 'Consultation duration cannot exceed 480 minutes']
+  },
   verificationStatus: {
     type: String,
     enum: ['pending', 'approved', 'rejected'],

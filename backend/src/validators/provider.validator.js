@@ -38,6 +38,16 @@ const updateProfileValidation = [
     .optional()
     .isFloat({ min: 0, max: 5000 })
     .withMessage('رسوم المعاينة يجب أن تكون رقمًا بين 0 و 5000'),
+
+  body('consultationPrice')
+    .optional()
+    .isFloat({ min: 0 })
+    .withMessage('سعر الاستشارة يجب أن يكون رقمًا غير سالب'),
+
+  body('consultationDuration')
+    .optional()
+    .isInt({ min: 15, max: 480 })
+    .withMessage('مدة الاستشارة يجب أن تكون رقمًا صحيحًا بين 15 و 480 دقيقة'),
   
   body('availability')
     .optional()
