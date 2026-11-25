@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<link rel="stylesheet" href="../../assets/css/style.css?v=43">
+<link rel="stylesheet" href="../../assets/css/style.css?v=44">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -37,11 +37,11 @@
 <button id="rejGo" class="btn btn-danger btn-sm">تأكيد رفض الطلب</button></div>
 </div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="../../assets/js/config.js?v=43"></script>
-<script src="../../assets/js/api.js?v=43"></script>
-<script src="../../assets/js/auth.js?v=43"></script>
+<script src="../../assets/js/config.js?v=44"></script>
+<script src="../../assets/js/api.js?v=44"></script>
+<script src="../../assets/js/auth.js?v=44"></script>
 <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
-<script src="../../assets/js/realtime.js?v=43"></script>
+<script src="../../assets/js/realtime.js?v=44"></script>
 <script>
 (function () {
   AuthManager.requireAuth(["provider"]);
@@ -120,6 +120,10 @@
       h += (req_.arrivalStatus === "pending" ? "<div class='alert alert-info small mb-2'>⏳ اعرض السعر بعد تأكيد العميل لوصولك (أو التأكيد التلقائي).</div>" : "") +
         "<div class='small text-muted mb-2'>بعد المعاينة اعرض السعر النهائي. بدون عمولة في مرحلة الإطلاق — المبلغ كامل لك.</div>" +
         "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='مثال: 850'><button class='btn btn-primary' id='priceBtn'>إرسال العرض</button></div>";
+    } else if (req_.priceStatus === "none" && req_.status === "ACCEPTED" && req_.inspectionType === "remote") {
+      // كشف بالفيديو: المعاينة حصلت في الميتنج — السعر يتحدد قبل ما تروح الموقع
+      h += "<div class='alert alert-warning small mb-2'>🎥 <b>كشف بالفيديو</b> — شفت المشكلة في الميتنج، حدد السعر النهائي دلوقتي من غير زيارة.</div>" +
+        "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='مثال: 850'><button class='btn btn-primary' id='priceBtn'>إرسال السعر 💰</button></div>";
     } else if (req_.priceStatus === "offered" && req_.lastOfferBy === "customer") {
       h += "<div class='alert alert-info small mb-2'>العميل بيفاصل: <b>" + esc(req_.agreedPrice) + " ج.م</b> (لك " + esc(req_.providerPayout) + " كاملة بدون عمولة)" + (req_.priceChangeReason ? "<br>ملاحظته: " + esc(req_.priceChangeReason) : "") + "</div>" +
         "<div class='d-flex gap-2 flex-wrap mb-2'><button class='btn btn-sm btn-success' id='cntAccept'>أقبل عرضه ✓</button><button class='btn btn-sm btn-outline-danger' id='cntReject'>أرفض</button></div>" +
