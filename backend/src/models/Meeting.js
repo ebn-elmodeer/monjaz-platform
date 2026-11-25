@@ -70,6 +70,12 @@ const meetingSchema = new mongoose.Schema({
     trim: true,
     maxlength: [500, 'رابط الميتنج لا يمكن أن يتجاوز 500 حرف']
   },
+  // مصدر الرابط: jitsi (الافتراضي), google (Google Meet), custom (أرسله الفني صراحةً)
+  meetProvider: {
+    type: String,
+    enum: ['jitsi', 'google', 'custom'],
+    default: 'jitsi'
+  },
   status: {
     type: String,
     enum: ['proposed', 'accepted', 'rejected', 'completed', 'cancelled'],

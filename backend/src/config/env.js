@@ -18,5 +18,11 @@ module.exports = {
   clientUrl: process.env.CLIENT_URL || 'http://localhost:3000',
   cookieName: process.env.COOKIE_NAME || 'monjaz_token',
   platformFeePercent: Number(process.env.PLATFORM_FEE_PERCENT || 0),
-  providerSubscriptionPrice: Number(process.env.PROVIDER_SUBSCRIPTION_PRICE || 0)
+  providerSubscriptionPrice: Number(process.env.PROVIDER_SUBSCRIPTION_PRICE || 0),
+  // بيانات حساب الخدمة لتوليد روابط Google Meet — تُقرأ فقط ولا تُطبع أبدًا في السجلات
+  googleMeet: {
+    clientEmail: process.env.GOOGLE_CLIENT_EMAIL || '',
+    privateKey: process.env.GOOGLE_PRIVATE_KEY || '',
+    calendarId: process.env.GOOGLE_CALENDAR_ID || 'primary'
+  }
 };

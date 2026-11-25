@@ -6,6 +6,7 @@ const ServiceRequest = require('../models/ServiceRequest');
 const User = require('../models/User');
 const ProviderProfile = require('../models/ProviderProfile');
 const Notification = require('../models/Notification');
+const { generateGoogleMeetLink, meetLinkProvider } = require('./google-meet.service');
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -26,8 +27,76 @@ const optionalId = (value, field) => {
   return String(value);
 };
 
-// رابط ميتنج مجاني يُنشأ تلقائيًا قبيل موعد الاستشارة (مش وقت الاقتراح)
-const generateMeetUrl = () => `https://meet.jit.si/Monjaz-${crypto.randomBytes(5).toString('hex')}`;
+// رابط Jitsi احتياطي — يُستخدم لو Google Meet غير مضبوط أو فشل إنشاء الرابط
+const generateJitsiUrl = () => `https://meet.jit.si/Monjaz-${crypto.randomBytes(5).toString('hex')}`;
+
+const CAIRO_TIME_ZONE = 'Africa/Cairo';
+
+// إزالة التوقيت الفعلية للقاهرة في التاريخ المطلوب (تراعي التوقيت الصيفي)
+const cairoOffsetMinutes = (wallDateTime) => {
+  try {
+    const guess = new Date(`${wallDateTime}Z`);
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: CAIRO_TIME_ZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23'
+    }).formatToParts(guess);
+    const part = (type) => Number(parts.find((p) => p.type === type).value);
+    const asUtc = Date.UTC(
+      part('year'), part('month') - 1, part('day'),
+      part('hour'), part('minute'), part('second')
+    );
+    return Math.round((asUtc - guess.getTime()) / 60000);
+  } catch (_) {
+    return 120; // القاهرة UTC+2 كقيمة افتراضية آمنة
+  }
+};
+
+// RFC3339 من التاريخ + الوقت المخزنين، بإزالة توقيت القاهرة الصحيحة
+const cairoIsoDateTime = (date, time) => {
+  const wallDateTime = `${String(date)}T${String(time || '00:00')}:00`;
+  const offset = cairoOffsetMinutes(wallDateTime);
+  const sign = offset >= 0 ? '+' : '-';
+  const absolute = Math.abs(offset);
+  const hours = String(Math.floor(absolute / 60)).padStart(2, '0');
+  const minutes = String(absolute % 60).padStart(2, '0');
+  return `${wallDateTime}${sign}${hours}:${minutes}`;
+};
+
+// لو مفيش وقت نهاية نضيف ساعة لوقت البداية (مع عبور منتصف الليل)
+const plusOneHour = (date, time) => {
+  const d = new Date(`${String(date)}T${String(time || '00:00')}:00Z`);
+  d.setUTCHours(d.getUTCHours() + 1);
+  const iso = d.toISOString();
+  return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
+};
+
+// Google Meet هو المفضل، وJitsi هو الاحتياطي في كل الأحوال
+const generateMeetUrl = async ({ date, timeFrom, timeTo, notes, customerName, providerName } = {}) => {
+  if (meetLinkProvider() === 'google') {
+    const end = timeTo ? { date, time: timeTo } : plusOneHour(date, timeFrom);
+    const description = [
+      `ميتنج بين ${customerName || 'العميل'} و${providerName || 'الفني'}`,
+      `الموعد: ${date} من ${timeFrom} إلى ${end.time}`,
+      notes ? `ملاحظات: ${notes}` : ''
+    ].filter(Boolean).join('\n');
+
+    const link = await generateGoogleMeetLink({
+      title: `ميتنج مُنجَز — ${customerName || 'العميل'} مع ${providerName || 'الفني'}`,
+      description,
+      startDateTime: cairoIsoDateTime(date, timeFrom),
+      endDateTime: cairoIsoDateTime(end.date, end.time),
+      attendees: []
+    });
+    if (link) return { url: link, provider: 'google' };
+  }
+  return { url: generateJitsiUrl(), provider: 'jitsi' };
+};
 
 // مدة الفترة المحجوزة بالدقائق (مع التعامل مع عبور منتصف الليل)
 const minutesBetween = (from, to) => {
@@ -155,13 +224,26 @@ const ensureMeetUrl = async (meeting) => {
     const start = new Date(`${meeting.date}T${meeting.timeFrom}:00`);
     const minutesUntil = (start.getTime() - Date.now()) / 60000;
     if (minutesUntil <= 10) {
-      meeting.meetUrl = generateMeetUrl();
-      await Meeting.updateOne({ _id: meeting._id }, { $set: { meetUrl: meeting.meetUrl } });
-      notify(meeting.customerId, 'MEETING_LINK_READY', 'رابط الميتنج جاهز 🎥',
-        `رابط ميتنجك مع ${meeting.providerId && meeting.providerId.name || 'الفني'} جاهز: ${meeting.meetUrl}`,
+      const { url, provider } = await generateMeetUrl({
+        date: meeting.date,
+        timeFrom: meeting.timeFrom,
+        timeTo: meeting.timeTo,
+        notes: meeting.notes,
+        customerName: meeting.customerId && meeting.customerId.name,
+        providerName: meeting.providerId && meeting.providerId.name
+      });
+      const providerLabel = provider === 'google' ? 'Google Meet' : 'رابط ميتنج';
+      meeting.meetUrl = url;
+      meeting.meetProvider = provider;
+      await Meeting.updateOne(
+        { _id: meeting._id },
+        { $set: { meetUrl: url, meetProvider: provider } }
+      );
+      notify(meeting.customerId, 'MEETING_LINK_READY', `${providerLabel} جاهز 🎥`,
+        `رابط ${providerLabel} مع ${meeting.providerId && meeting.providerId.name || 'الفني'} جاهز: ${url}`,
         meeting.requestId);
-      notify(meeting.providerId, 'MEETING_LINK_READY', 'رابط الميتنج جاهز 🎥',
-        `رابط ميتنجك مع ${meeting.customerId && meeting.customerId.name || 'العميل'} جاهز: ${meeting.meetUrl}`,
+      notify(meeting.providerId, 'MEETING_LINK_READY', `${providerLabel} جاهز 🎥`,
+        `رابط ${providerLabel} مع ${meeting.customerId && meeting.customerId.name || 'العميل'} جاهز: ${url}`,
         meeting.requestId);
     }
   } catch (_) {}
@@ -208,6 +290,7 @@ const respondMeeting = async (meetingId, providerId, data = {}) => {
       if (provided.length > 500) throw bad('رابط الميتنج لا يمكن أن يتجاوز 500 حرف');
       if (!/^https?:\/\//i.test(provided)) throw bad('رابط الميتنج يجب أن يبدأ بـ http أو https');
       meeting.meetUrl = provided;
+      meeting.meetProvider = 'custom'; // رابط أرسله الفني/الأدمن صراحةً
     }
     meeting.status = 'accepted';
     meeting.respondedAt = new Date();
@@ -265,5 +348,6 @@ module.exports = {
   respondMeeting,
   completeMeeting,
   cancelMeeting,
-  generateMeetUrl
+  generateMeetUrl,
+  generateJitsiUrl
 };
