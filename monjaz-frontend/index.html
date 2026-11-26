@@ -289,14 +289,14 @@ document.getElementById("waFooter").href = "https://wa.me/201555972489?text=" + 
     document.getElementById("servicesGrid").innerHTML = shown.map(function (s) {
       return '<div class="col-12 col-md-4 col-lg-3"><a href="pages/customer/providers?serviceId=' + encodeURIComponent(s._id) + '" class="text-decoration-none">' +
       '<div class="monjaz-card hoverable text-center h-100"><div class="srv-icon">' + esc(s.icon || "🔧") + "</div>" +
-      '<div class="fw-bold">' + esc(Mnjz.svcName(s)) + '</div><div class="small text-muted">' + esc(Mnjz.svcDesc(s)) + "</div></div></a></div>";
+      '<div class="fw-bold">' + esc(Mnjz.svcName(s)) + '</div></div></a></div>';
     }).join("") || '<div class="alert alert-warning">' + t("cm_no_results") + '</div>';
     // زرار «عرض المزيد» يظهر بس لو فيه خدمات أكتر من المعروض
     var more = document.getElementById("servicesMore");
     if (more) {
       if (list.length > 8) {
         more.classList.remove("d-none");
-        more.querySelector(".services-more-count").textContent = "(" + (list.length - 8) + ")";
+        more.querySelector(".services-more-count").textContent = "";
       } else {
         more.classList.add("d-none");
       }
