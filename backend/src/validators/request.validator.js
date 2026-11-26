@@ -385,6 +385,36 @@ const escalateInspectionValidation = [
     .withMessage('سبب التحويل لا يتجاوز 500 حرف'),
 ];
 
+// الفني يسجّل نتيجة الكشف (المشكلة + المطلوب إصلاحه) قبل قرار العميل
+const submitInspectionValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+  body('inspectionNote')
+    .trim()
+    .notEmpty()
+    .withMessage('نتيجة الكشف مطلوبة')
+    .isLength({ min: 10, max: 2000 })
+    .withMessage('نتيجة الكشف يجب أن تكون بين 10 و 2000 حرف'),
+];
+
+// العميل يقرر الاستمرار مع الفني بعد الكشف (yes/no) — ملاحظته اختيارية
+const continueDecisionValidation = [
+  param('id')
+    .isMongoId()
+    .withMessage('معرف الطلب غير صحيح'),
+  body('decision')
+    .notEmpty()
+    .withMessage('القرار مطلوب')
+    .isIn(['yes', 'no'])
+    .withMessage('القرار يجب أن يكون yes أو no'),
+  body('note')
+    .optional()
+    .trim()
+    .isLength({ max: 500 })
+    .withMessage('ملاحظة القرار لا تتجاوز 500 حرف'),
+];
+
 module.exports = {
   createRequestValidation,
   rejectRequestValidation,
@@ -401,5 +431,7 @@ module.exports = {
   priceResponseValidation,
   priceCounterValidation,
   providerPriceResponseValidation,
-  escalateInspectionValidation
+  escalateInspectionValidation,
+  submitInspectionValidation,
+  continueDecisionValidation
 };

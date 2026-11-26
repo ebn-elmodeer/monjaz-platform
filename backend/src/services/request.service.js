@@ -568,6 +568,135 @@ const escalateToOnsite = async (requestId, customerId, reason) => {
   return request;
 };
 
+// الفني يسجّل نتيجة الكشف (المشكلة + المطلوب إصلاحه) — بوابة قبل قرار العميل بالاستمرار
+const submitInspection = async (requestId, providerId, inspectionNote) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) {
+    const error = new Error('الطلب غير موجود');
+    error.status = 404;
+    throw error;
+  }
+  if (request.providerId.toString() !== String(providerId)) {
+    const error = new Error('ليس لديك صلاحية لتسجيل نتيجة الكشف لهذا الطلب');
+    error.status = 403;
+    throw error;
+  }
+  if (!['ACCEPTED', 'ON_THE_WAY', 'ARRIVED', 'STARTED'].includes(request.status)) {
+    const error = new Error('تسجيل نتيجة الكشف متاح بعد قبول الطلب وقبل إتمامه فقط');
+    error.status = 422;
+    throw error;
+  }
+
+  const note = String(inspectionNote || '').trim().slice(0, 2000);
+  request.inspectionNote = note;
+  request.inspectionDoneAt = new Date();
+  request.customerContinue = 'none';
+  await request.save();
+
+  await Notification.create({
+    userId: request.customerId,
+    type: 'INSPECTION_DONE',
+    title: 'الفني خلص الكشف 🔍',
+    message: `نتيجة الكشف: ${note.substring(0, 200)}${note.length > 200 ? '...' : ''} — راجع النتيجة وقرر عايز تكمل معاه ولا لا. الطلب ${request.orderNumber || request._id}.`,
+    relatedRequestId: request._id
+  });
+
+  // تدقيق fire-and-forget — لا يكسر تسجيل الكشف لو خدمة التدقيق غير متوفرة
+  try {
+    const auditService = require('./audit.service');
+    if (typeof auditService.record === 'function') {
+      auditService.record({
+        actorId: providerId,
+        action: 'INSPECTION_SUBMITTED',
+        targetType: 'ServiceRequest',
+        targetId: request._id.toString(),
+        details: note.substring(0, 500)
+      });
+    }
+  } catch (e) {
+    // التدقيق لا يجب أن يفشل العملية الأصلية
+  }
+
+  return request;
+};
+
+// العميل يقرر بعد الكشف: يكمّل مع الفني (yes) ولا لا (no) — القرار بوابة قبل السعر والتنفيذ
+const decideContinue = async (requestId, customerId, decision, note) => {
+  const request = await ServiceRequest.findById(requestId);
+  if (!request) {
+    const error = new Error('الطلب غير موجود');
+    error.status = 404;
+    throw error;
+  }
+  if (request.customerId.toString() !== String(customerId)) {
+    const error = new Error('ليس لديك صلاحية لتسجيل قرار الاستمرار لهذا الطلب');
+    error.status = 403;
+    throw error;
+  }
+  if (!['yes', 'no'].includes(decision)) {
+    const error = new Error('القرار يجب أن يكون yes أو no');
+    error.status = 422;
+    throw error;
+  }
+  if (!request.inspectionDoneAt) {
+    const error = new Error('لم يتم الكشف بعد');
+    error.status = 422;
+    throw error;
+  }
+  if (request.customerContinue !== 'none') {
+    const error = new Error('تم اتخاذ القرار بالفعل');
+    error.status = 409;
+    throw error;
+  }
+
+  const cleanNote = String(note || '').trim().slice(0, 500);
+  const now = new Date();
+  request.customerContinue = decision;
+  request.customerContinueAt = now;
+  request.customerContinueNote = cleanNote;
+  if (decision === 'no') {
+    request.status = 'CANCELLED';
+    request.statusHistory.push({ status: 'CANCELLED', changedBy: customerId, changedAt: now });
+  }
+  await request.save();
+
+  if (decision === 'no') {
+    await Notification.create({
+      userId: request.providerId,
+      type: 'CUSTOMER_DECLINED_AFTER_INSPECTION',
+      title: 'العميل مش عايز يكمل بعد الكشف',
+      message: `العميل قرر عدم الاستمرار بعد الكشف${cleanNote ? ` — السبب: ${cleanNote.substring(0, 200)}` : ''}. الطلب ${request.orderNumber || request._id}.`,
+      relatedRequestId: request._id
+    });
+  } else {
+    await Notification.create({
+      userId: request.providerId,
+      type: 'CUSTOMER_ACCEPTED_AFTER_INSPECTION',
+      title: 'العميل وافق على الاستمرار بعد الكشف ✓',
+      message: `ابدأ اتفق معاه على السعر والشغل. الطلب ${request.orderNumber || request._id}.`,
+      relatedRequestId: request._id
+    });
+  }
+
+  // تدقيق fire-and-forget — لا يكسر القرار لو خدمة التدقيق غير متوفرة
+  try {
+    const auditService = require('./audit.service');
+    if (typeof auditService.record === 'function') {
+      auditService.record({
+        actorId: customerId,
+        action: 'CUSTOMER_CONTINUE_DECIDED',
+        targetType: 'ServiceRequest',
+        targetId: request._id.toString(),
+        details: `${decision}${cleanNote ? ` — ${cleanNote.substring(0, 400)}` : ''}`
+      });
+    }
+  } catch (e) {
+    // التدقيق لا يجب أن يفشل العملية الأصلية
+  }
+
+  return request;
+};
+
 // الفني يطلب بدء الشغل: ARRIVED (بوصول مؤكد + سعر مقبول + مبلغ محجوز) -> طلب تأكيد البدء من العميل
 const requestStart = async (requestId, providerId) => {
   let request = await ServiceRequest.findById(requestId);

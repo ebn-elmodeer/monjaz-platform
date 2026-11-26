@@ -123,6 +123,27 @@ const serviceRequestSchema = new mongoose.Schema({
     maxlength: [500, 'سبب التحويل لا يتجاوز 500 حرف'],
     default: ''
   },
+  // --- نتيجة الكشف ثم قرار العميل بالاستمرار (بوابة قبل عرض السعر والتنفيذ) ---
+  // الفني يسجّل اللي لاقاه والمطلوب إصلاحه، وبعدين العميل يقرر يكمّل معاه ولا لا
+  inspectionNote: {
+    type: String,
+    trim: true,
+    maxlength: [2000, 'نتيجة الكشف لا تتجاوز 2000 حرف'],
+    default: ''
+  },
+  inspectionDoneAt: { type: Date },
+  customerContinue: {
+    type: String,
+    enum: ['none', 'yes', 'no'],
+    default: 'none'
+  },
+  customerContinueAt: { type: Date },
+  customerContinueNote: {
+    type: String,
+    trim: true,
+    maxlength: [500, 'ملاحظة قرار العميل لا تتجاوز 500 حرف'],
+    default: ''
+  },
   paymentMethod: {
     type: String,
     enum: ['cash', 'wallet'],
