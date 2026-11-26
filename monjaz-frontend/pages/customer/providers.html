@@ -275,7 +275,7 @@
           var avatar = c.logo
             ? '<img src="' + esc(Mnjz.imgUrl(c.logo)) + '" class="rounded" width="48" height="48" style="object-fit:cover" alt="" loading="lazy" decoding="async">'
             : '<span class="avatar-initial bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width:48px;height:48px;border-radius:12px">' + esc((c.name || "ش").charAt(0)) + "</span>";
-          return '<div class="col-md-6"><div class="monjaz-card hoverable h-100 d-flex flex-column justify-content-between">' +
+          return '<div class="col-md-6"><div class="monjaz-card ds-card hoverable h-100 d-flex flex-column justify-content-between">' +
           '<div><div class="d-flex gap-2 align-items-center mb-2">' + avatar +
           '<div><h5 class="fw-bold m-0">' + esc(c.name) + '</h5>' +
           (c.isVerified ? '<span class="verified-pill">موثّقة ✓</span>' : "") + "</div></div>" +
@@ -301,7 +301,7 @@
       list.innerHTML = arr.map(function (p) {
         var pid = p._id || p.id;
         var data = { _id: pid, name: p.name, experienceYears: p.experienceYears, inspectionFee: p.inspectionFee, rating: (p.rating ?? p.averageRating ?? 0), reviewsCount: p.reviewsCount, serviceAreas: p.serviceAreas, profession: p.profession || "", topProvider: !!p.topProvider, avgResponseMinutes: p.avgResponseMinutes || 0 };
-        return '<div class="col-md-6"><div class="monjaz-card hoverable h-100 d-flex flex-column justify-content-between">' +
+        return '<div class="col-md-6"><div class="monjaz-card ds-card hoverable h-100 d-flex flex-column justify-content-between">' +
         '<div><div class="d-flex gap-2 align-items-center mb-2">' + avatarHtml(p.name, p.profileImage) +
         '<div><h5 class="fw-bold m-0">' + esc(p.name) + '</h5>' +
         '<div>' + starsHtml(p.rating ?? p.averageRating) + ' <span class="small text-muted">(' + esc(p.reviewsCount || 0) + " " + t("pv_reviews") + ")</span></div></div>" +

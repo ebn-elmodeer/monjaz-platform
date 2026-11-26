@@ -110,7 +110,7 @@
     if (a.today) {
       box.innerHTML = '<div class="alert alert-success">' + t("at_done") + (a.streak > 1 ? " — " + t("at_streak") + " " + a.streak + " 🔥" : "") + "</div>";
     } else {
-      box.innerHTML = '<div class="monjaz-card mb-3"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><div><b>' + t("at_title") + "</b><div class='small text-muted'>" + t("at_sub") + (a.streak > 0 ? " • " + t("at_streak") + ": " + a.streak + " 🔥" : "") + "</div></div>" +
+      box.innerHTML = '<div class="monjaz-card ds-card mb-3"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><div><b>' + t("at_title") + "</b><div class='small text-muted'>" + t("at_sub") + (a.streak > 0 ? " • " + t("at_streak") + ": " + a.streak + " 🔥" : "") + "</div></div>" +
         '<div class="d-flex gap-2"><input id="selfieIn" type="file" class="form-control form-control-sm" accept="image/*" style="max-width:220px"><button class="btn btn-sm btn-primary" id="checkinBtn">' + t("at_btn") + "</button></div></div></div>";
       document.getElementById("checkinBtn").onclick = async function () {
         var f = document.getElementById("selfieIn").files[0];
@@ -122,12 +122,12 @@
   }).catch(function () {});
   ApiService.providerStats().then(function (r) {    var d = r.data;
     el("stats").innerHTML =
-      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card kpi"><h3>' + d.requests.pending + "</h3><small class='text-muted'>" + t("pd_k_incoming") + "</small></div></div>" +
-      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card kpi"><h3>' + d.requests.active + "</h3><small class='text-muted'>" + t("pd_k_active") + "</small></div></div>" +
-      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card kpi"><h3>' + d.requests.completed + "</h3><small class='text-muted'>" + t("pd_k_done") + "</small></div></div>" +
-      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card kpi"><h3>' + esc(Number((d.earnings && d.earnings.thisMonth) || 0)) + " ج.م</h3><small class='text-muted'>أرباحي الشهر ده</small></div></div>" +
-      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card kpi" style="border-right:3px solid #f59e0b"><h3>' + esc(Number((d.earnings && d.earnings.total) || 0)) + " ج.م</h3><small class='text-muted'>إجمالي أرباحي (" + esc((d.earnings && d.earnings.paidJobs) || 0) + " طلب)</small></div></div>" +
-      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card kpi"><h3>' + esc(Number(d.rating.averageRating || 0).toFixed(1)) + " ★</h3><small class='text-muted'>" + t("pd_k_rating") + " (" + esc(d.rating.reviewsCount) + ")</small></div></div>";
+      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card ds-card kpi"><h3>' + d.requests.pending + "</h3><small class='text-muted'>" + t("pd_k_incoming") + "</small></div></div>" +
+      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card ds-card kpi"><h3>' + d.requests.active + "</h3><small class='text-muted'>" + t("pd_k_active") + "</small></div></div>" +
+      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card ds-card kpi"><h3>' + d.requests.completed + "</h3><small class='text-muted'>" + t("pd_k_done") + "</small></div></div>" +
+      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card ds-card kpi"><h3>' + esc(Number((d.earnings && d.earnings.thisMonth) || 0)) + " ج.م</h3><small class='text-muted'>أرباحي الشهر ده</small></div></div>" +
+      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card ds-card kpi" style="border-right:3px solid #f59e0b"><h3>' + esc(Number((d.earnings && d.earnings.total) || 0)) + " ج.م</h3><small class='text-muted'>إجمالي أرباحي (" + esc((d.earnings && d.earnings.paidJobs) || 0) + " طلب)</small></div></div>" +
+      '<div class="col-6 col-md-4 col-xl-2"><div class="monjaz-card ds-card kpi"><h3>' + esc(Number(d.rating.averageRating || 0).toFixed(1)) + " ★</h3><small class='text-muted'>" + t("pd_k_rating") + " (" + esc(d.rating.reviewsCount) + ")</small></div></div>";
   }).catch(function (e) { el("stats").innerHTML = '<div class="col-12"><div class="alert alert-danger">' + t("pd_stats_err") + esc(e.message) + "</div></div>"; });
   async function load() {
     el("list").innerHTML = window.skeletonCards(4);
@@ -136,7 +136,7 @@
         var rr = await ApiService.providerRecentReviews();
         var rav = rr.data.reviews || [];
         el("list").innerHTML = rav.length ? rav.map(function (x) {
-          return '<div class="monjaz-card mb-2"><b class="text-warning">' + "★".repeat(Math.max(0, Math.min(5, Number(x.rating) || 0))) + "</b> " + esc(x.comment || "") + '<div class="small text-muted">' + esc((x.customerId && x.customerId.name) || "") + " • " + esc(new Date(x.createdAt).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US")) + "</div></div>";
+          return '<div class="monjaz-card ds-card mb-2"><b class="text-warning">' + "★".repeat(Math.max(0, Math.min(5, Number(x.rating) || 0))) + "</b> " + esc(x.comment || "") + '<div class="small text-muted">' + esc((x.customerId && x.customerId.name) || "") + " • " + esc(new Date(x.createdAt).toLocaleDateString(LANG === "ar" ? "ar-EG" : "en-US")) + "</div></div>";
         }).join("") : '<div class="alert alert-light border text-center">' + t("pd_no_rev") + "</div>";
         return;
       }
@@ -145,7 +145,7 @@
       var reqs = res.data.requests || [];
       if (!reqs.length) { el("list").innerHTML = '<div class="alert alert-light border text-center">' + t("pd_no_reqs") + "</div>"; return; }
       el("list").innerHTML = reqs.map(function (x) {
-        return '<div class="monjaz-card mb-2" style="border-right:4px solid var(--secondary-2)' + (x.isUrgent ? ';border-top:3px solid #f59e0b' : '') + '"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><b>' + esc(Mnjz.shortId(x)) + " • " + esc(Mnjz.svcName(x.serviceId)) + "</b>" + (x.isUrgent ? ' <span class="badge text-bg-warning">⚡ مستعجل</span>' : "") + statusBadge(x.status) + "</div>" +
+        return '<div class="monjaz-card ds-card mb-2" style="border-right:4px solid var(--secondary-2)' + (x.isUrgent ? ';border-top:3px solid #f59e0b' : '') + '"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><b>' + esc(Mnjz.shortId(x)) + " • " + esc(Mnjz.svcName(x.serviceId)) + "</b>" + (x.isUrgent ? ' <span class="badge text-bg-warning">⚡ مستعجل</span>' : "") + statusBadge(x.status) + "</div>" +
           '<div class="small mt-1"><i class="fa-solid fa-user text-muted"></i> ' + esc((x.customerId && x.customerId.name) || "") + ' • <span dir="ltr">' + esc((x.customerId && x.customerId.phone) || "") + "</span></div>" +
           '<div class="small text-muted text-truncate">' + esc(x.description) + "</div>" +
           '<div class="d-flex gap-2 mt-2"><a class="btn btn-sm btn-primary" href="request-details?id=' + encodeURIComponent(x._id) + '">' + t("pd_open") + "</a>" +

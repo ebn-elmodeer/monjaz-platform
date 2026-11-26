@@ -40,7 +40,7 @@ async function render() {
   box.innerHTML = full.map(function (p, i) {
     var pid = p.id || p._id;
     var rating = Number(p.averageRating ?? p.rating ?? 0);
-    return '<div class="col-md-4"><div class="monjaz-card h-100">' +
+    return '<div class="col-md-4"><div class="monjaz-card ds-card h-100">' +
     '<div class="d-flex justify-content-between align-items-center mb-2"><span class="verified-pill">' + (RANKS[i] || "") + '</span><button class="btn btn-sm btn-outline-danger" onclick="del(\'' + String(pid).replace(/[^\w-]/g, "") + "')\">✕</button></div>" +
     '<div class="text-center mb-2">' + avatarHtml(p.name, p.profileImage) + "<h5 class='fw-bold mt-2'>" + esc(p.name) + "</h5>" +
     '<span class="verified-pill"><i class="fa-solid fa-badge-check"></i> موثّق ✓</span></div>' +

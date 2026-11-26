@@ -31,7 +31,7 @@
       const isCust = String((c.customerId && (c.customerId._id || c.customerId))) === myId;
       const other = isCust ? c.providerId : c.customerId;
       const reqId = c.requestId && (c.requestId._id || c.requestId);
-      return '<div class="monjaz-card mb-2 d-flex justify-content-between align-items-center"><div class="d-flex gap-2 align-items-center">' + avatarHtml(other && other.name, null) +
+      return '<div class="monjaz-card ds-card mb-2 d-flex justify-content-between align-items-center"><div class="d-flex gap-2 align-items-center">' + avatarHtml(other && other.name, null) +
         "<div><b>" + esc((other && other.name) || "محادثة") + '</b><div class="small text-muted">طلب: ' + esc(Mnjz.shortId(reqId)) + "</div></div></div>" +
         '<a class="btn btn-sm btn-primary" href="customer/tracking?id=' + encodeURIComponent(reqId) + '">فتح ←</a></div>';
     }).join("") : '<div class="alert alert-light border text-center">لا توجد محادثات بعد — ابدأ طلبًا وستظهر محادثته هنا.</div>';

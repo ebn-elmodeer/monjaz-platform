@@ -71,7 +71,7 @@
     ApiService.getMyMeetings().then(function (r) {
       var arr = (r.data && r.data.meetings) || [];
       if (!arr.length) {
-        list.innerHTML = '<div class="monjaz-card text-center"><i class="fa-solid fa-video text-primary fs-3"></i>' +
+        list.innerHTML = '<div class="monjaz-card ds-card text-center"><i class="fa-solid fa-video text-primary fs-3"></i>' +
           '<p class="text-muted small mt-2 mb-0">لسه مفيش ميتنجات. افتح ملف الفني واقترح استشارة أونلاين 📅</p></div>';
         return;
       }
@@ -95,7 +95,7 @@
     var icon = svc.icon || "fa-calendar-check";
     var meet = safeMeetUrl(x.meetUrl);
 
-    var h = '<div class="monjaz-card mb-2" data-mid="' + esc(mid) + '">' +
+    var h = '<div class="monjaz-card ds-card mb-2" data-mid="' + esc(mid) + '">' +
       '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">' +
       '<div class="d-flex gap-2 align-items-center">' + avatarHtml(other.name, other.profileImage) +
       '<div><div class="small text-muted">' + who + '</div><b>' + esc(other.name || "—") + "</b>" +

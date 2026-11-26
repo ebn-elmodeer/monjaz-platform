@@ -25,8 +25,8 @@
 <input id="svcSearch" class="form-control" style="max-width:320px" placeholder="ابحث عن خدمة...">
 </div>
 <div id="allServicesGrid" class="row g-3 mb-4">
-<div class="col-md-6"><div class="monjaz-card skeleton-card"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line" style="width:85%"></div></div></div>
-<div class="col-md-6"><div class="monjaz-card skeleton-card"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line" style="width:85%"></div></div></div>
+<div class="col-md-6"><div class="monjaz-card skeleton-card ds-card"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line" style="width:85%"></div></div></div>
+<div class="col-md-6"><div class="monjaz-card skeleton-card ds-card"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line" style="width:85%"></div></div></div>
 </div>
 </div>
 
@@ -42,7 +42,7 @@
     });
     document.getElementById('allServicesGrid').innerHTML = list.map(function (s) {
       return '<div class="col-12 col-md-4 col-lg-3"><a href="providers?serviceId=' + encodeURIComponent(s._id) + '" class="text-decoration-none">' +
-        '<div class="monjaz-card hoverable text-center h-100"><div class="srv-icon">' + esc(s.icon || '🔧') + '</div>' +
+        '<div class="monjaz-card ds-card hoverable text-center h-100"><div class="srv-icon">' + esc(s.icon || '🔧') + '</div>' +
         '<div class="fw-bold">' + esc(Mnjz.svcName(s)) + '</div><div class="small text-muted">' + esc(Mnjz.svcDesc(s)) + '</div></div></a></div>';
     }).join('') || '<div class="alert alert-light border text-center">مفيش خدمة مطابقة للبحث.</div>';
   }

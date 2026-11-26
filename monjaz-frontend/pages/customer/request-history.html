@@ -61,7 +61,7 @@
         let extra = "";
         if (x.status === "RATED") extra = '<div class="rated-strip py-1 px-2 mt-2 mb-0" style="font-size:13px">★ تم التقييم — شكرًا لمشاركتك</div>';
         else if (x.status === "COMPLETED") extra = '<div class="alert alert-warning py-2 mt-2 mb-0" style="font-size:13px">لم تقم بتقييم هذا الطلب بعد — شارك تجربتك <a class="btn btn-sm btn-emergency ms-2" href="rating-review?id=' + encodeURIComponent(x._id) + '">قيّم الخدمة الآن</a></div>';
-        return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between align-items-center"><b>' + esc(Mnjz.shortId(x)) + "</b>" + statusBadge(x.status) + "</div>" +
+        return '<div class="monjaz-card ds-card mb-2"><div class="d-flex justify-content-between align-items-center"><b>' + esc(Mnjz.shortId(x)) + "</b>" + statusBadge(x.status) + "</div>" +
           '<div class="small text-muted">' + esc(new Date(x.createdAt).toLocaleDateString("ar-EG") + " • " + ((x.serviceId && x.serviceId.name) || "") + " • محفظة بضمان") + "</div>" +
           '<div class="small text-truncate">' + esc(x.description) + "</div>" + extra +
           '<div class="d-flex gap-2 mt-2"><a class="btn btn-sm btn-outline-primary" href="tracking?id=' + encodeURIComponent(x._id) + '">تفاصيل الطلب الكاملة</a>' +

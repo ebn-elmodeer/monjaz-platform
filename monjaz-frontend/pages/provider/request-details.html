@@ -59,7 +59,7 @@
     document.getElementById("no").innerHTML = "طلب " + esc(Mnjz.shortId(req_)) + (req_.isUrgent ? ' <span class="badge text-bg-warning">⚡ مستعجل بأولوية</span>' : "");
     document.getElementById("rejTitle").innerText = "هل أنت متأكد من رفض طلب " + Mnjz.shortId(req_) + "؟";
     const urgent = req_.status === "PENDING" ? '<span class="verified-pill mb-2" style="background:#fff7ed;color:#9a3412;border-color:#fed7aa"><i class="fa-solid fa-bolt"></i> طلب فوري عاجل</span><br>' : "";
-    document.getElementById("box").innerHTML = '<div class="monjaz-card">' + urgent + statusBadge(req_.status) +
+    document.getElementById("box").innerHTML = '<div class="monjaz-card ds-card">' + urgent + statusBadge(req_.status) +
       "<h5 class='fw-bold mt-2'>" + esc((req_.serviceId && req_.serviceId.name) || "") + "</h5>" +
       "<p>" + esc(req_.description) + "</p>" +
       (req_.images && req_.images.length ? "<div class='mb-2'>صور العميل:<br>" + req_.images.map(function (im) { return '<a target="_blank" href="' + esc(Mnjz.imgUrl(im)) + '"><img src="' + esc(Mnjz.imgUrl(im)) + '" width="90" height="90" class="rounded border m-1" style="object-fit:cover" loading="lazy" decoding="async" alt="صورة من العميل"></a>'; }).join("") + "</div>" : "") +
@@ -110,7 +110,7 @@
   }
   function renderPayBox() {
     const box = document.getElementById("payBox");
-    let h = "<div class='monjaz-card mt-3'><h6 class='fw-bold'>💰 السعر والدفع (" + (req_.paymentMethod === "wallet" ? "محفظة بضمان" : "كاش") + ")</h6>" +
+    let h = "<div class='monjaz-card ds-card mt-3'><h6 class='fw-bold'>💰 السعر والدفع (" + (req_.paymentMethod === "wallet" ? "محفظة بضمان" : "كاش") + ")</h6>" +
       '<a class="btn btn-sm btn-outline-warning w-100 mb-2" href="../customer/tracking?id=' + encodeURIComponent(req_._id) + '">🧰 إضافة/متابعة بنود ومواد إضافية</a>';
     // الكشف إجباري محفظة مقدمًا لكل الطلبات
     {
@@ -186,10 +186,10 @@
     } catch (e) {}
     if (existing) {
       const rr = Math.max(0, Math.min(5, Number(existing.rating) || 0));
-      box.innerHTML = '<div class="monjaz-card"><h6 class="fw-bold">⭐ تقييمك للعميل</h6><div class="text-warning fw-bold fs-5">' + "★".repeat(rr) + "☆".repeat(5 - rr) + '</div><p class="small mb-0">' + esc(existing.comment || "") + "</p></div>";
+      box.innerHTML = '<div class="monjaz-card ds-card"><h6 class="fw-bold">⭐ تقييمك للعميل</h6><div class="text-warning fw-bold fs-5">' + "★".repeat(rr) + "☆".repeat(5 - rr) + '</div><p class="small mb-0">' + esc(existing.comment || "") + "</p></div>";
       return;
     }
-    box.innerHTML = '<div class="monjaz-card"><h6 class="fw-bold">⭐ قيّم العميل</h6>' +
+    box.innerHTML = '<div class="monjaz-card ds-card"><h6 class="fw-bold">⭐ قيّم العميل</h6>' +
       '<p class="small text-muted mb-2">تقييمك للعميل سري ولا يراه إلا الإدارة — بيساعد المنصة تحافظ على جودة الجميع.</p>' +
       '<div class="d-flex gap-1 mb-2" id="rateStars">' + [1,2,3,4,5].map(function (n) { return '<button type="button" class="btn btn-sm btn-outline-warning rate-star" data-v="' + n + '" style="font-size:20px;line-height:1">★</button>'; }).join("") + "</div>" +
       '<textarea id="rateComment" class="form-control mb-2" rows="2" maxlength="500" placeholder="كلمة عن العميل (التزامه بالموعد، التعامل، الوضوح...) اختياري"></textarea>' +
@@ -224,7 +224,7 @@
       });
       add("رفض الطلب", "btn-outline-danger", () => new bootstrap.Modal(document.getElementById("rejModal")).show());
     } else if (req_.status === "STARTED") {
-      box.innerHTML = '<div class="monjaz-card"><h6 class="fw-bold">📸 إنهاء الخدمة مع صور الإثبات</h6>' +
+      box.innerHTML = '<div class="monjaz-card ds-card"><h6 class="fw-bold">📸 إنهاء الخدمة مع صور الإثبات</h6>' +
         '<p class="small text-muted mb-2">صوّر الشغل بعد الإنجاز (حتى 3 صور) — العميل هيراجعها ويأكد الاستلام قبل التقييم.</p>' +
         '<input id="proofFiles" type="file" class="form-control mb-2" accept="image/*" multiple>' +
         '<input id="proofNote" class="form-control mb-2" placeholder="ملاحظة الإنجاز (اختياري)">' +

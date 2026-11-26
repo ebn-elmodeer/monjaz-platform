@@ -37,7 +37,7 @@
       var r = await ApiService.getMyCompanyLeads();
       var arr = (r.data && r.data.leads) || [];
       if (!arr.length) {
-        list.innerHTML = '<div class="monjaz-card text-center"><i class="fa-solid fa-paper-plane text-primary fs-3"></i><p class="text-muted small mt-2 mb-2">لسه ما بعتّش أي طلب تواصل.</p><a href="companies.html" class="btn btn-primary btn-sm">تصفح الشركات ←</a></div>';
+        list.innerHTML = '<div class="monjaz-card ds-card text-center"><i class="fa-solid fa-paper-plane text-primary fs-3"></i><p class="text-muted small mt-2 mb-2">لسه ما بعتّش أي طلب تواصل.</p><a href="companies.html" class="btn btn-primary btn-sm">تصفح الشركات ←</a></div>';
         return;
       }
       list.innerHTML = arr.map(function (x) {
@@ -54,7 +54,7 @@
           var src = Mnjz.imgUrl(p);
           return src ? '<a href="' + esc(src) + '" target="_blank" rel="noopener"><img src="' + esc(src) + '" style="width:56px;height:56px;object-fit:cover;border-radius:8px" alt="صورة المشكلة" loading="lazy" decoding="async"></a>' : "";
         }).join("") + "</div>" : "";
-        return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2">' +
+        return '<div class="monjaz-card ds-card mb-2"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2">' +
           '<div><b>' + esc(x.companyName || "شركة") + '</b> <span class="small text-muted">— ' + esc(x.serviceName || "") + "</span></div>" + badge + "</div>" +
           '<div class="small mt-2 fw-bold text-primary"><i class="fa-solid fa-wrench"></i> الخدمة المطلوبة: ' + esc(needed || "—") + "</div>" +
           '<div class="small text-muted mt-1"><i class="fa-regular fa-clock"></i> ' + esc(date) + " • قناة الرد: " + esc(channel) + "</div>" +

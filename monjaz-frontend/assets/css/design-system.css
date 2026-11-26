@@ -92,6 +92,15 @@
   margin-block: 1.25rem;
 }
 
+/* A quiet horizontal band — same restrained line as the rest of the system. */
+.ds-band {
+  border-block: 1px solid var(--ds-line);
+  padding: 1rem 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .ds-truststrip {
   display: flex;
   flex-wrap: nowrap;
@@ -272,11 +281,14 @@
 /* أي عنصر عليه ds-enter وليه data-i18n — النص بيتبدل بعد التحميل، نضمن ظهوره فورًا */
 [data-i18n].ds-enter { animation-duration: .35s; }
 
-/* حماية إضافية: محتوى الـ FAQ يظهر دايمًا مفيش شفافية أو تحريك */
-.accordion-body, .accordion-body * {
-  opacity: 1 !important;
-  animation: none !important;
-  color: var(--ds-ink, #0B3B36) !important;
+/* Tailwind CDN also ships a `.collapse { visibility: collapse }` utility.
+   It collides with Bootstrap's `.collapse` class on accordion panels: even
+   after Bootstrap adds `.show`, the panel (and its answer text) inherits
+   `visibility: collapse` and stays invisible. Bootstrap already hides closed
+   panels with `display: none`, so simply keep accordion panels visible. */
+.accordion-collapse.collapse,
+.accordion-collapse.collapsing {
+  visibility: visible;
 }
 
 /* ------------------------------------------------------------

@@ -139,7 +139,7 @@
           kpi(d.users.total, "إجمالي المستخدمين") + kpi(d.users.providers, "فنيون") +
           kpi(d.providers.pendingVerification, "طلبات توثيق") + kpi(d.requests.total, "طلبات") +
           kpi(d.requests.completed, "مكتملة") + kpi(d.reviews.total, "تقييمات") +
-          '<div class="col-12"><div class="monjaz-card small">عملاء: ' + d.users.customers + " • معتمدون: " + d.providers.approved + " • مرفوضون: " + d.providers.rejected +
+          '<div class="col-12"><div class="monjaz-card ds-card small">عملاء: ' + d.users.customers + " • معتمدون: " + d.providers.approved + " • مرفوضون: " + d.providers.rejected +
           "<br>معلقة: " + d.requests.pending + " • نشطة: " + d.requests.active + " • مرفوضة: " + d.requests.rejected + " • ملغاة: " + d.requests.cancelled + "</div></div></div>";
       } else if (tab === "verify") {
         const arr = (await ApiService.adminGetProviders({ verificationStatus: "pending", limit: 50 })).data.providers || [];
@@ -153,7 +153,7 @@
           const portfolio = (p.portfolioImages || []).map(function (img, i) {
             return '<a href="' + esc(Mnjz.imgUrl(img)) + '" target="_blank"><img src="' + esc(Mnjz.imgUrl(img)) + '" loading="lazy" decoding="async" alt="صورة من أعمال الفني" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #ddd"></a>';
           }).join(" ");
-          return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div style="min-width:260px;flex:1"><b>' + esc((p.userId && p.userId.name) || "") + '</b> <span class="small text-muted" dir="ltr">' + esc((p.userId && p.userId.phone) || "") + "</span>" +
+          return '<div class="monjaz-card ds-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div style="min-width:260px;flex:1"><b>' + esc((p.userId && p.userId.name) || "") + '</b> <span class="small text-muted" dir="ltr">' + esc((p.userId && p.userId.phone) || "") + "</span>" +
             '<div class="small text-muted">خبرة ' + esc(p.experienceYears) + " سنوات • كشف " + esc(p.inspectionFee) + " ج.م • " + esc((p.serviceAreas || []).join("، ")) + "<br>التخصصات: " + esc(((p.serviceIds || []).map(function (s) { return s.name || s; })).join("، ")) + "</div>" +
             '<div class="small mt-1">🪪 قومي: <b dir="ltr">' + esc(p.nationalId || "—") + '</b> • 💰 ' + esc(p.walletType || "") + ' <b dir="ltr">' + esc(p.walletNumber || "—") + "</b></div>" +
             '<div class="d-flex gap-1 flex-wrap mt-2">' + docImg(p.idFrontImage, "بطاقة وش") + docImg(p.idBackImage, "بطاقة ضهر") + docImg(p.selfieWithId, "سيلفي") + "</div>" +
@@ -177,7 +177,7 @@
           }).join("") + "</tbody></table></div>";
       } else if (tab === "services") {
         const arr = (await ApiService.getServices()).data || [];
-        c.innerHTML = '<h5 class="fw-bold mb-3">الخدمات والتسعير</h5><div class="monjaz-card mb-2"><div class="row g-2"><div class="col-md-3"><input id="ns" class="form-control" placeholder="اسم الخدمة"></div><div class="col-md-4"><input id="nd" class="form-control" placeholder="الوصف"></div>' +
+        c.innerHTML = '<h5 class="fw-bold mb-3">الخدمات والتسعير</h5><div class="monjaz-card ds-card mb-2"><div class="row g-2"><div class="col-md-3"><input id="ns" class="form-control" placeholder="اسم الخدمة"></div><div class="col-md-4"><input id="nd" class="form-control" placeholder="الوصف"></div>' +
           '<div class="col-md-3"><input id="nse" class="form-control" dir="ltr" placeholder="English name"></div><div class="col-md-4"><input id="nde" class="form-control" dir="ltr" placeholder="English description"></div>' +
           '<div class="col-md-2"><div class="d-flex gap-1 align-items-center"><button type="button" id="niBtn" class="btn btn-outline-secondary" style="font-size:22px;min-width:52px" onclick="toggleIconPicker()">🔧</button><input id="ni" type="hidden" value="🔧"><small class="text-muted">الأيقونة</small></div></div>' +
           '<div class="col-md-3"><button class="btn btn-primary w-100" onclick="addSvc()">+ إضافة خدمة</button></div></div>' +
@@ -189,7 +189,7 @@
               ? '<button class="btn btn-sm btn-outline-secondary" onclick="delSvc(\'' + s._id + "')\">تعطيل</button>"
               : '<button class="btn btn-sm btn-outline-success" onclick="enableSvc(\'' + s._id + "')\">تفعيل</button>" +
                 ' <button class="btn btn-sm btn-outline-danger" onclick="delSvcHard(\'' + s._id + "')\">مسح نهائي 🗑️</button>";
-            return '<div class="monjaz-card mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2"><div><b>' + esc(s.icon || "") + " " + esc(s.name) + "</b> " +
+            return '<div class="monjaz-card ds-card mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2"><div><b>' + esc(s.icon || "") + " " + esc(s.name) + "</b> " +
               '<span class="badge ' + (s.isActive ? "text-bg-success" : "text-bg-secondary") + '">' + (s.isActive ? "مفعلة" : "معطلة — مخفية عن العملاء") + "</span><div class='small text-muted'>" + esc(s.description || "") + "</div></div>" +
               '<div class="d-flex gap-2">' + btns + "</div></div>";
           }).join("");
@@ -198,7 +198,7 @@
         const insp = all.filter(function (x) { return ["awaiting_confirm", "held"].includes(x.inspectionPaymentStatus); });
         const arr = all.filter(function (x) { return x.paymentMethod === "wallet" && ["awaiting_confirm", "held"].includes(x.paymentStatus); });
         c.innerHTML = '<h5 class="fw-bold mb-3">🔍 حجوزات الكشف (' + insp.length + ")</h5>" + (insp.length ? insp.map(function (x) {
-          return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>' + esc(Mnjz.shortId(x)) + "</b> — " + esc(String(x.description || "").substring(0, 60)) +
+          return '<div class="monjaz-card ds-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>' + esc(Mnjz.shortId(x)) + "</b> — " + esc(String(x.description || "").substring(0, 60)) +
             '<div class="small">الكشف: <b>' + esc(x.inspectionFee) + ' ج.م (بدون عمولة)</b> • الحالة: <b>' + esc(x.inspectionPaymentStatus) + "</b> • الطلب: " + esc(x.status) + "</div>" +
             (x.inspectionReceipt ? '<div class="small"><a target="_blank" href="' + esc(Mnjz.imgUrl(x.inspectionReceipt)) + '">عرض الإيصال 📷</a></div>' : "") +
             "</div>" +
@@ -209,7 +209,7 @@
             "</div></div>";
         }).join("") : '<div class="alert alert-success">لا توجد حجوزات كشف معلقة.</div>') +
         '<h5 class="fw-bold mb-3 mt-4">مدفوعات الشغل بانتظار الإجراء (' + arr.length + ")</h5>" + (arr.length ? arr.map(function (x) {
-          return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>' + esc(Mnjz.shortId(x)) + "</b> — " + esc(String(x.description || "").substring(0, 60)) +
+          return '<div class="monjaz-card ds-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>' + esc(Mnjz.shortId(x)) + "</b> — " + esc(String(x.description || "").substring(0, 60)) +
             '<div class="small">المتفق: <b>' + esc(x.agreedPrice || "—") + ' ج.م</b> (عمولة ' + esc(x.platformFee || 0) + ' + للفني ' + esc(x.providerPayout || 0) + ") • حالة المبلغ: <b>" + esc(x.paymentStatus) + "</b> • الطلب: " + esc(x.status) + "</div>" +
             (x.paymentReceipt ? '<div class="small"><a target="_blank" href="' + esc(Mnjz.imgUrl(x.paymentReceipt)) + '">عرض الإيصال 📷</a></div>' : "") +
             "</div>" +
@@ -223,7 +223,7 @@
           const total = fees.reduce(function (s, x) { return s + Number(x.cancelFee || 0); }, 0);
           return '<h5 class="fw-bold mb-3 mt-4">💰 رسوم الإلغاء المحصّلة للمنصة (' + total + ' ج.م)</h5>' +
             (fees.length ? fees.map(function (x) {
-              return '<div class="monjaz-card mb-2 d-flex justify-content-between flex-wrap gap-2"><div><b>' + esc(Mnjz.shortId(x)) + '</b> • الطلب: ' + esc(x.status) +
+              return '<div class="monjaz-card ds-card mb-2 d-flex justify-content-between flex-wrap gap-2"><div><b>' + esc(Mnjz.shortId(x)) + '</b> • الطلب: ' + esc(x.status) +
                 '<div class="small">رسم الإلغاء: <b class="text-success">' + esc(x.cancelFee) + ' ج.م</b> (إيراد المنصة) • صافي رد العميل: <b>' + esc(x.refundAmount || 0) + ' ج.م</b> • تعويض الفني: ' + esc(x.providerCompensation || 0) + ' ج.م</div></div></div>';
             }).join("") : '<div class="alert alert-light border">لا توجد رسوم إلغاء محصّلة بعد.</div>');
         })();
@@ -238,7 +238,7 @@
             var btns = "";
             if (e.status === "pending") btns = '<div class="align-self-center"><button class="btn btn-sm btn-success" data-settle="' + e._id + '">تسجيل السداد ✓</button></div>';
             else if (e.status === "awaiting_confirm") btns = '<div class="align-self-center d-flex gap-2"><button class="btn btn-sm btn-success" data-dconfirm="' + pid + '">تأكيد وتصفير ✓</button><button class="btn btn-sm btn-outline-danger" data-dreject="' + pid + '">رفض</button></div>';
-            return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>' + esc((e.providerId && e.providerId.name) || "") + '</b> <span class="small text-muted" dir="ltr">' + esc((e.providerId && e.providerId.phone) || "") + "</span>" +
+            return '<div class="monjaz-card ds-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>' + esc((e.providerId && e.providerId.name) || "") + '</b> <span class="small text-muted" dir="ltr">' + esc((e.providerId && e.providerId.phone) || "") + "</span>" +
               '<div class="small">عمولة: <b>' + esc(e.amount) + ' ج.م</b> • الحالة: <b>' + esc(st) + "</b> • " + esc(new Date(e.createdAt).toLocaleDateString("ar-EG")) + (e.notes ? "<br>" + esc(e.notes) : "") + "</div>" +
               (e.receipt ? '<div class="small"><a target="_blank" href="' + esc(Mnjz.imgUrl(e.receipt)) + '">عرض إيصال السداد 📷</a></div>' : "") + "</div>" +
               btns + "</div>";
@@ -251,14 +251,14 @@
         const recs = att.records || [];
         c.innerHTML = '<h5 class="fw-bold mb-3">📸 حضور الفنيين — حاضر النهاردة: <b>' + esc(att.presentToday) + "</b></h5>" +
           (recs.length ? recs.map(function (a) {
-            return '<div class="monjaz-card mb-2 d-flex gap-2 align-items-center"><a target="_blank" href="' + esc(Mnjz.imgUrl(a.selfieImage)) + '"><img src="' + esc(Mnjz.imgUrl(a.selfieImage)) + '" width="56" height="56" class="rounded-circle border" style="object-fit:cover" loading="lazy" decoding="async" alt="سيلفي الحضور"></a>' +
+            return '<div class="monjaz-card ds-card mb-2 d-flex gap-2 align-items-center"><a target="_blank" href="' + esc(Mnjz.imgUrl(a.selfieImage)) + '"><img src="' + esc(Mnjz.imgUrl(a.selfieImage)) + '" width="56" height="56" class="rounded-circle border" style="object-fit:cover" loading="lazy" decoding="async" alt="سيلفي الحضور"></a>' +
               "<div><b>" + esc((a.providerId && a.providerId.name) || "") + '</b> <span class="small text-muted" dir="ltr">' + esc((a.providerId && a.providerId.phone) || "") + "</span>" +
               '<div class="small text-muted">' + esc(a.day) + " • " + esc(new Date(a.createdAt).toLocaleTimeString("ar-EG")) + "</div></div></div>";
           }).join("") : '<div class="alert alert-light border text-center">لا توجد تسجيلات حضور بعد.</div>');
       } else if (tab === "requests") {
         const arr = (await ApiService.getMyRequests({ limit: 30 })).data.requests || [];
         c.innerHTML = '<h5 class="fw-bold mb-3">الإرسال الميداني الحي (Live Dispatch)</h5>' +
-          '<div id="liveMap" class="monjaz-card mb-2" style="height:380px;overflow:hidden"></div>' +
+          '<div id="liveMap" class="monjaz-card ds-card mb-2" style="height:380px;overflow:hidden"></div>' +
           '<div id="liveMapEmpty" class="alert alert-light border small d-none">لا توجد مواقع بثية حاليًا — تظهر الخريطة عندما يكون فني في الطريق ويشارك موقعه.</div>' +
           '<div class="table-responsive"><table class="table table-hover bg-white rounded"><thead><tr><th>الرقم</th><th>الوصف</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody>' +
           arr.map(function (x) {
@@ -274,7 +274,7 @@
           (arr.length ? arr.map(function (x) {
             const req = x.requestId || {};
             const reqNum = req.orderNumber || String(req._id || "").slice(-6);
-            return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div style="min-width:240px;flex:1">' +
+            return '<div class="monjaz-card ds-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div style="min-width:240px;flex:1">' +
               '<b dir="ltr">' + esc(reqNum) + "</b> " + statusBadge(req.status) +
               '<div class="small mt-1">السبب: <b>' + esc(x.reason || "") + "</b></div>" +
               '<div class="small text-muted">' + esc(x.details || "") + "</div>" +
@@ -292,7 +292,7 @@
         const arr = (((await ApiService.adminListCoupons()).data || {}).coupons) || [];
         couponsExportRows = arr;
         c.innerHTML = '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h5 class="fw-bold mb-0">🎟️ الكوبونات</h5><button class="btn btn-sm btn-outline-primary" onclick="exportCouponsCsv()"><i class="fa-solid fa-file-csv"></i> تصدير CSV</button></div>' +
-          '<div class="monjaz-card mb-3"><div class="row g-2 align-items-center">' +
+          '<div class="monjaz-card ds-card mb-3"><div class="row g-2 align-items-center">' +
             '<div class="col-md-3"><input id="copCode" class="form-control" dir="ltr" placeholder="الكود (EXAMPLE10)" maxlength="32" style="text-transform:uppercase"></div>' +
             '<div class="col-md-2"><select id="copType" class="form-select"><option value="percent">نسبة %</option><option value="flat">مبلغ ثابت ج</option></select></div>' +
             '<div class="col-md-2"><input id="copValue" type="number" min="1" step="any" class="form-control" placeholder="القيمة (نسبة أو مبلغ)"></div>' +
@@ -302,7 +302,7 @@
             '<div class="col-md-1"><button class="btn btn-primary w-100" onclick="addCoupon()">+ إنشاء</button></div>' +
           "</div></div>" +
           (arr.length ? arr.map(function (x) {
-            return '<div class="monjaz-card mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2"><div>' +
+            return '<div class="monjaz-card ds-card mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2"><div>' +
               '<b dir="ltr">' + esc(x.code) + '</b> <span class="badge ' + (x.isActive ? "text-bg-success" : "text-bg-secondary") + '">' + (x.isActive ? "مفعل" : "معطل") + "</span>" +
               '<div class="small text-muted">' + (x.type === "percent" ? "خصم " + esc(x.value) + "%" : "خصم " + esc(x.value) + " ج.م ثابت") +
                 " • استُخدم " + esc(x.usedCount || 0) + (x.maxUses ? " / " + esc(x.maxUses) : "") + " مرة" +
@@ -317,7 +317,7 @@
             const s = x.subscription || {};
             const uid = x._id;
             const receipt = s.receipt ? '<a href="' + esc(Mnjz.imgUrl(s.receipt)) + '" target="_blank"><img src="' + esc(Mnjz.imgUrl(s.receipt)) + '" style="width:90px;height:90px;object-fit:cover;border-radius:9px;border:1px solid #ddd" loading="lazy" decoding="async" alt="إيصال الاشتراك"></a>' : '<span class="badge text-bg-secondary">لا يوجد إيصال</span>';
-            return '<div class="monjaz-card mb-2 d-flex justify-content-between align-items-center flex-wrap gap-3"><div>' +
+            return '<div class="monjaz-card ds-card mb-2 d-flex justify-content-between align-items-center flex-wrap gap-3"><div>' +
               '<b>' + esc(x.name) + '</b> <span class="small text-muted" dir="ltr">' + esc(x.phone) + "</span>" +
               '<div class="small text-muted">الباقة: ' + esc(s.plan || "شهرية") + " • " + esc(s.price || 500) + " ج.م</div>" +
               '<div class="mt-2">' + receipt + "</div>" +
@@ -335,7 +335,7 @@
           (arr.length ? arr.map(function (o) {
             const ph = o.phone || "";
             const left = o.expiresAt ? Math.max(0, Math.ceil((new Date(o.expiresAt) - new Date()) / 60000)) : 0;
-            return '<div class="monjaz-card mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2"><div>' +
+            return '<div class="monjaz-card ds-card mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2"><div>' +
               '<b dir="ltr">' + esc(ph) + '</b> <span class="badge text-bg-primary" dir="ltr" style="font-size:16px;letter-spacing:2px">' + esc(o.code) + "</span>" +
               '<div class="small text-muted">متبقّي ' + left + ' دقيقة • المحاولات: ' + esc(o.attempts || 0) + "</div></div>" +
               '<div class="d-flex gap-2"><button class="btn btn-sm btn-outline-success" onclick="copyOtp(\'' + esc(o.code) + "')\">نسخ 📋</button>" +
@@ -349,7 +349,7 @@
           (arr.length ? arr.map(function (r) {
             const u = r.userId || {};
             const visible = !!r.isVisible;
-            return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div style="min-width:260px;flex:1">' +
+            return '<div class="monjaz-card ds-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div style="min-width:260px;flex:1">' +
               '<b>' + esc(u.name || "مستخدم") + '</b> <span class="small text-muted" dir="ltr">' + esc(u.phone || "") + "</span> " +
               '<span class="badge ' + (visible ? "text-bg-success" : "text-bg-secondary") + '">' + (visible ? "ظاهر للناس" : "مخفي") + "</span>" +
               '<div class="small mt-1">⭐ ' + esc("★".repeat(Number(r.rating) || 0)) + " (" + esc(r.rating) + "/5)" + (u.role ? " • " + esc(u.role) : "") + " • " + esc(new Date(r.createdAt).toLocaleDateString("ar-EG")) + "</div>" +
@@ -364,7 +364,7 @@
         const cdata = (await ApiService.adminGetCompanies({ limit: 100 })).data || {};
         const arr = cdata.companies || [];
         c.innerHTML = '<h5 class="fw-bold mb-3">🏢 الشركات والشركاء (' + arr.length + ')</h5>' +
-          '<div class="monjaz-card mb-3"><h6 class="fw-bold" id="companyFormTitle">+ إضافة شركة</h6><div class="row g-2">' +
+          '<div class="monjaz-card ds-card mb-3"><h6 class="fw-bold" id="companyFormTitle">+ إضافة شركة</h6><div class="row g-2">' +
             '<div class="col-md-3"><input id="coName" class="form-control form-control-sm" placeholder="اسم الشركة *"></div>' +
             '<div class="col-md-3"><label class="form-label small fw-bold mb-0">لوجو الشركة</label><input id="coLogo" type="file" accept="image/*" class="form-control form-control-sm"><div id="coLogoPrev" class="mt-1"></div></div>' +
             '<div class="col-md-3"><input id="coPhone" class="form-control form-control-sm" dir="ltr" placeholder="الهاتف"></div>' +
@@ -384,7 +384,7 @@
           (arr.length ? arr.map(function (co) {
             const cid = co.id || co._id || "";
             const svcText = (co.serviceIds || []).map(function (s) { return esc((s && s.name) || s || ""); }).join("، ") || "—";
-            return '<div class="monjaz-card mb-2 d-flex justify-content-between flex-wrap gap-2"><div style="min-width:260px;flex:1">' +
+            return '<div class="monjaz-card ds-card mb-2 d-flex justify-content-between flex-wrap gap-2"><div style="min-width:260px;flex:1">' +
               '<div class="d-flex align-items-center gap-2">' + avatarHtml(co.name, co.logo) + '<div><b>' + esc(co.name) + '</b> ' +
               (co.isVerified ? '<span class="verified-pill">موثّقة ✓</span>' : "") + '</div></div>' +
               '<div class="small text-muted mt-1">' + esc(co.description || "—") + '</div>' +
@@ -441,7 +441,7 @@
               return src ? '<a href="' + esc(src) + '" target="_blank" rel="noopener"><img src="' + esc(src) + '" style="width:56px;height:56px;object-fit:cover;border-radius:8px" alt="صورة المشكلة" loading="lazy" decoding="async"></a>' : "";
             }).join("") + "</div>" : "";
             const pending = st !== "sent" && st !== "closed";
-            return '<div class="monjaz-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div style="min-width:260px;flex:1">' +
+            return '<div class="monjaz-card ds-card mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div style="min-width:260px;flex:1">' +
               '<div class="d-flex gap-2 align-items-center flex-wrap"><b>' + esc(x.companyName || "شركة") + '</b>' + badgeAr(st) + '</div>' +
               '<div class="small mt-2 fw-bold text-primary"><i class="fa-solid fa-wrench"></i> الخدمة المطلوبة: ' + esc(needed || "—") + '</div>' +
               '<div class="small text-muted">' + esc(customer) + ' • ' + esc(x.serviceName || "") + ' • ' + esc(date) + '</div>' +
@@ -506,7 +506,7 @@
     else liveMap.fitBounds(bounds, { padding: [40, 40] });
     setTimeout(function () { if (liveMap) { try { liveMap.invalidateSize(); } catch (e) {} } }, 100);
   }
-  function kpi(n, l) { return '<div class="col-6 col-md-2"><div class="monjaz-card kpi"><h3>' + esc(n) + "</h3><small class='text-muted'>" + esc(l) + "</small></div></div>"; }
+  function kpi(n, l) { return '<div class="col-6 col-md-2"><div class="monjaz-card ds-card kpi"><h3>' + esc(n) + "</h3><small class='text-muted'>" + esc(l) + "</small></div></div>"; }
   // لوحة أيقونات الخدمات — إيموجي معبرة للاختيار بدل الكتابة
   window.ICON_CHOICES = ["🔧", "⚡", "❄️", "🪚", "🎨", "🔌", "🧹", "🛠️", "🚿", "🚽", "💡", "🔋", "🚪", "🪟", "🧰", "🔨", "🪠", "🌡️", "📺", "🧺", "🐜", "🌿", "🚚", "🔒"];
   window.toggleIconPicker = function () {
@@ -794,7 +794,7 @@
     const q = (topSearch.value || "").trim().toLowerCase();
     const c = document.getElementById("content");
     let shown = 0;
-    c.querySelectorAll(".monjaz-card, table tbody tr").forEach(function (el) {
+    c.querySelectorAll(".monjaz-card ds-card, table tbody tr").forEach(function (el) {
       const txt = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
       const match = !q || txt.indexOf(q) !== -1;
       el.style.display = match ? "" : "none";

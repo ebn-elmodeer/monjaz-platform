@@ -123,7 +123,7 @@
     var price = money(pick(a.price, a.agreedPrice, a.finalPrice, a.amount, req.agreedPrice, req.price));
     var reqNo = Mnjz.shortId(pick(a.requestId, a.request, req.orderNumber, oid(req)));
 
-    return '<div class="monjaz-card mb-2">' +
+    return '<div class="monjaz-card ds-card mb-2">' +
       '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">' +
       '<div><div class="small text-muted">رقم الطلب</div><b dir="ltr">' + esc(reqNo) + "</b></div>" +
       '<span class="badge ' + st.cls + '">' + st.label + "</span></div>" +
@@ -149,7 +149,7 @@
     ApiService.getMyAgreements().then(function (r) {
       var arr = (r.data && r.data.agreements) || [];
       if (!arr.length) {
-        list.innerHTML = '<div class="monjaz-card text-center"><i class="fa-solid fa-file-signature text-primary fs-3"></i>' +
+        list.innerHTML = '<div class="monjaz-card ds-card text-center"><i class="fa-solid fa-file-signature text-primary fs-3"></i>' +
           '<p class="text-muted small mt-2 mb-0">لسه مفيش اتفاقيات. افتح الطلب بعد قبول الفني وأنشئ الاتفاقية من صفحة المتابعة 📝</p></div>';
         return;
       }

@@ -325,7 +325,7 @@
       const reasons = { price: "خلاف على السعر", work_quality: "جودة الشغل", no_show: "الفني ما حضرش", behavior: "تصرف غير لائق", payment: "خلاف على الدفع", other: "سبب آخر" };
       const opts = Object.keys(reasons).map(k => '<option value="' + k + '">' + reasons[k] + "</option>").join("");
       const box = document.getElementById("disputeBox");
-      box.innerHTML = '<div class="monjaz-card mt-3 border-warning"><h6 class="fw-bold"><i class="fa-solid fa-triangle-exclamation text-warning"></i> بلّغ عن مشكلة في الطلب</h6>' +
+      box.innerHTML = '<div class="monjaz-card ds-card mt-3 border-warning"><h6 class="fw-bold"><i class="fa-solid fa-triangle-exclamation text-warning"></i> بلّغ عن مشكلة في الطلب</h6>' +
         '<select id="dispReason" class="form-select form-select-sm mb-2">' + opts + "</select>" +
         '<textarea id="dispDetails" class="form-control form-control-sm mb-2" rows="3" placeholder="اكتب تفاصيل المشكلة (10 أحرف على الأقل)"></textarea>' +
         '<button class="btn btn-sm btn-warning" id="dispSend">إرسال البلاغ</button> <button class="btn btn-sm btn-outline-secondary" id="dispCancel">تراجع</button></div>';

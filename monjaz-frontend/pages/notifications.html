@@ -31,7 +31,7 @@
     try {
       const arr = (await ApiService.getNotifications({ limit: 30 })).data.notifications || [];
       list.innerHTML = arr.length ? arr.map(function (n) {
-        return '<div class="monjaz-card mb-2" ' + (n.isRead ? "" : 'style="border-right:4px solid var(--primary)"') + '><b>' + esc(n.title) + '</b><div class="small">' + esc(n.message) + '</div><div class="small text-muted">' + esc(new Date(n.createdAt).toLocaleString("ar-EG")) + "</div>" +
+        return '<div class="monjaz-card ds-card mb-2" ' + (n.isRead ? "" : 'style="border-right:4px solid var(--primary)"') + '><b>' + esc(n.title) + '</b><div class="small">' + esc(n.message) + '</div><div class="small text-muted">' + esc(new Date(n.createdAt).toLocaleString("ar-EG")) + "</div>" +
           (n.relatedRequestId ? '<a class="btn btn-sm btn-outline-primary mt-1" href="customer/tracking?id=' + encodeURIComponent(n.relatedRequestId._id || n.relatedRequestId) + '">فتح الطلب المرتبط ←</a>' : "") +
           (!n.isRead ? '<button class="btn btn-sm btn-link mt-1" onclick="read1(\'' + esc(n._id) + "')\">تعيين كمقروء</button>" : "") + "</div>";
       }).join("") : '<div class="alert alert-light border text-center">لا توجد تنبيهات.</div>';

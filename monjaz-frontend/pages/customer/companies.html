@@ -135,7 +135,7 @@
         }).join(" ");
         var areas = (c.serviceAreas || []).map(esc).join("، ");
         var leadData = esc(JSON.stringify({ id: cid, name: c.name, serviceIds: c.serviceIds || [] }));
-        return '<div class="col-md-6"><div class="monjaz-card hoverable h-100 d-flex flex-column justify-content-between">' +
+        return '<div class="col-md-6"><div class="monjaz-card ds-card hoverable h-100 d-flex flex-column justify-content-between">' +
           '<div><div class="d-flex gap-2 align-items-center mb-2">' + avatarHtml(c.name, c.logo) +
           '<div class="flex-grow-1"><h5 class="fw-bold m-0"><a href="' + esc(detailsUrl) + '" class="text-decoration-none link-dark">' + esc(c.name) + "</a></h5>" +
           '<div class="small text-muted">' + (c.isVerified ? '<span class="verified-pill"><i class="fa-solid fa-shield-halved"></i> موثّقة</span>' : "") +
