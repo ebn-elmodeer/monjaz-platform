@@ -38,9 +38,9 @@
 <div class="mb-3 d-none" id="eliteWrap"><label class="role-card small d-flex gap-2 align-items-center" style="border-color:#f59e0b"><input type="checkbox" id="fElite"> <span data-i18n="pv_elite">⭐ نخبة الفنيين (تقييم 4.5+ وخبرة 5+ سنوات)</span></label></div>
 <button id="apply" class="btn btn-primary w-100 btn-sm ds-btn" data-i18n="pv_apply">تطبيق التصفية</button>
 </div>
-<div class="emergency-strip p-3 mt-3 d-flex justify-content-between align-items-center">
-<div class="small fw-bold" data-i18n="pv_urgent">بحاجة لفني عاجل؟</div>
-<a href="#" onclick="document.getElementById('apply').click();return false;" class="btn btn-light btn-sm fw-bold" data-i18n="pv_refresh">تحديث النتائج</a>
+<div class="emergency-strip p-3 mt-3 d-none" id="urgentStrip">
+<div class="small fw-bold mb-2"><i class="fa-solid fa-bolt"></i> <span data-i18n="pv_urgent">طلب عاجل</span> — طلبك هيظهر بعلامة ⚡ لكل الفنيين فورًا</div>
+<a href="#" onclick="document.getElementById('apply').click();return false;" class="btn btn-light btn-sm fw-bold" id="urgentRefresh">تحديث النتائج</a>
 </div></div>
 <div class="col-md-9">
 <div id="loader"><div class="row g-3"><div class="col-md-6"><div class="skeleton skeleton-card d-flex gap-2 align-items-center"><div class="skeleton skeleton-avatar"></div><div class="flex-grow-1"><div class="skeleton skeleton-line" style="width:70%"></div><div class="skeleton skeleton-line" style="width:45%"></div></div></div></div><div class="col-md-6"><div class="skeleton skeleton-card d-flex gap-2 align-items-center"><div class="skeleton skeleton-avatar"></div><div class="flex-grow-1"><div class="skeleton skeleton-line" style="width:70%"></div><div class="skeleton skeleton-line" style="width:45%"></div></div></div></div><div class="col-md-6"><div class="skeleton skeleton-card d-flex gap-2 align-items-center"><div class="skeleton skeleton-avatar"></div><div class="flex-grow-1"><div class="skeleton skeleton-line" style="width:70%"></div><div class="skeleton skeleton-line" style="width:45%"></div></div></div></div><div class="col-md-6"><div class="skeleton skeleton-card d-flex gap-2 align-items-center"><div class="skeleton skeleton-avatar"></div><div class="flex-grow-1"><div class="skeleton skeleton-line" style="width:70%"></div><div class="skeleton skeleton-line" style="width:45%"></div></div></div></div></div></div>
@@ -76,6 +76,8 @@
 <script>
 (function(){
   var params = new URLSearchParams(location.search);
+  var isUrgent = params.get("urgent") === "1";
+  if (isUrgent) { var us = document.getElementById("urgentStrip"); if (us) us.classList.remove("d-none"); }
   var mode = "individuals", allServices = [], currentCompany = null, leadPhotos = [];
   document.getElementById("compareCount").innerText = CompareManager.getSelectedProviders().length;
 
@@ -313,7 +315,7 @@
         '<div class="small text-muted mb-1">' + ((p.services || []).map(function (s) { return esc(typeof s === "object" ? Mnjz.svcName(s) : s); })).join(" • ") + "</div>" +
         '<div class="small text-muted mb-3"><i class="fa-solid fa-location-dot"></i> ' + (p.serviceAreas || []).map(esc).join("، ") +
         (p.availability === "available" ? ' • <span class="avail-dot"></span> ' + t("pv_avail_now") : "") + "</div></div>" +
-        '<div class="d-flex gap-2"><a href="request-service?providerId=' + encodeURIComponent(pid) + '" class="btn btn-primary btn-sm flex-fill">' + t("pv_book") + "</a>" +
+        '<div class="d-flex gap-2"><a href="request-service?providerId=' + encodeURIComponent(pid) + (isUrgent ? "&urgent=1" : "") + '" class="btn btn-primary btn-sm flex-fill">' + (isUrgent ? "⚡ " : "") + t("pv_book") + "</a>" +
         '<a href="provider-details?id=' + encodeURIComponent(pid) + '" class="btn btn-outline-primary btn-sm">' + t("pv_profile") + "</a>" +
         '<button class="btn btn-outline-secondary btn-sm" data-cmp=\'' + esc(JSON.stringify(data)) + "'>" + t("pv_compare") + "</button></div></div></div>";
       }).join("");
