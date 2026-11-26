@@ -264,9 +264,12 @@
 }
 
 .ds-enter {
-  animation: ds-enter .7s cubic-bezier(.2, .8, .2, 1) both;
+  /* دخول سريع — النص يظهر فورًا تقريبًا même مع نت بطيء (المشهد المتقن لسه موجود بس أسرع) */
+  animation: ds-enter .45s cubic-bezier(.2, .8, .2, 1) both;
   animation-delay: var(--ds-delay, 0s);
 }
+/* أي عنصر عليه ds-enter وليه data-i18n — النص بيتبدل بعد التحميل، نضمن ظهوره فورًا */
+[data-i18n].ds-enter { animation-duration: .35s; }
 
 /* ------------------------------------------------------------
    Dark theme — deep teal surfaces, light text; copper unchanged.
