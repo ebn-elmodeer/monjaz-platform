@@ -16,6 +16,9 @@ router.post('/', requireRole('customer'), meetingController.proposeMeeting);
 // ميتنجات المستخدم (عميل أو فني)
 router.get('/my', meetingController.getMyMeetings);
 
+// تفاصيل ميتنج واحد — التحقق من كون المستخدم طرفًا فيه داخل الخدمة
+router.get('/:id', meetingController.getMeeting);
+
 // الفني يرد على الميتنج (قبول/رفض)
 router.patch('/:id/respond', requireRole('provider'), meetingController.respondMeeting);
 

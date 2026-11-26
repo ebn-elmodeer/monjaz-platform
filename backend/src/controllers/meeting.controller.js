@@ -71,6 +71,15 @@ const getMyMeetings = async (req, res) => {
   }
 };
 
+const getMeeting = async (req, res) => {
+  try {
+    const meeting = await meetingService.getMeetingById(req.params.id, req.user.userId);
+    res.json({ success: true, data: { meeting } });
+  } catch (error) {
+    handleError(res, error, 'Get meeting error:');
+  }
+};
+
 const respondMeeting = async (req, res) => {
   try {
     const accept = req.body.accept === true || req.body.accept === 'true';
@@ -110,6 +119,7 @@ module.exports = {
   proposeMeeting,
   proposeByProvider,
   getMyMeetings,
+  getMeeting,
   respondMeeting,
   completeMeeting,
   cancelMeeting

@@ -784,6 +784,10 @@
     getMyMeetings() {
       return fetch(base() + "/meetings/my", { headers: authHeaders(false) }).then(parse);
     },
+    // تفاصيل ميتنج واحد (لأطراف الميتنج فقط) — GET /meetings/:id
+    getMeeting(id) {
+      return fetch(base() + "/meetings/" + encodeURIComponent(id), { headers: authHeaders(false) }).then(parse);
+    },
     // اقتراح ميتنج جديد: {providerId, requestId?, serviceId?, date, timeFrom, timeTo, notes?, meetUrl?}
     createMeeting(data) {
       return fetch(base() + "/meetings", {

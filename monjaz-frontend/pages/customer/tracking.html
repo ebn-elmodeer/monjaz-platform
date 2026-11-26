@@ -25,6 +25,7 @@
 <div><b id="reqNo">—</b> <span class="verified-pill"><span class="avail-dot"></span> <span data-i18n="tr_active">خدمة نشطة الآن</span></span><div class="small text-muted" data-i18n="tr_live">تحديث مباشر لحالة الفني</div></div>
 <div id="statusLine"></div><button id="printBtn" type="button" class="btn btn-sm btn-outline-secondary no-print d-none">🖨️ طباعة الإيصال</button></div></div>
 <div id="remoteBox"></div>
+<div id="meetLinkBox"></div>
 <div id="inspectionDecisionBox"></div>
 <div class="monjaz-card mb-3 ds-card"><h6 class="fw-bold mb-3" data-i18n="tr_steps">مراحل تنفيذ الطلب</h6><div id="timeline" class="stepper"></div><div id="rejectBox"></div>
 <div class="d-flex gap-2 mt-3 flex-wrap"><button id="cancelBtn" class="btn btn-outline-danger btn-sm d-none" data-i18n="tr_cancel">إلغاء الطلب</button>
@@ -101,6 +102,33 @@
     if (!u) return "";
     try { var p = new URL(String(u)); return /^https?:$/.test(p.protocol) ? p.href : ""; } catch (e) { return ""; }
   }
+  // رابط الميتنج المحفوظ في الباك أند — يظهر للطرفين من وقت الإنشاء (مقترح/مؤكد)
+  function renderMeetLink(x) {
+    var box = document.getElementById("meetLinkBox");
+    if (!box) return;
+    var rid = String(x._id || x.id || "");
+    ApiService.getMyMeetings().then(function (r) {
+      var arr = (r.data && r.data.meetings) || [];
+      var found = arr.find(function (m) {
+        var linked = m.requestId && (m.requestId._id || m.requestId.id || m.requestId);
+        var st = String(m.status || "").toLowerCase();
+        return linked && String(linked) === rid && (st === "proposed" || st === "accepted");
+      });
+      var url = found && safeRemoteMeetUrl(found.meetUrl);
+      box.innerHTML = url
+        ? '<div class="monjaz-card mb-3 ds-card"><a class="btn btn-sm btn-success" href="' + esc(url) + '" target="_blank" rel="noopener"><i class="fa-solid fa-video"></i> 🎥 رابط الميتنج</a></div>'
+        : "";
+      if (url) {
+        var remoteAnchor = document.querySelector("#remoteBox a");
+        if (remoteAnchor) {
+          remoteAnchor.href = url;
+          remoteAnchor.target = "_blank";
+          remoteAnchor.rel = "noopener";
+          remoteAnchor.innerHTML = '<i class="fa-solid fa-video"></i> 🎥 رابط الميتنج';
+        }
+      }
+    }).catch(function () {});
+  }
   // إعدادات الاستشارة من ملف الفني — القيم الافتراضية 60 دقيقة / 50 ج.م
   function setMeetInfo(price, duration) {
     var pr = Number(price), du = Number(duration);
@@ -170,6 +198,7 @@
     document.getElementById("waSupport").href = CONFIG.waLink(t("tr_wa_q") + Mnjz.shortId(x));
     document.getElementById("statusLine").innerHTML = statusBadge(x.status);
     renderInspectionDecision(x);
+    renderMeetLink(x);
     // كشف بالفيديو (الافتراضي): بطاقة تنبيه بارزة + زر فتح الميتنج + تحويل لكشف ميداني للعميل فقط
     if (x.inspectionType === "remote") {
       var linkedUrl = "";
@@ -497,7 +526,11 @@
           "<div class='input-group mt-2 mb-2'><input id='inspIn' type='file' class='form-control' accept='image/*'><button class='btn btn-primary btn-sm' id='inspBtn'>" + t("tr_insp_btn") + "</button></div>";
       }
     }
-    if (x.priceStatus === "none") {
+    // الترتيب الصحيح: الكشف → قرار العميل بالاستمرار → عرض/قبول السعر
+    const priceReady = !!(x.inspectionDoneAt && x.customerContinue === "yes");
+    if (!priceReady) {
+      h += "<div class='alert alert-light border small mt-2 mb-0'>لازم الكشف يتعمل والعميل يوافق على الاستمرار قبل عرض السعر</div>";
+    } else if (x.priceStatus === "none") {
       h += "<div class='small text-muted'>" + t("tr_price_none") + "</div>";
     } else if (x.priceStatus === "offered" && x.lastOfferBy === "customer") {
       h += "<div class='alert alert-info small mt-2 mb-2'>" + t("tr_your_offer") + " <b>" + esc(x.agreedPrice) + " " + EG + "</b> " + t("tr_waiting") + (x.priceChangeReason ? "<br>" + t("tr_your_note") + esc(x.priceChangeReason) : "") + "</div>";

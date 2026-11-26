@@ -17,8 +17,9 @@
 <nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="dashboard.html">الطلبات</a></li><li class="breadcrumb-item active" id="no">تفاصيل الطلب</li></ol></nav>
 <div id="loader" class="text-center py-5"><div class="monjaz-card skeleton-card ds-card"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line" style="width:90%"></div><div class="skeleton skeleton-line" style="width:75%"></div><div class="skeleton skeleton-line mt-3" style="width:40%"></div></div></div>
 <div id="box" class="d-none"></div>
-<div id="payBox"></div>
+<div id="meetLinkBox" class="mt-3"></div>
 <div id="inspectionBox" class="mt-3"></div>
+<div id="payBox" class="mt-3"></div>
 <div id="stepWrap" class="monjaz-card mt-3 d-none ds-card"><h6 class="fw-bold mb-3">مسار التنفيذ الميداني</h6><div id="steps" class="stepper"></div></div>
 <div id="doneCard" class="monjaz-card mt-3 d-none text-center ds-card" style="border-top:4px solid var(--emerald)"></div>
 <div id="actions" class="d-flex flex-column gap-2 mt-3"></div>
@@ -48,7 +49,7 @@
 <div class="row g-2 mb-3"><div class="col-12 col-md-5"><label for="pmDate" class="form-label small fw-bold">التاريخ <span class="text-danger">*</span></label><input id="pmDate" type="date" class="form-control" required></div><div class="col-6 col-md-3"><label for="pmFrom" class="form-label small fw-bold">من</label><input id="pmFrom" type="time" class="form-control" value="10:00" required></div><div class="col-6 col-md-3"><label for="pmTo" class="form-label small fw-bold">إلى</label><input id="pmTo" type="time" class="form-control" value="11:00" required></div></div>
 <div class="mb-3"><label for="pmDuration" class="form-label small fw-bold">المدة</label><select id="pmDuration" class="form-select"><option value="30">30 دقيقة</option><option value="60" selected>60 دقيقة</option><option value="90">90 دقيقة</option></select></div>
 <div class="mb-3"><label for="pmNotes" class="form-label small fw-bold">ملاحظات (اختياري)</label><textarea id="pmNotes" class="form-control" rows="3" maxlength="500" placeholder="موضوع الميتنج..."></textarea></div>
-<div class="alert alert-light border small py-2 mb-3"><i class="fa-solid fa-video text-primary"></i> رابط Google Meet بيتولّد تلقائيًا قبيل الموعد — مش محتاج تدخل رابط 🎥</div>
+<div class="alert alert-light border small py-2 mb-3"><i class="fa-solid fa-video text-primary"></i> رابط الميتنج بيتولّد فور الإنشاء ويظهر لك وللعميل في «اجتماعاتي» 🎥</div>
 <div id="pmErr" class="alert alert-danger py-2 small d-none"></div>
 <button type="submit" id="pmSubmit" class="btn btn-primary w-100">إنشاء الميتنج ✓</button>
 </form></div>
@@ -69,6 +70,11 @@
   let req_ = null;
   let providerMeetModal = null;
   function todayStr() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  // رابط الميتنج: http(s) فقط — منع أي javascript: أو data: قادم من السيرفر
+  function safeMeetUrl(u) {
+    if (!u) return "";
+    try { var p = new URL(String(u)); return /^https?:$/.test(p.protocol) ? p.href : ""; } catch (e) { return ""; }
+  }
   if (!id) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">معرف الطلب مفقود</div>'; return; }
   ApiService.getRequestById(id).then(function (r) {
     req_ = r.data;
@@ -94,6 +100,7 @@
     renderPayBox();
     renderInspection();
     renderRate();
+    renderMeetLink();
     // الاتصال بالعميل عند الطلب فقط: الرقم مش موجود في بيانات الطلب العامة، بنجلبه من نقطة محمية عند الضغط
     const callCustBtn = document.getElementById("callCustBtn");
     if (callCustBtn) {
@@ -123,6 +130,25 @@
     }
   }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; });
 
+  // رابط الميتنج المحفوظ — يظهر للفني فور الإنشاء (مقترح/مؤكد) بدل ما يستنى الموعد
+  function renderMeetLink() {
+    const box = document.getElementById("meetLinkBox");
+    if (!box || !req_) return;
+    ApiService.getMyMeetings().then(function (r) {
+      const arr = (r.data && r.data.meetings) || [];
+      const rid = String(req_._id || req_.id || "");
+      const found = arr.find(function (m) {
+        const linked = m.requestId && (m.requestId._id || m.requestId.id || m.requestId);
+        const st = String(m.status || "").toLowerCase();
+        return linked && String(linked) === rid && (st === "proposed" || st === "accepted");
+      });
+      const url = found && safeMeetUrl(found.meetUrl);
+      box.innerHTML = url
+        ? '<div class="monjaz-card ds-card"><a class="btn btn-sm btn-success" href="' + esc(url) + '" target="_blank" rel="noopener"><i class="fa-solid fa-video"></i> 🎥 رابط الميتنج</a></div>'
+        : "";
+    }).catch(function () { box.innerHTML = ""; });
+  }
+
   function renderFlow() {
     if (FLOW.indexOf(req_.status) < 0) return;
     const idx = FLOW.indexOf(req_.status);
@@ -148,7 +174,11 @@
       const ist = { unpaid: "العميل لسه مدفعش الكشف", awaiting_confirm: "إيصال كشف بانتظار تأكيد المنصة", held: "الكشف محجوز ✓ تقدر تقبل وانت مطمن", released: "الكشف اتحوّلك كاملًا ✓", refunded: "الكشف اترد للعميل" }[req_.inspectionPaymentStatus] || req_.inspectionPaymentStatus;
       h += "<div class='alert " + (req_.inspectionPaymentStatus === "held" || req_.inspectionPaymentStatus === "released" ? "alert-success" : "alert-warning") + " small mb-2'>🔍 الكشف " + esc(req_.inspectionFee) + " ج.م: <b>" + esc(ist) + "</b></div>";
     }
-    if (req_.priceStatus === "none" && req_.status === "ARRIVED") {
+    // الترتيب الصحيح: كشف → نتيجة → موافقة العميل → السعر. لحد ما يحصل ده السعر مقفول.
+    const priceReady = !!(req_.inspectionDoneAt && req_.customerContinue === "yes");
+    if (!priceReady) {
+      h += "<div class='alert alert-light border small mb-0'>لازم الكشف يتعمل والعميل يوافق على الاستمرار قبل عرض السعر</div>";
+    } else if (req_.priceStatus === "none" && req_.status === "ARRIVED") {
       h += (req_.arrivalStatus === "pending" ? "<div class='alert alert-info small mb-2'>⏳ اعرض السعر بعد تأكيد العميل لوصولك (أو التأكيد التلقائي).</div>" : "") +
         "<div class='small text-muted mb-2'>بعد المعاينة اعرض السعر النهائي. بدون عمولة في مرحلة الإطلاق — المبلغ كامل لك.</div>" +
         "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='مثال: 850'><button class='btn btn-primary' id='priceBtn'>إرسال العرض</button></div>";
@@ -179,7 +209,7 @@
       if (req_.status === "ARRIVED") h += "<div class='input-group'><input id='priceIn' type='number' min='1' class='form-control' placeholder='عرض جديد'><button class='btn btn-primary' id='priceBtn'>إرسال عرض جديد</button></div>" +
         "<input id='priceReason' class='form-control form-control-sm mt-2' placeholder='سبب تعديل السعر (يظهر للعميل)'>";
     } else {
-      h += "<div class='small text-muted'>السعر النهائي يتحدد بعد الوصول والمعاينة.</div>";
+      h += "<div class='small text-muted'>السعر النهائي يتحدد بعد الكشف وموافقة العميل.</div>";
     }
     h += "</div>";
     box.innerHTML = h;
@@ -372,7 +402,8 @@
         notes: document.getElementById("pmNotes").value.trim() || undefined,
         durationMinutes: Number(document.getElementById("pmDuration").value)
       });
-      toast("تم إنشاء الميتنج — هتظهر للعميل في «اجتماعاتي» ✓");
+      toast("تم إنشاء الميتنج — الرابط جاهز دلوقتي للطرفين ✓");
+      renderMeetLink();
       if (providerMeetModal) providerMeetModal.hide();
       document.getElementById("pmForm").reset();
       const cb = document.getElementById("createMeetBtn");

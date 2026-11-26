@@ -132,6 +132,14 @@ const notify = (userId, type, title, message, requestId) => {
   }).catch(() => {});
 };
 
+// إشعار الطرفين فور جاهزية رابط الميتنج (العميل + الفني)
+const notifyMeetLinkReady = (customerId, providerId, url, requestId) => {
+  if (!url) return;
+  const message = `رابط الميتنج جاهز 🎥: ${url}`;
+  notify(customerId, 'MEETING_LINK_READY', 'رابط الميتنج جاهز 🎥', message, requestId);
+  notify(providerId, 'MEETING_LINK_READY', 'رابط الميتنج جاهز 🎥', message, requestId);
+};
+
 // العميل يقترح ميتنجًا مع فني — الرابط والسعر والمدة يُحددون هنا وقت الاقتراح
 const proposeMeeting = async (customerId, data = {}) => {
   const providerId = data.providerId;
@@ -158,8 +166,24 @@ const proposeMeeting = async (customerId, data = {}) => {
   const notes = String(data.notes || '').trim();
   if (notes.length > 500) throw bad('الملاحظات لا يمكن أن تتجاوز 500 حرف');
 
-  // الرابط ما بيتولّدش دلوقتي — بيتولّد تلقائيًا قبيل موعد الاستشارة (ensureMeetUrl في getMyMeetings)
-  const meetUrl = '';
+  // الرابط يتولّد وقت الاقتراح عشان الطرفين يشوفوه فورًا — وensureMeetUrl يفضل fallback للسجلات القديمة
+  const customer = await User.findById(customerId).select('name').lean();
+  const customerName = (customer && customer.name) || 'العميل';
+  let generated;
+  try {
+    generated = await generateMeetUrl({
+      date,
+      timeFrom,
+      timeTo,
+      notes,
+      customerName,
+      providerName: provider.name || 'الفني'
+    });
+  } catch (_) {
+    generated = { url: generateJitsiUrl(), provider: 'jitsi' };
+  }
+  const meetUrl = generated.url;
+  const meetProvider = generated.provider || 'jitsi';
 
   // المدة: إن بعت العميل durationMinutes نعتمد الفترة المحجوزة فعليًا (timeFrom/timeTo)
   // ونرجع لرقمه لو كانت الفترة غير صالحة، وإلا نستخدم مدة الفني الافتراضية.
@@ -199,12 +223,11 @@ const proposeMeeting = async (customerId, data = {}) => {
     durationMinutes,
     price,
     meetUrl,
+    meetProvider,
     status: 'proposed',
     createdBy: customerId
   });
 
-  const customer = await User.findById(customerId).select('name').lean();
-  const customerName = (customer && customer.name) || 'العميل';
   notify(
     providerId,
     'MEETING_PROPOSED',
@@ -212,6 +235,7 @@ const proposeMeeting = async (customerId, data = {}) => {
     `اقترح ${customerName} ميتنجًا جديدًا يوم ${date} من ${timeFrom} إلى ${timeTo}${notes ? ` — ${notes}` : ''} — الاستشارة ${price} ج.م / ${durationMinutes} دقيقة`,
     requestId
   );
+  notifyMeetLinkReady(customerId, providerId, meetUrl, requestId);
 
   return meeting;
 };
@@ -247,8 +271,26 @@ const proposeMeetingByProvider = async (providerId, data = {}) => {
   const notes = String(data.notes || '').trim();
   if (notes.length > 500) throw bad('الملاحظات لا يمكن أن تتجاوز 500 حرف');
 
-  // الرابط ما بيتولّدش دلوقتي — بيتولّد تلقائيًا قبيل موعد الاستشارة
-  const meetUrl = '';
+  // الرابط يتولّد فور الإنشاء — الفني والعميل يشوفوه من غير ما يستنوا موعد الميتنج
+  const provider = await User.findById(providerId).select('name').lean();
+  const providerName = (provider && provider.name) || 'الفني';
+  const customer = await User.findById(customerId).select('name').lean();
+  const customerName = (customer && customer.name) || 'العميل';
+  let generated;
+  try {
+    generated = await generateMeetUrl({
+      date,
+      timeFrom,
+      timeTo,
+      notes,
+      customerName,
+      providerName
+    });
+  } catch (_) {
+    generated = { url: generateJitsiUrl(), provider: 'jitsi' };
+  }
+  const meetUrl = generated.url;
+  const meetProvider = generated.provider || 'jitsi';
 
   let durationMinutes;
   if (data.durationMinutes !== undefined && data.durationMinutes !== null && data.durationMinutes !== '') {
@@ -277,12 +319,11 @@ const proposeMeetingByProvider = async (providerId, data = {}) => {
     durationMinutes,
     price,
     meetUrl,
+    meetProvider,
     status: 'proposed',
     createdBy: providerId
   });
 
-  const provider = await User.findById(providerId).select('name').lean();
-  const providerName = (provider && provider.name) || 'الفني';
   const requestLabel = request.orderNumber || requestId.toString();
   notify(
     customerId,
@@ -291,6 +332,7 @@ const proposeMeetingByProvider = async (providerId, data = {}) => {
     `اقترح ${providerName} ميتنجًا معك يوم ${date} من ${timeFrom} إلى ${timeTo} لشرح المشكلة ومناقشتها${notes ? ` — ${notes}` : ''} — الطلب ${requestLabel} — الاستشارة ${price} ج.م / ${durationMinutes} دقيقة`,
     request._id
   );
+  notifyMeetLinkReady(customerId, providerId, meetUrl, request._id);
 
   // تدقيق fire-and-forget — فشل التدقيق لا يكسر إنشاء الميتنج
   try {
@@ -309,8 +351,8 @@ const proposeMeetingByProvider = async (providerId, data = {}) => {
   return meeting;
 };
 
-// الرابط يتولّد تلقائيًا لما موعد الاستشارة يقرب (قبل الموعد بـ 10 دقائق)
-// بنستخدمه عند كل قراءة للميتنجات — فمفيش cron مطلوب (يناسب الاستضافة المجانية)
+// fallback للسجلات القديمة اللي اتنشأت قبل توليد الرابط وقت الإنشاء:
+// الرابط يتولّد لما الموعد يقرب (قبل الموعد بـ 10 دقائق) عند قراءة الميتنجات — بدون cron
 const ensureMeetUrl = async (meeting) => {
   if (!meeting || meeting.status !== 'accepted' || meeting.meetUrl) return meeting;
   try {
@@ -325,19 +367,15 @@ const ensureMeetUrl = async (meeting) => {
         customerName: meeting.customerId && meeting.customerId.name,
         providerName: meeting.providerId && meeting.providerId.name
       });
-      const providerLabel = provider === 'google' ? 'Google Meet' : 'رابط ميتنج';
       meeting.meetUrl = url;
       meeting.meetProvider = provider;
       await Meeting.updateOne(
         { _id: meeting._id },
         { $set: { meetUrl: url, meetProvider: provider } }
       );
-      notify(meeting.customerId, 'MEETING_LINK_READY', `${providerLabel} جاهز 🎥`,
-        `رابط ${providerLabel} مع ${meeting.providerId && meeting.providerId.name || 'الفني'} جاهز: ${url}`,
-        meeting.requestId);
-      notify(meeting.providerId, 'MEETING_LINK_READY', `${providerLabel} جاهز 🎥`,
-        `رابط ${providerLabel} مع ${meeting.customerId && meeting.customerId.name || 'العميل'} جاهز: ${url}`,
-        meeting.requestId);
+      const customerId = meeting.customerId && (meeting.customerId._id || meeting.customerId);
+      const providerId = meeting.providerId && (meeting.providerId._id || meeting.providerId);
+      notifyMeetLinkReady(customerId, providerId, url, meeting.requestId);
     }
   } catch (_) {}
   return meeting;
@@ -356,10 +394,25 @@ const getMyMeetings = async (userId) => {
 
 // تأكيد أن المستخدم طرف في الميتنج
 const assertParty = (meeting, userId, message) => {
-  const isCustomer = meeting.customerId && meeting.customerId.toString() === String(userId);
-  const isProvider = meeting.providerId && meeting.providerId.toString() === String(userId);
+  const customerId = meeting.customerId && (meeting.customerId._id || meeting.customerId);
+  const providerId = meeting.providerId && (meeting.providerId._id || meeting.providerId);
+  const isCustomer = customerId && customerId.toString() === String(userId);
+  const isProvider = providerId && providerId.toString() === String(userId);
   if (!isCustomer && !isProvider) throw forbidden(message || 'ليس لديك صلاحية لتنفيذ هذا الإجراء');
   return { isCustomer, isProvider };
+};
+
+// تفاصيل ميتنج واحد — متاحة لأطراف الميتنج فقط
+const getMeetingById = async (meetingId, userId) => {
+  if (!validId(meetingId)) throw notFound();
+  const meeting = await Meeting.findById(meetingId)
+    .populate('providerId', 'name profileImage phone')
+    .populate('customerId', 'name profileImage phone')
+    .populate('serviceId', 'name icon')
+    .lean();
+  if (!meeting) throw notFound();
+  assertParty(meeting, userId);
+  return ensureMeetUrl(meeting);
 };
 
 // الفني يرد على الميتنج: قبول (بالرابط المولّد وقت الاقتراح أو رابط بديل صالح) أو رفض
@@ -393,7 +446,7 @@ const respondMeeting = async (meetingId, providerId, data = {}) => {
       meeting.customerId,
       'MEETING_ACCEPTED',
       'تم قبول الميتنج',
-      `قبل مقدم الخدمة الميتنج يوم ${meeting.date} من ${meeting.timeFrom} إلى ${meeting.timeTo} — سيتم إرسال رابط الميتنج تلقائيًا قبيل الموعد بـ 10 دقائق`,
+      `قبل مقدم الخدمة الميتنج يوم ${meeting.date} من ${meeting.timeFrom} إلى ${meeting.timeTo}${meeting.meetUrl ? ` — رابط الميتنج جاهز 🎥: ${meeting.meetUrl}` : ''}`,
       requestId
     );
   } else {
@@ -439,6 +492,7 @@ module.exports = {
   proposeMeeting,
   proposeMeetingByProvider,
   getMyMeetings,
+  getMeetingById,
   respondMeeting,
   completeMeeting,
   cancelMeeting,

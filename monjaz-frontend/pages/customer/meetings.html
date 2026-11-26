@@ -116,8 +116,10 @@
         : "") +
       '<div class="d-flex gap-2 flex-wrap mt-3">';
 
-    if (st === "accepted" && meet) {
-      h += '<a class="btn btn-sm btn-success" href="' + esc(meet) + '" target="_blank" rel="noopener"><i class="fa-solid fa-video"></i> انضم للميتنج 🎥</a>';
+    // الرابط متولّد من وقت الإنشاء — يظهر للعميل والفني في حالة مقترح أو مؤكد
+    if ((st === "proposed" || st === "accepted") && meet) {
+      var meetLabel = st === "proposed" ? "🎥 رابط الميتنج" : "انضم للميتنج 🎥";
+      h += '<a class="btn btn-sm btn-success" href="' + esc(meet) + '" target="_blank" rel="noopener"><i class="fa-solid fa-video"></i> ' + meetLabel + "</a>";
     }
     if (isProvider && st === "proposed") {
       h += '<div class="input-group input-group-sm" style="max-width:340px">' +
