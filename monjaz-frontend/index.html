@@ -88,41 +88,47 @@
 </div></div></div></nav>
 
 <div class="container py-4">
-<!-- Hero (_1) -->
-<div class="hero p-4 p-md-5 mb-3">
-<div class="hero-orb hero-orb-1"></div>
-<div class="hero-orb hero-orb-2"></div>
-<div class="row align-items-center g-4">
-<div class="col-md-7">
-<h1 class="fw-bold display-6 mb-2" data-i18n="ld_hero">خدماتك المنزلية… أسهل، أسرع، وأكثر أمانًا</h1>
-<p class="mb-3 opacity-75" data-i18n="ld_hero_sub">سباكة • كهرباء • تكييف • نجارة — فنيون موثّقون بالبطاقة والسيلفي، دفع بحجز المبلغ عبر محفظة المنصة حتى اكتمال الخدمة.</p>
-<form id="heroSearch" class="hero-search row g-2 align-items-center">
-<div class="col-md-4"><select id="heroService" class="form-select"><option value="" data-i18n="ld_svc_ph">اختر الخدمة...</option></select></div>
-<div class="col-md-5"><input id="heroQ" class="form-control" data-i18n-ph="ld_q_ph" placeholder="ابحث باسم الفني أو المنطقة..."></div>
-<div class="col-md-3"><button class="btn btn-primary w-100" type="submit"><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="ld_search_btn">ابحث عن فني</span></button></div>
+<!-- Hero -->
+<section class="hero mb-4">
+<div class="hero-inner">
+<div class="hero-heading">
+<span class="hero-rule" aria-hidden="true"></span>
+<div>
+<h1 class="hero-title" data-i18n="ld_hero">خدماتك المنزلية… أسهل، أسرع، وأكثر أمانًا</h1>
+<p class="hero-sub" data-i18n="ld_hero_sub">سباكة • كهرباء • تكييف • نجارة — فنيون موثّقون بالبطاقة والسيلفي، دفع بحجز المبلغ عبر محفظة المنصة حتى اكتمال الخدمة.</p>
+</div>
+</div>
+<form id="heroSearch" class="hero-search">
+<div class="hero-search-fields">
+<select id="heroService" class="form-select"><option value="" data-i18n="ld_svc_ph">اختر الخدمة...</option></select>
+<input id="heroQ" class="form-control" data-i18n-ph="ld_q_ph" placeholder="ابحث باسم الفني أو المنطقة...">
+</div>
+<button class="btn btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="ld_search_btn">ابحث عن فني</span></button>
 </form>
-<div class="d-flex gap-3 mt-3 small fw-bold">
-<span><span id="statProviders" class="stat-num text-white">0</span> <span data-i18n="ld_techs">فني معتمد</span></span>
-<span><span id="statServices" class="stat-num text-white">0</span> <span data-i18n="ld_svcs">خدمة متاحة</span></span>
-<span><span id="statRating" class="stat-num text-white">-</span> <span data-i18n="ld_rate">متوسط التقييم</span></span>
-</div></div>
-<div class="col-md-5 d-none d-md-block"><div class="d-flex flex-column gap-2">
-<div class="float-badge align-self-start"><span class="avail-dot me-1"></span> <span data-i18n="ld_avail">توثيق بالبطاقة والسيلفي وصور الشغل</span></div>
-<div class="float-badge align-self-end"><i class="fa-solid fa-scale-balanced text-success"></i> <span data-i18n="ld_checked">قارن حتى 3 فنيين قبل ما تختار</span></div>
-<div class="float-badge align-self-start"><i class="fa-solid fa-star text-warning"></i> <span data-i18n="ld_gold">تقييمات من شغل حقيقي فقط</span></div>
-</div></div></div></div>
-<!-- App download CTA -->
-<div class="monjaz-card provider-cta mb-4 text-center py-4">
-<h4 class="fw-bold mb-2">📱 حمل تطبيق مُنجَز</h4>
-<div class="d-flex flex-wrap gap-2 justify-content-center">
-<a href="/downloads/Monjaz.apk" download class="btn btn-light fw-bold px-4"><i class="fa-solid fa-download"></i> حمل التطبيق الآن</a>
-<button id="installAppBtn" class="btn btn-outline-light fw-bold px-4 d-none" type="button">تثبيت التطبيق 📲</button>
+<div class="hero-trust">
+<span data-i18n="ld_avail">توثيق بالبطاقة والسيلفي وصور الشغل</span>
+<span data-i18n="ld_checked">قارن حتى 3 فنيين قبل ما تختار</span>
+<span data-i18n="ld_gold">تقييمات من شغل حقيقي فقط</span>
+</div>
+<div class="hero-stats">
+<span><b id="statProviders">0</b> <span data-i18n="ld_techs">فني معتمد</span></span>
+<span><b id="statServices">0</b> <span data-i18n="ld_svcs">خدمة متاحة</span></span>
+<span><b id="statRating">-</b> <span data-i18n="ld_rate">متوسط التقييم</span></span>
+</div>
+</div>
+</section>
+<!-- App download -->
+<div class="monjaz-band mb-4">
+<div><p class="band-title mb-0">حمل تطبيق مُنجَز</p></div>
+<div class="band-actions">
+<a href="/downloads/Monjaz.apk" download class="btn btn-primary"><i class="fa-solid fa-download"></i> حمل التطبيق الآن</a>
+<button id="installAppBtn" class="btn btn-outline-primary d-none" type="button">تثبيت التطبيق</button>
 </div>
 </div>
 
-<div class="emergency-strip p-3 mb-4 d-flex justify-content-between align-items-center">
+<div class="emergency-strip p-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
 <div><i class="fa-solid fa-bolt"></i> <b data-i18n="ld_emg">عطل طارئ؟</b> <span data-i18n="ld_emg_txt">تسريب أو ماس كهربائي — اطلب فنيًا فوريًا الآن</span></div>
-<a href="pages/customer/providers.html" class="btn btn-light btn-sm fw-bold" data-i18n="ld_emg_btn">طلب فوري ←</a>
+<a href="pages/customer/providers.html" class="btn btn-light btn-sm" data-i18n="ld_emg_btn">طلب فوري ←</a>
 </div>
 
 <!-- Services -->
@@ -139,28 +145,30 @@
 
 <!-- How it works -->
 <h4 class="section-title" data-i18n="ld_how">كيف تعمل منصة مُنجَز؟</h4>
-<div class="row g-3 mb-5">
-<div class="col-md-3"><div class="monjaz-card text-center h-100"><div class="step-token">1</div><b data-i18n="ld_s1">اختر الخدمة</b><p class="small text-muted mb-0" data-i18n="ld_s1d">ابحث وقارن حتى 3 فنيين موثّقين</p></div></div>
-<div class="col-md-3"><div class="monjaz-card text-center h-100"><div class="step-token">2</div><b data-i18n="ld_s2">أرسل الطلب</b><p class="small text-muted mb-0" data-i18n="ld_s2d">وصف + صور + عنوان + موعد</p></div></div>
-<div class="col-md-3"><div class="monjaz-card text-center h-100"><div class="step-token">3</div><b data-i18n="ld_s3">تابع التنفيذ</b><p class="small text-muted mb-0" data-i18n="ld_s3d">تتبع حي ومحادثة مع الفني</p></div></div>
-<div class="col-md-3"><div class="monjaz-card text-center h-100"><div class="step-token">4</div><b data-i18n="ld_s4">ادفع بالمحفظة</b><p class="small text-muted mb-0" data-i18n="ld_s4d">تحويل بضمان المنصة بعد الاتفاق</p></div></div>
+<div class="sequence mb-5">
+<div class="sequence-cell"><span class="sequence-no">1</span><b data-i18n="ld_s1">اختر الخدمة</b><p class="small text-muted mb-0" data-i18n="ld_s1d">ابحث وقارن حتى 3 فنيين موثّقين</p></div>
+<div class="sequence-cell"><span class="sequence-no">2</span><b data-i18n="ld_s2">أرسل الطلب</b><p class="small text-muted mb-0" data-i18n="ld_s2d">وصف + صور + عنوان + موعد</p></div>
+<div class="sequence-cell"><span class="sequence-no">3</span><b data-i18n="ld_s3">تابع التنفيذ</b><p class="small text-muted mb-0" data-i18n="ld_s3d">تتبع حي ومحادثة مع الفني</p></div>
+<div class="sequence-cell"><span class="sequence-no">4</span><b data-i18n="ld_s4">ادفع بالمحفظة</b><p class="small text-muted mb-0" data-i18n="ld_s4d">تحويل بضمان المنصة بعد الاتفاق</p></div>
 </div>
 
 <!-- Trust -->
 <h4 class="section-title" data-i18n="ld_why">لماذا يثق فينا الآلاف؟</h4>
-<div class="row g-3 mb-4">
-<div class="col-md-4"><div class="monjaz-card h-100 text-center"><span class="why-icon"><i class="fa-solid fa-id-card-clip"></i></span><b class="d-block mt-2" data-i18n="ld_t1">فنيون موثّقون</b><p class="small text-muted mb-0" data-i18n="ld_t1d">فحص هوية ومراجعة إدارية قبل التفعيل</p></div></div>
-<div class="col-md-4"><div class="monjaz-card h-100 text-center"><span class="why-icon"><i class="fa-solid fa-money-bill-wave"></i></span><b class="d-block mt-2" data-i18n="ld_t2">أسعار شفافة</b><p class="small text-muted mb-0" data-i18n="ld_t2d">رسوم المعاينة معلنة والدفع بحجز المبلغ عبر المحفظة</p></div></div>
-<div class="col-md-4"><div class="monjaz-card h-100 text-center"><span class="why-icon"><i class="fa-solid fa-bolt"></i></span><b class="d-block mt-2" data-i18n="ld_t3">استجابة سريعة</b><p class="small text-muted mb-0" data-i18n="ld_t3d">متوسط الوصول خلال 30 دقيقة داخل التغطية</p></div></div>
-<div class="col-md-4"><div class="monjaz-card h-100 text-center"><span class="why-icon"><i class="fa-solid fa-comments"></i></span><b class="d-block mt-2" data-i18n="ld_t4">تواصل مباشر</b><p class="small text-muted mb-0" data-i18n="ld_t4d">محادثة فورية واتصال مع الفني لكل طلب</p></div></div>
-<div class="col-md-4"><div class="monjaz-card h-100 text-center"><span class="why-icon"><i class="fa-solid fa-star"></i></span><b class="d-block mt-2" data-i18n="ld_t5">تقييمات حقيقية</b><p class="small text-muted mb-0" data-i18n="ld_t5d">تقييمات من عملاء نفذوا الخدمة فعلًا</p></div></div>
+<div class="trust-list mb-4">
+<div class="trust-row"><span class="trust-mark"><i class="fa-solid fa-id-card-clip"></i></span><div><b data-i18n="ld_t1">فنيون موثّقون</b><p class="small text-muted mb-0" data-i18n="ld_t1d">فحص هوية ومراجعة إدارية قبل التفعيل</p></div></div>
+<div class="trust-row"><span class="trust-mark"><i class="fa-solid fa-money-bill-wave"></i></span><div><b data-i18n="ld_t2">أسعار شفافة</b><p class="small text-muted mb-0" data-i18n="ld_t2d">رسوم المعاينة معلنة والدفع بحجز المبلغ عبر المحفظة</p></div></div>
+<div class="trust-row"><span class="trust-mark"><i class="fa-solid fa-bolt"></i></span><div><b data-i18n="ld_t3">استجابة سريعة</b><p class="small text-muted mb-0" data-i18n="ld_t3d">متوسط الوصول خلال 30 دقيقة داخل التغطية</p></div></div>
+<div class="trust-row"><span class="trust-mark"><i class="fa-solid fa-comments"></i></span><div><b data-i18n="ld_t4">تواصل مباشر</b><p class="small text-muted mb-0" data-i18n="ld_t4d">محادثة فورية واتصال مع الفني لكل طلب</p></div></div>
+<div class="trust-row"><span class="trust-mark"><i class="fa-solid fa-star"></i></span><div><b data-i18n="ld_t5">تقييمات حقيقية</b><p class="small text-muted mb-0" data-i18n="ld_t5d">تقييمات من عملاء نفذوا الخدمة فعلًا</p></div></div>
 </div>
 
 <!-- Provider CTA -->
-<div class="monjaz-card mb-4 text-center py-4 provider-cta">
-<h4 class="fw-bold" data-i18n="ld_join">هل أنت فني محترف؟ انضم لشبكة مُنجَز</h4>
-<p class="opacity-75" data-i18n="ld_join_d">+4500 طلب شهريًا • رضا 98% • مراجعة طلبك خلال 24 ساعة</p>
-<a href="pages/auth/register-provider.html" class="btn btn-light fw-bold px-4" data-i18n="ld_join_btn">سجل كمقدم خدمة ←</a>
+<div class="monjaz-band provider-cta mb-4">
+<div>
+<p class="band-title" data-i18n="ld_join">هل أنت فني محترف؟ انضم لشبكة مُنجَز</p>
+<p class="small text-muted mb-0" data-i18n="ld_join_d">+4500 طلب شهريًا • رضا 98% • مراجعة طلبك خلال 24 ساعة</p>
+</div>
+<a href="pages/auth/register-provider.html" class="btn btn-outline-primary" data-i18n="ld_join_btn">سجل كمقدم خدمة ←</a>
 </div>
 
 <!-- آراء الناس في المنصة -->
