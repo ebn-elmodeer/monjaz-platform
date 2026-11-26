@@ -6,18 +6,19 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="../../assets/css/style.css?v=45">
+<link rel="stylesheet" href="../../assets/css/design-system.css?v=45">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
 <nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
 <a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word" data-i18n="app_name">مُنجَز</span></a>
 <div class="d-flex gap-2">
-<a href="compare.html" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-code-compare"></i> <span data-i18n="pv_comparing">المقارنة</span> (<span id="compareCount">0</span>/3)</a>
+<a href="compare.html" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-code-compare"></i> <span data-i18n="pv_comparing">المقارنة</span> (<span id="compareCount" class="ds-mono-num">0</span>/3)</a>
 <a href="home.html" class="btn btn-outline-secondary btn-sm" data-i18n="nav_home">الرئيسية</a></div></div></nav>
 <div class="container py-4">
 <nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="home.html" data-i18n="nav_home">الرئيسية</a></li><li class="breadcrumb-item active" data-i18n="pv_crumb">نتائج البحث</li></ol></nav>
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-<div><h4 class="fw-bold m-0" id="resTitle" data-i18n="pv_h">الفنيون المعتمدون</h4><p class="text-muted small mb-0" id="resCount"></p></div>
+<div><h4 class="fw-bold m-0 ds-h2 ds-enter" id="resTitle" data-i18n="pv_h" style="--ds-delay:.05s">الفنيون المعتمدون</h4><p class="text-muted small mb-0 ds-lede ds-enter" id="resCount" style="--ds-delay:.12s"></p></div>
 <span class="verified-pill"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="pv_note">كل المعروضين موثّقون بالبطاقة</span></span></div>
 <div class="d-flex justify-content-center mb-4">
 <div class="btn-group shadow-sm" role="group" aria-label="نوع مقدم الخدمة">
@@ -25,7 +26,7 @@
 <button type="button" class="btn btn-outline-primary px-4 fw-bold" id="modeCompanies"><i class="fa-solid fa-building"></i> شركات</button>
 </div></div>
 <div class="row g-4">
-<div class="col-md-3"><div class="monjaz-card sticky-book">
+<div class="col-md-3"><div class="monjaz-card sticky-book ds-enter ds-card" style="--ds-delay:.2s">
 <h5 class="fw-bold border-bottom pb-2" data-i18n="pv_filter">تصفية النتائج</h5>
 <div class="mb-2"><label class="form-label small fw-bold" data-i18n="pv_svc">الخدمة</label><select id="fService" class="form-select"><option value="" data-i18n="pv_all">الكل</option></select></div>
 <div class="mb-2"><label class="form-label small fw-bold">المحافظة</label><select id="fGov" class="form-select"><option value="">كل المحافظات</option></select></div>
@@ -35,7 +36,7 @@
 <div class="mb-2"><label class="form-label small fw-bold" data-i18n="pv_search">بحث</label><input id="fSearch" class="form-control" data-i18n-ph="pv_search_ph" placeholder="اسم / منطقة"></div>
 <div class="mb-3"><label class="form-label small fw-bold" data-i18n="pv_sort">الترتيب</label><select id="fSort" class="form-select"><option value="rating" data-i18n="pv_top">الأعلى تقييمًا</option><option value="top">🏆 توب الفنيين</option><option value="fee_asc" data-i18n="pv_cheap">الأقل سعر كشف</option><option value="experience" data-i18n="pv_exp">الأكثر خبرة</option></select></div>
 <div class="mb-3 d-none" id="eliteWrap"><label class="role-card small d-flex gap-2 align-items-center" style="border-color:#f59e0b"><input type="checkbox" id="fElite"> <span data-i18n="pv_elite">⭐ نخبة الفنيين (تقييم 4.5+ وخبرة 5+ سنوات)</span></label></div>
-<button id="apply" class="btn btn-primary w-100 btn-sm" data-i18n="pv_apply">تطبيق التصفية</button>
+<button id="apply" class="btn btn-primary w-100 btn-sm ds-btn" data-i18n="pv_apply">تطبيق التصفية</button>
 </div>
 <div class="emergency-strip p-3 mt-3 d-flex justify-content-between align-items-center">
 <div class="small fw-bold" data-i18n="pv_urgent">بحاجة لفني عاجل؟</div>
@@ -63,7 +64,7 @@
 
 <div class="mb-3"><label for="leadPhotos" class="form-label small fw-bold">صور المشكلة (حتى 3)</label><input id="leadPhotos" type="file" accept="image/*" multiple class="form-control"><div class="form-text small">الصور بتتضغط تلقائيًا قبل الإرسال</div><div id="leadThumbs" class="mt-2 d-flex flex-wrap"></div></div>
 <div id="leadErr" class="alert alert-danger py-2 small d-none"></div>
-<button type="submit" id="leadSubmit" class="btn btn-primary w-100">إرسال الطلب ✓</button>
+<button type="submit" id="leadSubmit" class="btn btn-primary w-100 ds-btn">إرسال الطلب ✓</button>
 </form></div>
 <div id="leadDone" class="d-none"><div class="alert alert-success mb-2">تم إرسال طلب التواصل للإدارة — هتواصل معاك الشركة قريبًا</div><button type="button" class="btn btn-outline-primary w-100" data-bs-dismiss="modal">تمام</button></div>
 </div></div></div></div>

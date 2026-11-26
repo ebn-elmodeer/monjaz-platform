@@ -1,0 +1,337 @@
+/* ============================================================
+   مُنجَز — Design System
+   An ADDITIONAL layer on top of Bootstrap + style.css.
+   Bootstrap is never removed; every rule here is opt-in via .ds-*,
+   so nothing outside the design system is restyled by accident.
+
+   Palette: deep teal (trust), paper, one copper accent (urgent only).
+   Discipline: one hero moment, no gradients, no glow, no lift,
+   no pillowy radii, no all-caps eyebrows, no decorative arrows.
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Core tokens — self-contained --ds-* names so Bootstrap and the
+     legacy style.css variables are left completely untouched. */
+  --ds-ink: #0B3B36;      /* deep teal ink */
+  --ds-primary: #00685F;  /* primary teal */
+  --ds-accent: #C2551E;   /* single copper accent — URGENT ONLY */
+  --ds-paper: #F7F5F0;    /* page background */
+  --ds-surface: #FFFFFF;  /* cards / raised surfaces */
+  --ds-line: #D8E2DE;     /* quiet 1px borders */
+  --ds-muted: #5C6B66;    /* supporting copy */
+
+  /* Derived, strictly for internal rhythm. */
+  --ds-ink-soft: #173F3A;
+  --ds-primary-strong: #005047;
+  --ds-on-primary: #FFFFFF;
+  --ds-radius: 12px;
+  --ds-radius-btn: 10px;
+  --ds-gutter: 1.5rem;
+  --ds-gap: 1rem;
+  --ds-measure: 64ch;
+}
+
+/* ------------------------------------------------------------
+   Typography
+   One family, a small number of deliberate steps.
+   NOTE: .ds-eyebrow is intentionally NOT defined — no all-caps.
+   ------------------------------------------------------------ */
+.ds-display {
+  font-family: "IBM Plex Sans Arabic", sans-serif;
+  font-size: clamp(2.2rem, 5.2vw, 4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  /* style.css sets letter-spacing:0 !important globally; this is the
+     one place where the design system deliberately opts back in. */
+  letter-spacing: -0.02em !important;
+  margin: 0;
+  color: var(--ds-ink);
+}
+
+.ds-h2 {
+  font-family: "IBM Plex Sans Arabic", sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0;
+  color: var(--ds-ink);
+}
+
+.ds-lede {
+  max-width: var(--ds-measure);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--ds-muted);
+  margin: 0;
+}
+
+/* ------------------------------------------------------------
+   Layout
+   ------------------------------------------------------------ */
+.ds-section {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-block: 4rem;
+  padding-inline: var(--ds-gutter);
+}
+
+.ds-rule {
+  height: 1px;
+  border: 0;
+  background: var(--ds-line);
+  margin-block: 2rem;
+}
+
+.ds-divider {
+  width: 100%;
+  height: 1px;
+  border: 0;
+  background: var(--ds-line);
+  margin-block: 1.25rem;
+}
+
+.ds-truststrip {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0;
+  border-top: 1px solid var(--ds-line);
+  padding-block: 1.25rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.ds-truststrip > * {
+  flex: 1 0 auto;
+  text-align: center;
+  color: var(--ds-muted);
+  font-size: .9rem;
+  padding-inline: 1.25rem;
+}
+
+.ds-truststrip > * + * {
+  border-inline-start: 1px solid var(--ds-line);
+}
+
+/* ------------------------------------------------------------
+   The ONE bold moment: a solid deep-teal hero with a single
+   copper structural rule. No gradient, orb, glow or shadow.
+   ------------------------------------------------------------ */
+.ds-hero {
+  position: relative;
+  background: var(--ds-ink);
+  color: var(--ds-on-primary);
+  border-inline-start: 6px solid var(--ds-accent);
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4rem);
+}
+
+.ds-hero .ds-display,
+.ds-hero h1 {
+  max-width: 20ch;
+  color: var(--ds-on-primary);
+}
+
+.ds-hero .ds-lede,
+.ds-hero p {
+  max-width: 52ch;
+  color: rgba(255, 255, 255, .78);
+  font-size: 1.05rem;
+  margin-top: 1.25rem;
+}
+
+/* ------------------------------------------------------------
+   Cards — flat by default, interaction is a border-color only.
+   ------------------------------------------------------------ */
+.ds-card {
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  box-shadow: none;
+  padding: 1.5rem;
+}
+
+.ds-card--interactive {
+  transition: border-color .18s ease;
+}
+
+.ds-card--interactive:hover,
+.ds-card--interactive:focus-within {
+  border-color: var(--ds-primary);
+}
+
+/* ------------------------------------------------------------
+   Buttons — no lift, no transform, no appended arrows.
+   ------------------------------------------------------------ */
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .7rem 1.25rem;
+  font-family: inherit;
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--ds-primary);
+  border-radius: var(--ds-radius-btn);
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.ds-btn:hover {
+  background: var(--ds-primary-strong);
+  border-color: var(--ds-primary-strong);
+  color: var(--ds-on-primary);
+}
+
+.ds-btn:active {
+  background: var(--ds-ink);
+  border-color: var(--ds-ink);
+}
+
+.ds-btn--urgent {
+  border-color: var(--ds-accent);
+  background: var(--ds-accent);
+  color: #FFFFFF;
+}
+
+.ds-btn--urgent:hover,
+.ds-btn--urgent:active {
+  background: #A64414;
+  border-color: #A64414;
+}
+
+.ds-btn--ghost {
+  background: transparent;
+  color: var(--ds-primary);
+  border-color: var(--ds-line);
+}
+
+.ds-btn--ghost:hover {
+  background: transparent;
+  color: var(--ds-primary-strong);
+  border-color: var(--ds-primary);
+}
+
+.ds-btn:focus-visible,
+.ds-card--interactive:focus-visible,
+.ds-truststrip:focus-visible {
+  outline: 3px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------
+   Utilities
+   ------------------------------------------------------------ */
+.ds-muted { color: var(--ds-muted); }
+
+.ds-mono-num {
+  font-family: ui-monospace, "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: 0;
+}
+
+.ds-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-gap);
+}
+
+.ds-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-gap);
+}
+
+/* ------------------------------------------------------------
+   Motion — ONE orchestrated entrance, staggered via --ds-delay.
+   Everything else is a transition on hover / active / focus only.
+   ------------------------------------------------------------ */
+@keyframes ds-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ds-enter {
+  animation: ds-enter .7s cubic-bezier(.2, .8, .2, 1) both;
+  animation-delay: var(--ds-delay, 0s);
+}
+
+/* ------------------------------------------------------------
+   Dark theme — deep teal surfaces, light text; copper unchanged.
+   ------------------------------------------------------------ */
+[data-theme="dark"] {
+  --ds-ink: #EAF3F0;
+  --ds-primary: #57BCAE;
+  --ds-primary-strong: #79CFC3;
+  --ds-ink-soft: #CBE0DA;
+  --ds-paper: #0A2622;
+  --ds-surface: #12332F;
+  --ds-line: #2B4A45;
+  --ds-muted: #A9BEBA;
+  --ds-on-primary: #08231F;
+  /* --ds-accent stays #C2551E — copper is never re-themed. */
+}
+
+[data-theme="dark"] .ds-hero {
+  background: #0A2622;
+  border-inline-start-color: var(--ds-accent);
+}
+
+[data-theme="dark"] .ds-hero .ds-display,
+[data-theme="dark"] .ds-hero h1 {
+  color: var(--ds-ink);
+}
+
+[data-theme="dark"] .ds-hero .ds-lede,
+[data-theme="dark"] .ds-hero p {
+  color: var(--ds-muted);
+}
+
+[data-theme="dark"] .ds-btn--urgent {
+  color: #FFFFFF;
+}
+
+/* ------------------------------------------------------------
+   Reduced motion — disable every animation and transition.
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ds-enter { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------------
+   Print — hide chrome, black on white.
+   ------------------------------------------------------------ */
+@media print {
+  nav, .navbar, .ds-btn, button, .btn { display: none !important; }
+  body, .ds-hero, .ds-card {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
+  .ds-rule, .ds-divider, .ds-card, .ds-truststrip,
+  .ds-truststrip > * + * { border-color: #999999 !important; }
+  .ds-display, .ds-h2, .ds-lede, .ds-muted,
+  .ds-hero .ds-display, .ds-hero h1,
+  .ds-hero .ds-lede, .ds-hero p { color: #000000 !important; }
+  a { color: #000000 !important; text-decoration: none !important; }
+  .ds-enter { animation: none !important; opacity: 1 !important; transform: none !important; }
+}

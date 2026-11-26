@@ -6,20 +6,21 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="../../assets/css/style.css?v=45">
+<link rel="stylesheet" href="../../assets/css/design-system.css?v=45">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
 <nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
 <a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
 <div class="d-flex gap-2 align-items-center">
-<a href="companies.html" class="btn btn-sm btn-primary"><i class="fa-solid fa-building"></i> شركات الصيانة</a>
+<a href="companies.html" class="btn btn-sm btn-primary ds-btn"><i class="fa-solid fa-building"></i> شركات الصيانة</a>
 <a href="home.html" class="btn btn-sm btn-outline-secondary">الرئيسية</a>
 </div></div></nav>
 <div class="container py-4">
 <nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="home.html">الرئيسية</a></li><li class="breadcrumb-item"><a href="companies.html">شركات الصيانة</a></li><li class="breadcrumb-item active">طلبات تواصلي</li></ol></nav>
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-<div><h4 class="fw-bold m-0">طلبات تواصلي مع الشركات</h4><p class="text-muted small mb-0">تابع حالة طلبات التواصل اللي بعتها للإدارة.</p></div>
-<a href="companies.html" class="btn btn-outline-primary btn-sm">طلب تواصل جديد ←</a></div>
+<div><h4 class="fw-bold m-0 ds-h2 ds-enter" style="--ds-delay:.05s">طلبات تواصلي مع الشركات</h4><p class="text-muted small mb-0 ds-lede ds-enter" style="--ds-delay:.12s">تابع حالة طلبات التواصل اللي بعتها للإدارة.</p></div>
+<a href="companies.html" class="btn btn-outline-primary btn-sm ds-btn--ghost">طلب تواصل جديد ←</a></div>
 <div id="list"></div>
 <div id="err" class="alert alert-danger text-center d-none"></div>
 </div>

@@ -14,6 +14,7 @@
     { "source": "/pages/customer/company-details", "destination": "/pages/customer/company-details.html" },
     { "source": "/pages/customer/company-leads", "destination": "/pages/customer/company-leads.html" },
     { "source": "/pages/customer/compare", "destination": "/pages/customer/compare.html" },
+    { "source": "/pages/customer/all-services", "destination": "/pages/customer/all-services.html" },
     { "source": "/pages/customer/home", "destination": "/pages/customer/home.html" },
     { "source": "/pages/customer/meetings", "destination": "/pages/customer/meetings.html" },
     { "source": "/pages/customer/profile", "destination": "/pages/customer/profile.html" },
@@ -43,7 +44,7 @@
         { "key": "Permissions-Policy", "value": "geolocation=(self), camera=(), microphone=(), payment=()" },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.socket.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdn.socket.io https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://monjaz-platform.onrender.com wss://monjaz-platform.onrender.com; frame-src https://www.openstreetmap.org; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://cdn.socket.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdn.socket.io https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://monjaz-platform.onrender.com wss://monjaz-platform.onrender.com; frame-src https://www.openstreetmap.org; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
         }
       ]
     },

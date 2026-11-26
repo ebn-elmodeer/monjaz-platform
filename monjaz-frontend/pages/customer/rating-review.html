@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="../../assets/css/style.css?v=45">
+<link rel="stylesheet" href="../../assets/css/design-system.css?v=45">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -15,10 +16,10 @@
 <div class="container py-4" style="max-width:900px">
 <div id="rateView">
 <div class="text-center mb-3"><span class="verified-pill"><i class="fa-solid fa-circle-check"></i> اكتملت خدمتك بنجاح</span>
-<h4 class="fw-bold mt-2">كيف كانت تجربتك مع مقدم الخدمة؟</h4>
-<p class="text-muted small" id="info">جاري تحميل الطلب...</p></div>
+<h4 class="fw-bold mt-2 ds-h2 ds-enter" style="--ds-delay:.05s">كيف كانت تجربتك مع مقدم الخدمة؟</h4>
+<p class="text-muted small ds-lede ds-enter" id="info" style="--ds-delay:.12s">جاري تحميل الطلب...</p></div>
 <div class="row g-3">
-<div class="col-md-8"><div class="monjaz-card text-center">
+<div class="col-md-8"><div class="monjaz-card text-center ds-enter ds-card" style="--ds-delay:.2s">
 <div class="small text-muted mb-1">تقييم تجربة العميل</div>
 <div id="stars" class="fs-1 mb-1" style="cursor:pointer"></div>
 <div id="starsLabel" class="fw-bold mb-3 verified-pill">5 من 5 — خدمة ممتازة</div>
@@ -32,22 +33,22 @@
 <button type="button" class="chip-toggle">وضوح الأسعار</button>
 </div>
 <div class="text-start"><textarea id="comment" class="form-control mb-1" rows="3" maxlength="500" placeholder="اكتب ملاحظاتك عن التجربة (اختياري)"></textarea>
-<div class="small text-muted text-start mb-2"><span id="ccount">0</span>/500</div></div>
+<div class="small text-muted text-start mb-2"><span id="ccount" class="ds-mono-num">0</span>/500</div></div>
 <div class="alert alert-light border small">تقييمك يساهم في الحفاظ على الجودة واختيار أفضل الفنيين في منطقتك</div>
 <div id="alert" class="alert alert-danger d-none"></div>
-<button id="send" class="btn btn-primary w-100">إرسال التقييم الآن ←</button>
+<button id="send" class="btn btn-primary w-100 ds-btn">إرسال التقييم الآن ←</button>
 <div class="small text-muted mt-2">تقييم موثّق — يظهر للفنيين الآخرين بعد الحفظ</div>
 </div></div>
-<div class="col-md-4"><div class="monjaz-card text-center" id="sideTech"><div class="skeleton skeleton-avatar" style="margin:0 auto .6rem"></div><div class="skeleton skeleton-line" style="width:70%;margin:0 auto"></div><div class="skeleton skeleton-line" style="width:45%;margin:0 auto"></div></div></div>
+<div class="col-md-4"><div class="monjaz-card text-center ds-card" id="sideTech"><div class="skeleton skeleton-avatar" style="margin:0 auto .6rem"></div><div class="skeleton skeleton-line" style="width:70%;margin:0 auto"></div><div class="skeleton skeleton-line" style="width:45%;margin:0 auto"></div></div></div>
 </div></div>
 <div id="doneView" class="d-none">
-<div class="monjaz-card text-center mx-auto" style="max-width:640px">
+<div class="monjaz-card text-center mx-auto ds-card" style="max-width:640px">
 <div class="fs-1 text-success"><i class="fa-solid fa-circle-check"></i> 🎉</div>
-<h4 class="fw-bold mt-2">شكرًا لتقييمك!</h4>
+<h4 class="fw-bold mt-2 ds-h2">شكرًا لتقييمك!</h4>
 <p class="text-muted small">تم حفظ تقييمك بنجاح — <span id="doneStars"></span></p>
 <div id="doneQuote" class="alert alert-light border"></div>
 <div class="d-flex gap-2 justify-content-center flex-wrap">
-<a href="request-history.html" class="btn btn-primary">الانتقال إلى سجل الطلبات ←</a>
+<a href="request-history.html" class="btn btn-primary ds-btn">الانتقال إلى سجل الطلبات ←</a>
 <a href="home.html" class="btn btn-outline-secondary">العودة للرئيسية</a>
 </div>
 <p class="small text-muted mt-3 mb-0"><i class="fa-solid fa-star text-warning"></i> تقييمك بيساعدنا نختار أفضل الفنيين لمنطقتك</p>

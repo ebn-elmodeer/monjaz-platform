@@ -6,27 +6,28 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="../../assets/css/style.css?v=45">
+<link rel="stylesheet" href="../../assets/css/design-system.css?v=45">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
 <nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
 <a class="navbar-brand d-flex align-items-center gap-2" href="home.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word">مُنجَز</span></a>
 <div class="d-flex gap-2 align-items-center">
-<a href="companies.html" class="btn btn-sm btn-primary"><i class="fa-solid fa-building"></i> شركات الصيانة</a>
+<a href="companies.html" class="btn btn-sm btn-primary ds-btn"><i class="fa-solid fa-building"></i> شركات الصيانة</a>
 <a href="company-leads.html" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-paper-plane"></i> طلبات تواصلي</a>
 <a href="home.html" class="btn btn-sm btn-outline-secondary">الرئيسية</a>
 </div></div></nav>
 <div class="container py-4">
 <nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="home.html">الرئيسية</a></li><li class="breadcrumb-item active">شركات الصيانة</li></ol></nav>
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-<div><h4 class="fw-bold m-0">شركات الصيانة المعتمدة 🏢</h4><p class="text-muted small mb-0">دليل شركائنا — اختر الشركة المناسبة واطلب تواصل مباشر معها.</p></div>
+<div><h4 class="fw-bold m-0 ds-h2 ds-enter" style="--ds-delay:.05s">شركات الصيانة المعتمدة 🏢</h4><p class="text-muted small mb-0 ds-lede ds-enter" style="--ds-delay:.12s">دليل شركائنا — اختر الشركة المناسبة واطلب تواصل مباشر معها.</p></div>
 <span class="verified-pill"><i class="fa-solid fa-shield-halved"></i> شركاء موثّقون من مُنجَز</span></div>
 
-<div class="monjaz-card mb-3"><div class="row g-2 align-items-end">
+<div class="monjaz-card mb-3 ds-enter ds-card" style="--ds-delay:.2s"><div class="row g-2 align-items-end">
 <div class="col-md-5"><label class="form-label small fw-bold mb-1">بحث</label><input id="fSearch" class="form-control" placeholder="اسم الشركة أو كلمة في الوصف..."></div>
 <div class="col-md-3"><label class="form-label small fw-bold mb-1">الخدمة</label><select id="fService" class="form-select"><option value="">كل الخدمات</option></select></div>
 <div class="col-md-2"><label class="form-label small fw-bold mb-1">المنطقة</label><input id="fArea" class="form-control" placeholder="المنطقة / الحي"></div>
-<div class="col-md-2"><button id="apply" class="btn btn-primary w-100"><i class="fa-solid fa-magnifying-glass"></i> تصفية</button></div>
+<div class="col-md-2"><button id="apply" class="btn btn-primary w-100 ds-btn"><i class="fa-solid fa-magnifying-glass"></i> تصفية</button></div>
 </div></div>
 
 <div id="loader"><div class="row g-3"><div class="col-md-6"><div class="skeleton skeleton-card d-flex gap-2 align-items-center"><div class="skeleton skeleton-avatar"></div><div class="flex-grow-1"><div class="skeleton skeleton-line" style="width:70%"></div><div class="skeleton skeleton-line" style="width:45%"></div></div></div></div><div class="col-md-6"><div class="skeleton skeleton-card d-flex gap-2 align-items-center"><div class="skeleton skeleton-avatar"></div><div class="flex-grow-1"><div class="skeleton skeleton-line" style="width:70%"></div><div class="skeleton skeleton-line" style="width:45%"></div></div></div></div></div></div>
@@ -51,7 +52,7 @@
 <div class="mb-3"><label for="leadProblem" class="form-label small fw-bold">وصف المشكلة <span class="text-danger">*</span></label><textarea id="leadProblem" class="form-control" rows="3" placeholder="وضّح المشكلة بالتقريب..." required minlength="10"></textarea></div>
 <div class="mb-3"><label for="leadPhotos" class="form-label small fw-bold">صور المشكلة (حتى 3)</label><input id="leadPhotos" type="file" accept="image/*" multiple class="form-control"><div class="form-text small">الصور بتتضغط تلقائيًا قبل الإرسال</div><div id="leadThumbs" class="mt-2 d-flex flex-wrap"></div></div>
 <div id="leadErr" class="alert alert-danger py-2 small d-none"></div>
-<button type="submit" id="leadSubmit" class="btn btn-primary w-100">إرسال الطلب ✓</button>
+<button type="submit" id="leadSubmit" class="btn btn-primary w-100 ds-btn">إرسال الطلب ✓</button>
 </form></div>
 <div id="leadDone" class="d-none"><div class="alert alert-success mb-2">تم إرسال طلب التواصل للإدارة — هتواصل معاك الشركة قريبًا</div><button type="button" class="btn btn-outline-primary w-100" data-bs-dismiss="modal">تمام</button></div>
 </div>

@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="../../assets/css/style.css?v=45">
+<link rel="stylesheet" href="../../assets/css/design-system.css?v=45">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -14,13 +15,13 @@
 <a href="companies.html" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-arrow-right"></i> شركات الصيانة</a></div></nav>
 <div class="container py-4">
 <nav aria-label="breadcrumb"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="home.html">الرئيسية</a></li><li class="breadcrumb-item"><a href="companies.html">شركات الصيانة</a></li><li class="breadcrumb-item active">تفاصيل الشركة</li></ol></nav>
-<div id="loader" class="text-center py-5"><div class="monjaz-card skeleton-card"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line" style="width:90%"></div><div class="skeleton skeleton-line" style="width:75%"></div><div class="skeleton skeleton-line mt-3" style="width:40%"></div></div></div>
+<div id="loader" class="text-center py-5"><div class="monjaz-card skeleton-card ds-card"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line" style="width:90%"></div><div class="skeleton skeleton-line" style="width:75%"></div><div class="skeleton skeleton-line mt-3" style="width:40%"></div></div></div>
 <div id="content" class="d-none row g-3">
 <div class="col-md-8">
-<div class="monjaz-card mb-3">
+<div class="monjaz-card mb-3 ds-enter ds-card" style="--ds-delay:.2s">
 <div class="d-flex gap-3 align-items-center mb-2"><div id="coAvatar"></div>
-<div><h4 id="coName" class="fw-bold mb-0"></h4><div id="coVer" class="mt-1"></div></div></div>
-<p id="coDesc" class="text-muted mt-3"></p>
+<div><h4 id="coName" class="fw-bold mb-0 ds-h2 ds-enter" style="--ds-delay:.05s"></h4><div id="coVer" class="mt-1"></div></div></div>
+<p id="coDesc" class="text-muted mt-3 ds-lede ds-enter" style="--ds-delay:.12s"></p>
 <div class="mb-3"><b>الخدمات:</b><div id="coServices" class="mt-1"></div></div>
 <div class="row g-2 small">
 <div class="col-md-6"><i class="fa-solid fa-location-dot text-primary"></i> <b>مناطق الخدمة:</b><div id="coAreas" class="text-muted mt-1"></div></div>
@@ -31,11 +32,11 @@
 <div class="alert alert-light border small mb-0 mt-3"><i class="fa-solid fa-shield-halved text-success"></i> شركة معتمدة من إدارة مُنجَز — طلب التواصل بيوصل للإدارة أولًا لتأكيده.</div>
 </div>
 </div>
-<div class="col-md-4"><div class="monjaz-card text-center sticky-book">
+<div class="col-md-4"><div class="monjaz-card text-center sticky-book ds-card">
 <div class="fw-bold text-primary mb-2"><i class="fa-solid fa-building fa-2x"></i></div>
 <p class="small text-muted">عايز تتواصل مع الشركة؟ اطلب تواصل وهيتواصل معاك فريق الإدارة لتأكيد الطلب.</p>
-<button id="leadBtn" class="btn btn-primary w-100 fw-bold"><i class="fa-solid fa-paper-plane"></i> اطلب تواصل 📨</button>
-<a href="companies.html" class="btn btn-outline-secondary w-100 mt-2">كل الشركات</a>
+<button id="leadBtn" class="btn btn-primary w-100 fw-bold ds-btn"><i class="fa-solid fa-paper-plane"></i> اطلب تواصل 📨</button>
+<a href="companies.html" class="btn btn-outline-secondary w-100 mt-2 ds-btn--ghost">كل الشركات</a>
 </div></div>
 </div>
 </div>
@@ -55,7 +56,7 @@
 <div class="mb-3"><label for="leadProblem" class="form-label small fw-bold">وصف المشكلة <span class="text-danger">*</span></label><textarea id="leadProblem" class="form-control" rows="3" placeholder="وضّح المشكلة بالتقريب..." required minlength="10"></textarea></div>
 <div class="mb-3"><label for="leadPhotos" class="form-label small fw-bold">صور المشكلة (حتى 3)</label><input id="leadPhotos" type="file" accept="image/*" multiple class="form-control"><div class="form-text small">الصور بتتضغط تلقائيًا قبل الإرسال</div><div id="leadThumbs" class="mt-2 d-flex flex-wrap"></div></div>
 <div id="leadErr" class="alert alert-danger py-2 small d-none"></div>
-<button type="submit" id="leadSubmit" class="btn btn-primary w-100">إرسال الطلب ✓</button>
+<button type="submit" id="leadSubmit" class="btn btn-primary w-100 ds-btn">إرسال الطلب ✓</button>
 </form></div>
 <div id="leadDone" class="d-none"><div class="alert alert-success mb-2">تم إرسال طلب التواصل للإدارة — هتواصل معاك الشركة قريبًا</div><button type="button" class="btn btn-outline-primary w-100" data-bs-dismiss="modal">تمام</button></div>
 </div>

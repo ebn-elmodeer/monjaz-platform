@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="../../assets/css/style.css?v=45">
+<link rel="stylesheet" href="../../assets/css/design-system.css?v=45">
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png"></head>
 <body>
@@ -24,9 +25,9 @@
 <div class="container py-4">
 <div id="bootErr"></div>
 <div id="photoAlert"></div>
-<div class="monjaz-card mb-3 d-flex justify-content-between align-items-center flex-wrap gap-3" id="welcomeCard">
+<div class="monjaz-card mb-3 d-flex justify-content-between align-items-center flex-wrap gap-3 ds-enter ds-card" id="welcomeCard" style="--ds-delay:.2s">
 <div class="d-flex gap-3 align-items-center"><div id="wAvatar"></div>
-<div><h5 class="fw-bold m-0" id="wName" data-i18n="pd_hello">أهلًا بك 👋</h5><div class="small text-muted" id="wSub"></div></div></div>
+<div><h5 class="fw-bold m-0 ds-h2 ds-enter" id="wName" data-i18n="pd_hello" style="--ds-delay:.05s">أهلًا بك 👋</h5><div class="small text-muted ds-lede ds-enter" id="wSub" style="--ds-delay:.12s"></div></div></div>
 <div class="d-flex align-items-center gap-2">
 <label class="small fw-bold mb-0" for="availSel" data-i18n="pd_avail_label">متاح للطلبات الفورية</label>
 <select id="availSel" class="form-select" style="max-width:190px"><option value="available" data-i18n="pd_avail_now">متاح الآن</option><option value="busy" data-i18n="pd_avail_busy">مشغول</option><option value="unavailable" data-i18n="pd_avail_off">غير متاح</option></select></div>
