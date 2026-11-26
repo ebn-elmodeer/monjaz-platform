@@ -116,9 +116,9 @@
         : "") +
       '<div class="d-flex gap-2 flex-wrap mt-3">';
 
-    // الرابط متولّد من وقت الإنشاء — يظهر للعميل والفني في حالة مقترح أو مؤكد
-    if ((st === "proposed" || st === "accepted") && meet) {
-      var meetLabel = st === "proposed" ? "🎥 رابط الميتنج" : "انضم للميتنج 🎥";
+    // الرابط متولّد من وقت الإنشاء — يظهر للعميل والفني في حالة مقترح أو مؤكد، ويظل قابل للعرض بعد الإتمام
+    if ((st === "proposed" || st === "accepted" || st === "completed") && meet) {
+      var meetLabel = st === "proposed" ? "🎥 رابط الميتنج" : (st === "completed" ? "عرض رابط الميتنج 🎥" : "انضم للميتنج 🎥");
       h += '<a class="btn btn-sm btn-success" href="' + esc(meet) + '" target="_blank" rel="noopener"><i class="fa-solid fa-video"></i> ' + meetLabel + "</a>";
     }
     // سجلات قديمة بدون رابط: زر يدوي لتوليد الرابط بدل ما الميتنج يظهر من غير زر انضمام
@@ -131,7 +131,7 @@
         '<button class="btn btn-success" data-meet-act="accept" type="button">موافقة ✓</button>' +
         '<button class="btn btn-outline-danger" data-meet-act="reject" type="button">رفض</button></div>';
     }
-    if (st === "accepted") {
+    if (isProvider && st === "accepted") {
       h += '<button class="btn btn-sm btn-outline-primary" data-meet-act="complete" type="button"><i class="fa-solid fa-check"></i> إتمام</button>';
     }
     if (st === "proposed" || st === "accepted") {

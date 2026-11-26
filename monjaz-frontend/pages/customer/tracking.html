@@ -27,6 +27,7 @@
 <div id="remoteBox"></div>
 <div id="meetLinkBox"></div>
 <div id="inspectionDecisionBox"></div>
+<div class="monjaz-card mb-3 ds-card" id="payBox"></div>
 <div class="monjaz-card mb-3 ds-card"><h6 class="fw-bold mb-3" data-i18n="tr_steps">مراحل تنفيذ الطلب</h6><div id="timeline" class="stepper"></div><div id="rejectBox"></div>
 <div class="d-flex gap-2 mt-3 flex-wrap"><button id="cancelBtn" class="btn btn-outline-danger btn-sm d-none" data-i18n="tr_cancel">إلغاء الطلب</button>
 <a id="rateBtn" class="btn btn-primary btn-sm d-none ds-btn" data-i18n="tr_rate">قيّم الخدمة الآن ←</a>
@@ -41,7 +42,6 @@
 <div class="monjaz-card mb-3 d-none ds-card" id="mapCard"><h6 class="fw-bold">📍 <span data-i18n="loc_t">مكان الفني الآن</span></h6>
 <iframe id="mapFrame" width="100%" height="260" style="border:0;border-radius:12px" loading="lazy"></iframe>
 <div class="d-flex justify-content-between align-items-center mt-2"><span class="small text-muted" id="mapTime"></span><button class="btn btn-sm btn-outline-primary" id="mapRefresh">↻ <span data-i18n="loc_refresh">تحديث الموقع</span></button></div></div>
-<div class="monjaz-card mb-3 ds-card" id="payBox"></div>
 <div class="monjaz-card mb-3 d-none ds-card" id="matBox"><h6 class="fw-bold">🧰 بنود/مواد إضافية</h6><div id="matList" class="small"></div><div id="matForm" class="mt-2"></div></div>
 <div class="monjaz-card ds-card"><h6 class="fw-bold" data-i18n="tr_details">تفاصيل طلب الصيانة</h6><div id="details" class="small"></div></div>
 </div>
@@ -560,7 +560,7 @@
       if (x.paymentMethod === "wallet") {
         const ps = { unpaid: t("tr_p_unpaid"), awaiting_confirm: t("tr_p_wait"), held: t("tr_p_held"), released: t("tr_p_rel"), refunded: t("tr_p_ref") }[x.paymentStatus] || x.paymentStatus;
         h += "<div class='small'>" + t("tr_p_status") + "<b>" + esc(ps) + "</b></div>";
-        if (x.paymentReceipt) h += "<div class='mt-1'><a target='_blank' href='" + Mnjz.imgUrl(x.paymentReceipt) + "'>" + t("tr_show_receipt") + "</a></div>";
+        if (x.paymentReceipt) h += "<div class='mt-1'><a target='_blank' href='" + esc(Mnjz.imgUrl(x.paymentReceipt)) + "'>" + t("tr_show_receipt") + "</a></div>";
         else h += "<div class='small text-muted'>" + t("tr_insp_how") + " <b dir='ltr'>" + CONFIG.PLATFORM_WALLET + "</b> " + t("tr_pay_then") + "</div>";
         if (isCust && x.paymentStatus === "unpaid") h += "<div class='input-group mt-2'><input id='receiptIn' type='file' class='form-control' accept='image/*'><button class='btn btn-primary btn-sm' id='receiptBtn'>" + t("tr_receipt_btn") + "</button></div>";
       }

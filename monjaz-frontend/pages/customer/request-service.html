@@ -56,6 +56,11 @@
 </div>
 <div id="slotBox" class="mb-1 d-none"><label class="form-label fw-bold small">⏰ المواعيد المتاحة عند الفني (اختاري موعد)</label><select id="slot" class="form-select"><option value="">— اختاري موعد من جدول الفني —</option></select><div id="slotReason" class="small text-muted mt-1 d-none"></div></div></div>
 <div class="monjaz-card mb-3 ds-card" style="border-right:4px solid var(--primary)">
+<h5 class="fw-bold mb-1">كوبون خصم 🎟️</h5><p class="small text-muted mb-3">عندك كود خصم؟ طبّقه هنا قبل المراجعة — الخصم هيطبّق على رسوم الكشف.</p>
+<label class="form-label fw-bold small">كوبون خصم (اختياري)</label>
+<div class="input-group input-group-sm"><input id="couponCode" class="form-control" maxlength="32" autocomplete="off" placeholder="اكتبي كود الخصم" style="text-transform:uppercase"><button type="button" id="couponApply" class="btn btn-outline-primary">تطبيق</button></div>
+<div id="couponMsg" class="small mt-1"></div></div>
+<div class="monjaz-card mb-3 ds-card" style="border-right:4px solid var(--primary)">
 <h5 class="fw-bold mb-1">نوع الكشف *</h5><p class="small text-muted mb-3">الكشف بالفيديو 🎥 هو الافتراضي والأسرع — والكشف في البيت 🏠 استثناء للحالات اللي ما تنشرحش بالكاميرا:</p>
 <div class="row g-2">
 <div class="col-md-6"><label class="role-card small d-flex gap-2 align-items-start h-100 active" data-insp-card="remote"><input type="radio" name="inspectionType" value="remote" checked class="mt-1"><span><b>كشف بالفيديو 🎥 (الافتراضي)</b><br><span class="text-muted">هتعمل ميتنج فيديو مع الفني، توريّه المشكلة بالكاميرا ويحدد السعر من غير ما يروح. أرخص وأسرع.</span></span></label></div>
@@ -71,9 +76,6 @@
 <hr><h6 class="fw-bold">ملخص التكلفة والدفع</h6>
 <div class="d-flex justify-content-between"><span class="text-muted">قيمة الكشف</span><b id="sumFee" class="ds-mono-num">—</b></div>
 <div class="d-flex justify-content-between d-none" id="sumDiscRow"><span class="text-muted">خصم الكوبون 🎟️</span><b id="sumDisc" class="text-success">—</b></div>
-<div class="mt-2"><label class="form-label fw-bold small">كوبون خصم (اختياري)</label>
-<div class="input-group input-group-sm"><input id="couponCode" class="form-control" maxlength="32" autocomplete="off" placeholder="اكتبي كود الخصم" style="text-transform:uppercase"><button type="button" id="couponApply" class="btn btn-outline-primary">تطبيق</button></div>
-<div id="couponMsg" class="small mt-1"></div></div>
 <div class="d-flex justify-content-between"><span class="text-muted">قطع الغيار والمصنعية</span><b>بالاتفاق بعد المعاينة</b></div>
 <div class="mt-2"><label class="form-label fw-bold small">دفع أجر الشغل *</label>
 <div class="alert alert-success small mb-0">📱 محفظة بضمان المنصة — بدون أي عمولة في مرحلة الإطلاق 🎉</div>
@@ -94,6 +96,25 @@ AuthManager.requireAuth(["customer"]);
 const providerId = new URLSearchParams(location.search).get("providerId");
 if (!providerId) location.href = "providers.html";
 let provider = null;
+// تحديث شريط الخطوات عند الانتقال للمراجعة ثم الإرسال (بدون عناصر أو ids جديدة)
+function setStepper(active) {
+  document.querySelectorAll(".stepper .step-item").forEach(function (item, i) {
+    const n = i + 1;
+    const dot = item.querySelector(".step-dot");
+    const label = item.querySelector(".step-label");
+    item.classList.toggle("done", n <= active);
+    if (dot) {
+      dot.classList.toggle("step-done", n < active);
+      dot.classList.toggle("step-active", n === active);
+      dot.classList.toggle("step-todo", n > active);
+      dot.textContent = n < active ? "✓" : String(n);
+    }
+    if (label) {
+      label.classList.toggle("fw-bold", n === active);
+      label.classList.toggle("text-muted", n !== active);
+    }
+  });
+}
 (async () => {
   try {
     const r = await ApiService.getProviderById(providerId);
@@ -309,6 +330,7 @@ document.getElementById("reviewBtn").onclick = () => {
   const wantU = document.getElementById("urgentChk") && document.getElementById("urgentChk").checked;
   const hasAccess = subStatus === "active" || subStatus === "pending";
   if (wantU && !hasAccess) { renderUrgentGo(); return showAlert("alert", t("rq_urgent_need")); }
+  setStepper(2);
   const box = document.getElementById("reviewBox");
   box.classList.remove("d-none");
   box.innerHTML = "<h5 class='fw-bold'>تأكيد ومطابقة تفاصيل الزيارة (2. مراجعة الطلب)</h5>" +
@@ -324,6 +346,7 @@ document.getElementById("reviewBtn").onclick = () => {
 };
 document.getElementById("f").addEventListener("submit", async (e) => {
   e.preventDefault();
+  setStepper(3);
   const btn = document.getElementById("sendBtn"); setLoading(btn, true, "جاري إرسال الطلب...");
   try {
     const res = await ApiService.createRequest(collect());

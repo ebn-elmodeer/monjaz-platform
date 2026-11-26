@@ -19,7 +19,7 @@
 <div id="box" class="d-none"></div>
 <div id="meetLinkBox" class="mt-3"></div>
 <div id="inspectionBox" class="mt-3"></div>
-<div id="payBox" class="mt-3"></div>
+<div id="payBox" class="mt-3 d-none"></div>
 <div id="stepWrap" class="monjaz-card mt-3 d-none ds-card"><h6 class="fw-bold mb-3">مسار التنفيذ الميداني</h6><div id="steps" class="stepper"></div></div>
 <div id="doneCard" class="monjaz-card mt-3 d-none text-center ds-card" style="border-top:4px solid var(--emerald)"></div>
 <div id="actions" class="d-flex flex-column gap-2 mt-3"></div>
@@ -70,6 +70,13 @@
   let req_ = null;
   let providerMeetModal = null;
   function todayStr() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+  // نافذة إنشاء الميتنج — تُستخدم من زر الطلب ومن بطاقة الكشف
+  function openMeetModal() {
+    document.getElementById("pmDate").min = todayStr();
+    document.getElementById("pmErr").classList.add("d-none");
+    if (!providerMeetModal) providerMeetModal = new bootstrap.Modal(document.getElementById("providerMeetModal"));
+    providerMeetModal.show();
+  }
   // رابط الميتنج: http(s) فقط — منع أي javascript: أو data: قادم من السيرفر
   function safeMeetUrl(u) {
     if (!u) return "";
@@ -121,12 +128,7 @@
     const createMeetBtn = document.getElementById("createMeetBtn");
     if (createMeetBtn && ["ACCEPTED", "ON_THE_WAY", "ARRIVED", "STARTED"].includes(req_.status)) {
       createMeetBtn.classList.remove("d-none");
-      createMeetBtn.onclick = function () {
-        document.getElementById("pmDate").min = todayStr();
-        document.getElementById("pmErr").classList.add("d-none");
-        if (!providerMeetModal) providerMeetModal = new bootstrap.Modal(document.getElementById("providerMeetModal"));
-        providerMeetModal.show();
-      };
+      createMeetBtn.onclick = openMeetModal;
     }
   }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; });
 
@@ -185,6 +187,12 @@
   }
   function renderPayBox() {
     const box = document.getElementById("payBox");
+    const priceReady = !!(req_.inspectionDoneAt && req_.customerContinue === "yes");
+    // البطاقة تفضل مخفية لحد ما الكشف يتعمل والعميل يوافق — من غير عرض لحالة الرسوم قبل القرار
+    if (!priceReady) { box.innerHTML = ""; box.classList.add("d-none"); return; }
+    box.classList.remove("d-none");
+    // السعر متاح في كل مراحل التنفيذ اللي بعد القبول، مش بس عند الوصول
+    const canOfferPrice = ["ACCEPTED", "ON_THE_WAY", "ARRIVED", "STARTED"].indexOf(req_.status) >= 0;
     let h = "<div class='monjaz-card ds-card mt-3'><h6 class='fw-bold'>💰 السعر والدفع (" + (req_.paymentMethod === "wallet" ? "محفظة بضمان" : "كاش") + ")</h6>" +
       '<a class="btn btn-sm btn-outline-warning w-100 mb-2" href="../customer/tracking?id=' + encodeURIComponent(req_._id) + '">🧰 إضافة/متابعة بنود ومواد إضافية</a>';
     // الكشف إجباري محفظة مقدمًا لكل الطلبات
@@ -192,18 +200,16 @@
       const ist = { unpaid: "العميل لسه مدفعش الكشف", awaiting_confirm: "إيصال كشف بانتظار تأكيد المنصة", held: "الكشف محجوز ✓ تقدر تقبل وانت مطمن", released: "الكشف اتحوّلك كاملًا ✓", refunded: "الكشف اترد للعميل" }[req_.inspectionPaymentStatus] || req_.inspectionPaymentStatus;
       h += "<div class='alert " + (req_.inspectionPaymentStatus === "held" || req_.inspectionPaymentStatus === "released" ? "alert-success" : "alert-warning") + " small mb-2'>🔍 الكشف " + esc(req_.inspectionFee) + " ج.م: <b>" + esc(ist) + "</b></div>";
     }
-    // الترتيب الصحيح: كشف → نتيجة → موافقة العميل → السعر. لحد ما يحصل ده السعر مقفول.
-    const priceReady = !!(req_.inspectionDoneAt && req_.customerContinue === "yes");
-    if (!priceReady) {
-      h += "<div class='alert alert-light border small mb-0'>لازم الكشف يتعمل والعميل يوافق على الاستمرار قبل عرض السعر</div>";
-    } else if (req_.priceStatus === "none" && req_.status === "ARRIVED") {
-      h += (req_.arrivalStatus === "pending" ? "<div class='alert alert-info small mb-2'>⏳ اعرض السعر بعد تأكيد العميل لوصولك (أو التأكيد التلقائي).</div>" : "") +
-        "<div class='small text-muted mb-2'>بعد المعاينة اعرض السعر النهائي. بدون عمولة في مرحلة الإطلاق — المبلغ كامل لك.</div>" +
-        "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='مثال: 850'><button class='btn btn-primary' id='priceBtn'>إرسال العرض</button></div>";
-    } else if (req_.priceStatus === "none" && req_.status === "ACCEPTED" && req_.inspectionType === "remote") {
-      // كشف بالفيديو: المعاينة حصلت في الميتنج — السعر يتحدد قبل ما تروح الموقع
-      h += "<div class='alert alert-warning small mb-2'>🎥 <b>كشف بالفيديو</b> — شفت المشكلة في الميتنج، حدد السعر النهائي دلوقتي من غير زيارة.</div>" +
-        "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='مثال: 850'><button class='btn btn-primary' id='priceBtn'>إرسال السعر 💰</button></div>";
+    // الترتيب الصحيح: كشف → نتيجة → موافقة العميل → السعر (القفل اتعمل فوق قبل عرض أي حاجة)
+    if (req_.priceStatus === "none" && canOfferPrice) {
+      if (req_.arrivalStatus === "pending" && req_.status === "ARRIVED") h += "<div class='alert alert-info small mb-2'>⏳ اعرض السعر بعد تأكيد العميل لوصولك (أو التأكيد التلقائي).</div>";
+      if (req_.inspectionType === "remote") {
+        // كشف بالفيديو: المعاينة حصلت في الميتنج — السعر يتحدد قبل ما تروح الموقع
+        h += "<div class='alert alert-warning small mb-2'>🎥 <b>كشف بالفيديو</b> — شفت المشكلة في الميتنج، حدد السعر النهائي دلوقتي من غير زيارة.</div>";
+      } else {
+        h += "<div class='small text-muted mb-2'>بعد المعاينة اعرض السعر النهائي. بدون عمولة في مرحلة الإطلاق — المبلغ كامل لك.</div>";
+      }
+      h += "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='مثال: 850'><button class='btn btn-primary' id='priceBtn'>إرسال العرض</button></div>";
     } else if (req_.priceStatus === "offered" && req_.lastOfferBy === "customer") {
       h += "<div class='alert alert-info small mb-2'>العميل بيفاصل: <b>" + esc(req_.agreedPrice) + " ج.م</b> (لك " + esc(req_.providerPayout) + " كاملة بدون عمولة)" + (req_.priceChangeReason ? "<br>ملاحظته: " + esc(req_.priceChangeReason) : "") + "</div>" +
         "<div class='d-flex gap-2 flex-wrap mb-2'><button class='btn btn-sm btn-success' id='cntAccept'>أقبل عرضه ✓</button><button class='btn btn-sm btn-outline-danger' id='cntReject'>أرفض</button></div>" +
@@ -214,7 +220,7 @@
       h += "<div class='alert alert-warning small mb-0'>عرضت " + esc(req_.agreedPrice) + " ج.م — بانتظار رد العميل (المبلغ كامل لك بدون عمولة)</div>";
     } else if (req_.priceStatus === "accepted") {
       h += "<div class='alert alert-success small mb-1'>اتفقتم على " + esc(req_.agreedPrice) + " ج.م (لك " + esc(req_.providerPayout) + ")</div>";
-      if (req_.status === "ARRIVED") h += "<div class='small text-muted mb-1'>اكتشفت شغل زيادة؟ عدّل السعر بسبب موثق (هيلغي أي حجز قديم):</div>" +
+      if (canOfferPrice) h += "<div class='small text-muted mb-1'>اكتشفت شغل زيادة؟ عدّل السعر بسبب موثق (هيلغي أي حجز قديم):</div>" +
         "<div class='input-group mb-2'><input id='priceIn' type='number' min='1' class='form-control' placeholder='السعر الجديد'><button class='btn btn-warning' id='priceBtn'>تعديل السعر</button></div>" +
         "<input id='priceReason' class='form-control form-control-sm mb-2' placeholder='ليه غيرت السعر؟ (مثال: محتاج قطعة غيار إضافية) *'>";
       if (req_.paymentMethod === "wallet") {
@@ -224,7 +230,7 @@
       }
     } else if (req_.priceStatus === "rejected") {
       h += "<div class='alert alert-danger small mb-1'>العميل رفض " + esc(req_.agreedPrice) + " ج.م" + (req_.priceRejectionReason ? " — " + esc(req_.priceRejectionReason) : "") + "</div>";
-      if (req_.status === "ARRIVED") h += "<div class='input-group'><input id='priceIn' type='number' min='1' class='form-control' placeholder='عرض جديد'><button class='btn btn-primary' id='priceBtn'>إرسال عرض جديد</button></div>" +
+      if (canOfferPrice) h += "<div class='input-group'><input id='priceIn' type='number' min='1' class='form-control' placeholder='عرض جديد'><button class='btn btn-primary' id='priceBtn'>إرسال عرض جديد</button></div>" +
         "<input id='priceReason' class='form-control form-control-sm mt-2' placeholder='سبب تعديل السعر (يظهر للعميل)'>";
     } else {
       h += "<div class='small text-muted'>السعر النهائي يتحدد بعد الكشف وموافقة العميل.</div>";
@@ -254,19 +260,35 @@
     };
   }
   // نتيجة الكشف وقرار العميل — تظهر بعد إنشاء الميتنج مباشرةً
-  function renderInspection() {
+  async function renderInspection() {
     const box = document.getElementById("inspectionBox");
     if (!box) return;
     const inFlow = ["ACCEPTED", "ON_THE_WAY", "ARRIVED", "STARTED"].includes(req_.status);
     // البطاقة تفضل ظاهرة لو الكشف اتعمل حتى لو الطلب اتلغي بقرار العميل
     if (!inFlow && !req_.inspectionDoneAt) { box.innerHTML = ""; return; }
+    // ملاحظة الكشف تتكتب بس لو في ميتنج مرتبط بالطلب (كشف بالفيديو أو أي ميتنج للطلب)
+    let hasMeeting = false;
+    try {
+      const r = await ApiService.getMyMeetings();
+      const arr = (r.data && r.data.meetings) || [];
+      const rid = String(req_._id || req_.id || "");
+      hasMeeting = arr.some(function (m) {
+        const linked = m.requestId && (m.requestId._id || m.requestId.id || m.requestId);
+        return linked && String(linked) === rid;
+      });
+    } catch (e) {}
     const cont = req_.customerContinue || "none";
     let h = '<div class="monjaz-card ds-card" style="border-right:4px solid var(--primary)"><h6 class="fw-bold mb-2">🔍 نتيجة الكشف وقرار العميل</h6>';
     if (!req_.inspectionDoneAt) {
-      h += '<p class="small text-muted mb-2">اكتب ملاحظات الكشف عشان العميل يقرر يكمل معاك ولا لا — السعر هيبقى مقفول لحد ما يوافق.</p>' +
-        '<label for="inspNoteIn" class="form-label small fw-bold">ملاحظات الكشف <span class="text-danger">*</span></label>' +
-        '<textarea id="inspNoteIn" class="form-control mb-2" rows="3" minlength="10" maxlength="1000" placeholder="ملاحظات الكشف — إيه المشكلة اللي لقيتها وإيه المطلوب إصلاحه"></textarea>' +
-        '<button id="inspSubmitBtn" class="btn btn-primary btn-sm w-100">إرسال نتيجة الكشف للعميل 🔍</button>';
+      if (!hasMeeting) {
+        h += '<div class="alert alert-warning small mb-2">اعمل ميتنج مع العميل أولًا عشان الكشف</div>' +
+          '<button id="inspMeetBtn" class="btn btn-sm btn-info w-100"><i class="fa-solid fa-video"></i> أنشئ ميتنج مع العميل 🎥</button>';
+      } else {
+        h += '<p class="small text-muted mb-2">اكتب ملاحظات الكشف عشان العميل يقرر يكمل معاك ولا لا — السعر هيبقى مقفول لحد ما يوافق.</p>' +
+          '<label for="inspNoteIn" class="form-label small fw-bold">ملاحظات الكشف <span class="text-danger">*</span></label>' +
+          '<textarea id="inspNoteIn" class="form-control mb-2" rows="3" minlength="10" maxlength="1000" placeholder="ملاحظات الكشف — إيه المشكلة اللي لقيتها وإيه المطلوب إصلاحه"></textarea>' +
+          '<button id="inspSubmitBtn" class="btn btn-primary btn-sm w-100">إرسال نتيجة الكشف للعميل 🔍</button>';
+      }
     } else if (cont === "none") {
       h += '<div class="alert alert-info small mb-0">⏳ بانتظار قرار العميل... هيتوصله إشعار وهو يقرر.</div>';
     } else if (cont === "yes") {
@@ -289,6 +311,8 @@
         location.reload();
       } catch (e) { toast(e.message, "error"); setLoading(btn, false); }
     };
+    const imb = document.getElementById("inspMeetBtn");
+    if (imb) imb.onclick = openMeetModal;
   }
   // تقييم الفني → العميل (بعد بدء الشغل، مرة واحدة لكل طلب)
   async function renderRate() {
@@ -333,6 +357,8 @@
     const note = (html) => { const d = document.createElement("div"); d.className = "alert alert-light border small mb-0"; d.innerHTML = html; box.appendChild(d); };
     const arrivalState = req_.arrivalStatus === "confirmed" ? "مؤكد من العميل ✓" : (req_.arrivalStatus === "auto" ? "تأكيد تلقائي ✓" : "بانتظار تأكيد العميل ⏳");
     const startState = req_.startStatus === "confirmed" ? "مؤكد من العميل ✓" : (req_.startStatus === "auto" ? "تأكيد تلقائي ✓" : (req_.startStatus === "pending" ? "بانتظار تأكيد العميل ⏳" : "—"));
+    // التحرك/بدء الشغل مش قبل الاتفاق على السعر (بعد الكشف وموافقة العميل)
+    const priceAccepted = !!(req_.inspectionDoneAt && req_.customerContinue === "yes" && req_.priceStatus === "accepted");
     if (req_.status === "PENDING") {
       add("قبول الطلب والتحرك فورًا ✓", "btn-primary", async () => {
         try { req_ = (await ApiService.acceptRequest(req_._id)).data; toast("تم قبول الطلب"); location.reload(); }
@@ -382,19 +408,27 @@
           catch (e) { toast(e.message, "error"); }
         });
       } else if (req_.startStatus === "none") {
-        add("جاهز للبدء 🔧 (يطلب تأكيد البدء من العميل)", "btn-primary", async () => {
-          try { req_ = (await ApiService.requestStart(req_._id)).data; toast("تم طلب البدء — بانتظار تأكيد العميل"); location.reload(); }
-          catch (e) { toast(e.message, "error"); }
-        });
+        if (!priceAccepted) {
+          note("لازم السعر يتفق عليه أولًا");
+        } else {
+          add("جاهز للبدء 🔧 (يطلب تأكيد البدء من العميل)", "btn-primary", async () => {
+            try { req_ = (await ApiService.requestStart(req_._id)).data; toast("تم طلب البدء — بانتظار تأكيد العميل"); location.reload(); }
+            catch (e) { toast(e.message, "error"); }
+          });
+        }
       } else if (req_.startStatus === "pending") {
         note("طلب البدء عند العميل — لو مردش خلال 30 دقيقة يبدأ تلقائيًا.");
       }
     } else if (NEXT[req_.status]) {
-      const ns = NEXT[req_.status][0], label = NEXT[req_.status][1];
-      add(label, "btn-primary", async () => {
-        try { req_ = (await ApiService.updateRequestStatus(req_._id, ns)).data; toast("تم تحديث الحالة"); location.reload(); }
-        catch (e) { toast(e.message, "error"); }
-      });
+      if (!priceAccepted) {
+        note("لازم السعر يتفق عليه أولًا");
+      } else {
+        const ns = NEXT[req_.status][0], label = NEXT[req_.status][1];
+        add(label, "btn-primary", async () => {
+          try { req_ = (await ApiService.updateRequestStatus(req_._id, ns)).data; toast("تم تحديث الحالة"); location.reload(); }
+          catch (e) { toast(e.message, "error"); }
+        });
+      }
     }
   }
   // إنشاء الميتنج من جانب الفني — الرابط بيتولّد تلقائيًا في الباك أند
@@ -422,6 +456,7 @@
       });
       toast("تم إنشاء الميتنج — الرابط جاهز دلوقتي للطرفين ✓");
       renderMeetLink();
+      renderInspection();
       if (providerMeetModal) providerMeetModal.hide();
       document.getElementById("pmForm").reset();
       const cb = document.getElementById("createMeetBtn");

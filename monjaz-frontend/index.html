@@ -63,23 +63,6 @@
 <style>
 #heroSearch button[type=submit]:active { transform: scale(.98); }
 </style>
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  /* Preflight OFF so Tailwind becomes an additive layer — Bootstrap stays intact. */
-  tailwind.config = {
-    corePlugins: { preflight: false },
-    theme: {
-      extend: {
-        colors: {
-          ink: '#0B3B36',
-          brand: '#00685F',
-          copper: '#C2551E',
-          paper: '#F7F5F0'
-        }
-      }
-    }
-  };
-</script>
 </head>
 <body>
 <div id="offlineBanner" class="d-none" role="status" aria-live="polite" style="position:fixed;top:0;left:0;right:0;z-index:2000;background:var(--error,#ba1a1a);color:var(--card,#fff);text-align:center;padding:.55rem 1rem;font-weight:700;font-size:.9rem;box-shadow:0 2px 10px rgba(0,0,0,.25)">أنت أوفلاين — بعض الأحاديث مش هتشتغل دلوقتي</div>
@@ -170,9 +153,9 @@
 <h4 class="section-title" data-i18n="ld_how">كيف تعمل منصة مُنجَز؟</h4>
 <div class="sequence mb-5">
 <div class="sequence-cell"><span class="sequence-no">1</span><b data-i18n="ld_s1">اختر الخدمة</b><p class="small text-muted mb-0" data-i18n="ld_s1d">ابحث وقارن حتى 3 فنيين موثّقين</p></div>
-<div class="sequence-cell"><span class="sequence-no">2</span><b data-i18n="ld_s2">أرسل الطلب</b><p class="small text-muted mb-0" data-i18n="ld_s2d">وصف + صور + عنوان + موعد</p></div>
-<div class="sequence-cell"><span class="sequence-no">3</span><b data-i18n="ld_s3">تابع التنفيذ</b><p class="small text-muted mb-0" data-i18n="ld_s3d">تتبع حي ومحادثة مع الفني</p></div>
-<div class="sequence-cell"><span class="sequence-no">4</span><b data-i18n="ld_s4">ادفع بالمحفظة</b><p class="small text-muted mb-0" data-i18n="ld_s4d">تحويل بضمان المنصة بعد الاتفاق</p></div>
+<div class="sequence-cell"><span class="sequence-no">2</span><b data-i18n="ld_s2">حجز الكشف مقدمًا</b><p class="small text-muted mb-0" data-i18n="ld_s2d">ادفع رسوم الكشف لمحفظة المنصة قبل قبول الفني</p></div>
+<div class="sequence-cell"><span class="sequence-no">3</span><b data-i18n="ld_s3">الكشف والاتفاق على السعر</b><p class="small text-muted mb-0" data-i18n="ld_s3d">كشف بالفيديو أو ميداني، ثم اتفق على السعر النهائي</p></div>
+<div class="sequence-cell"><span class="sequence-no">4</span><b data-i18n="ld_s4">التنفيذ والتقييم</b><p class="small text-muted mb-0" data-i18n="ld_s4d">التنفيذ والدفع بعد الاتفاق على السعر، ثم قيّم الخدمة</p></div>
 </div>
 
 <!-- Trust -->
