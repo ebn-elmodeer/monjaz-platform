@@ -18,6 +18,7 @@
 <div id="loader" class="text-center py-5"><div class="monjaz-card skeleton-card ds-card"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line" style="width:90%"></div><div class="skeleton skeleton-line" style="width:75%"></div><div class="skeleton skeleton-line mt-3" style="width:40%"></div></div></div>
 <div id="box" class="d-none"></div>
 <div id="payBox"></div>
+<div id="inspectionBox" class="mt-3"></div>
 <div id="stepWrap" class="monjaz-card mt-3 d-none ds-card"><h6 class="fw-bold mb-3">مسار التنفيذ الميداني</h6><div id="steps" class="stepper"></div></div>
 <div id="doneCard" class="monjaz-card mt-3 d-none text-center ds-card" style="border-top:4px solid var(--emerald)"></div>
 <div id="actions" class="d-flex flex-column gap-2 mt-3"></div>
@@ -91,6 +92,7 @@
     renderFlow();
     renderActions();
     renderPayBox();
+    renderInspection();
     renderRate();
     // الاتصال بالعميل عند الطلب فقط: الرقم مش موجود في بيانات الطلب العامة، بنجلبه من نقطة محمية عند الضغط
     const callCustBtn = document.getElementById("callCustBtn");
@@ -201,6 +203,43 @@
       const r = prompt("سبب رفض مساومة العميل:") || "";
       try { await ApiService.providerRespondPrice(req_._id, false, r); toast("تم الرفض"); location.reload(); }
       catch (e) { toast(e.message, "error"); }
+    };
+  }
+  // نتيجة الكشف وقرار العميل — تظهر بعد إنشاء الميتنج مباشرةً
+  function renderInspection() {
+    const box = document.getElementById("inspectionBox");
+    if (!box) return;
+    const inFlow = ["ACCEPTED", "ON_THE_WAY", "ARRIVED", "STARTED"].includes(req_.status);
+    // البطاقة تفضل ظاهرة لو الكشف اتعمل حتى لو الطلب اتلغي بقرار العميل
+    if (!inFlow && !req_.inspectionDoneAt) { box.innerHTML = ""; return; }
+    const cont = req_.customerContinue || "none";
+    let h = '<div class="monjaz-card ds-card" style="border-right:4px solid var(--primary)"><h6 class="fw-bold mb-2">🔍 نتيجة الكشف وقرار العميل</h6>';
+    if (!req_.inspectionDoneAt) {
+      h += '<p class="small text-muted mb-2">اكتب ملاحظات الكشف عشان العميل يقرر يكمل معاك ولا لا — السعر هيبقى مقفول لحد ما يوافق.</p>' +
+        '<label for="inspNoteIn" class="form-label small fw-bold">ملاحظات الكشف <span class="text-danger">*</span></label>' +
+        '<textarea id="inspNoteIn" class="form-control mb-2" rows="3" minlength="10" maxlength="1000" placeholder="ملاحظات الكشف — إيه المشكلة اللي لقيتها وإيه المطلوب إصلاحه"></textarea>' +
+        '<button id="inspSubmitBtn" class="btn btn-primary btn-sm w-100">إرسال نتيجة الكشف للعميل 🔍</button>';
+    } else if (cont === "none") {
+      h += '<div class="alert alert-info small mb-0">⏳ بانتظار قرار العميل... هيتوصله إشعار وهو يقرر.</div>';
+    } else if (cont === "yes") {
+      h += '<div class="alert alert-success small mb-0"><i class="fa-solid fa-circle-check"></i> العميل وافق على الاستمرار — تقدر تعرض السعر ✓</div>';
+    } else if (cont === "no") {
+      h += '<div class="alert alert-danger small mb-0"><i class="fa-solid fa-circle-xmark"></i> العميل قرر عدم الاستمرار — الطلب ملغي</div>';
+    } else {
+      h += '<div class="alert alert-light border small mb-0">تم إرسال نتيجة الكشف للعميل.</div>';
+    }
+    h += '</div>';
+    box.innerHTML = h;
+    const btn = document.getElementById("inspSubmitBtn");
+    if (btn) btn.onclick = async function () {
+      const note = document.getElementById("inspNoteIn").value.trim();
+      if (note.length < 10) return toast("اكتب ملاحظات الكشف (10 أحرف على الأقل)", "error");
+      setLoading(btn, true, "جاري الإرسال...");
+      try {
+        await ApiService.submitInspection(req_._id, note);
+        toast("تم إرسال نتيجة الكشف للعميل 🔍");
+        location.reload();
+      } catch (e) { toast(e.message, "error"); setLoading(btn, false); }
     };
   }
   // تقييم الفني → العميل (بعد بدء الشغل، مرة واحدة لكل طلب)

@@ -25,6 +25,7 @@
 <div><b id="reqNo">—</b> <span class="verified-pill"><span class="avail-dot"></span> <span data-i18n="tr_active">خدمة نشطة الآن</span></span><div class="small text-muted" data-i18n="tr_live">تحديث مباشر لحالة الفني</div></div>
 <div id="statusLine"></div><button id="printBtn" type="button" class="btn btn-sm btn-outline-secondary no-print d-none">🖨️ طباعة الإيصال</button></div></div>
 <div id="remoteBox"></div>
+<div id="inspectionDecisionBox"></div>
 <div class="monjaz-card mb-3 ds-card"><h6 class="fw-bold mb-3" data-i18n="tr_steps">مراحل تنفيذ الطلب</h6><div id="timeline" class="stepper"></div><div id="rejectBox"></div>
 <div class="d-flex gap-2 mt-3 flex-wrap"><button id="cancelBtn" class="btn btn-outline-danger btn-sm d-none" data-i18n="tr_cancel">إلغاء الطلب</button>
 <a id="rateBtn" class="btn btn-primary btn-sm d-none ds-btn" data-i18n="tr_rate">قيّم الخدمة الآن ←</a>
@@ -168,6 +169,7 @@
     if (x.isUrgent) document.getElementById("reqNo").innerHTML += ' <span class="badge text-bg-warning">⚡ مستعجل</span>';
     document.getElementById("waSupport").href = CONFIG.waLink(t("tr_wa_q") + Mnjz.shortId(x));
     document.getElementById("statusLine").innerHTML = statusBadge(x.status);
+    renderInspectionDecision(x);
     // كشف بالفيديو (الافتراضي): بطاقة تنبيه بارزة + زر فتح الميتنج + تحويل لكشف ميداني للعميل فقط
     if (x.inspectionType === "remote") {
       var linkedUrl = "";
@@ -351,6 +353,43 @@
     }).then(function (m) { renderMsgs(m.data.messages || []); initSocket(); })
     .catch(function (e) { document.getElementById("msgs").innerHTML = '<span class="text-muted small">' + t("tr_chat_err") + esc(e.message) + "</span>"; });
   }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; });
+
+  // قرار العميل بعد الكشف: عرض نتيجة الكشف + الموافقة على الاستمرار أو الإلغاء
+  function renderInspectionDecision(x) {
+    const box = document.getElementById("inspectionDecisionBox");
+    if (!box) return;
+    if (!x.inspectionDoneAt) { box.innerHTML = ""; return; }
+    const cont = x.customerContinue || "none";
+    const noteHtml = '<div class="border rounded p-2 small mb-3" style="background:var(--ds-paper)">نتيجة الكشف: <b>' + esc(x.inspectionNote || "—") + "</b></div>";
+    if (cont === "yes") {
+      box.innerHTML = '<div class="monjaz-card mb-3 ds-card" style="border-right:4px solid var(--emerald)">' + noteHtml +
+        '<div class="alert alert-success small mb-0"><i class="fa-solid fa-circle-check"></i> وافقت على الاستمرار مع الفني ✓ — تقدر تتابع السعر تحت.</div></div>';
+      return;
+    }
+    if (cont === "no") {
+      box.innerHTML = '<div class="monjaz-card mb-3 ds-card" style="border-right:4px solid #dc3545">' + noteHtml +
+        '<div class="alert alert-danger small mb-0"><i class="fa-solid fa-circle-xmark"></i> تم إلغاء الطلب</div></div>';
+      return;
+    }
+    if (me.role !== "customer") { box.innerHTML = ""; return; }
+    box.innerHTML = '<div class="monjaz-card mb-3 ds-card" style="border-right:4px solid var(--primary)">' +
+      '<h6 class="fw-bold mb-2"><i class="fa-solid fa-magnifying-glass text-primary"></i> نتيجة الكشف — قرارك</h6>' + noteHtml +
+      '<p class="fw-bold small mb-2">هل عايز تكمل مع الفني وتخليه يجي يشتغل؟</p>' +
+      '<textarea id="contNoteIn" class="form-control form-control-sm mb-2" rows="2" maxlength="500" placeholder="ملاحظة للفني (اختياري)"></textarea>' +
+      '<div class="d-flex gap-2 flex-wrap"><button id="contYes" class="btn btn-sm btn-success ds-btn">موافق، أكمل ✓</button>' +
+      '<button id="contNo" class="btn btn-sm btn-outline-danger">لا، مش عايز</button></div></div>';
+    const send = async function (decision, btn) {
+      const note = document.getElementById("contNoteIn").value.trim();
+      setLoading(btn, true, "جاري الإرسال...");
+      try {
+        await ApiService.decideContinue(x._id, decision, note);
+        toast(decision === "yes" ? "تم تسجيل موافقتك — الفني هيقدر يعرض السعر ✓" : "تم تسجيل قرارك — الطلب ملغي");
+        location.reload();
+      } catch (e) { toast(e.message, "error"); setLoading(btn, false); }
+    };
+    document.getElementById("contYes").onclick = function () { send("yes", this); };
+    document.getElementById("contNo").onclick = function () { send("no", this); };
+  }
 
   function renderMaterials(x) {
     const box = document.getElementById("matBox");

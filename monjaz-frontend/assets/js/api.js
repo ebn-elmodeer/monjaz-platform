@@ -317,6 +317,18 @@
         method: "PATCH", headers: authHeaders(), body: JSON.stringify(reason ? { reason } : {}),
       }).then(parse);
     },
+    // نتيجة الكشف: الفني يرسل الملاحظات للعميل — PATCH /requests/:id/inspection-note { inspectionNote } (10 أحرف على الأقل)
+    submitInspection(requestId, inspectionNote) {
+      return fetch(base() + "/requests/" + encodeURIComponent(requestId) + "/inspection-note", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ inspectionNote }),
+      }).then(parse);
+    },
+    // قرار العميل بعد الكشف: 'yes' يسمح للفني بعرض السعر، 'no' يلغي الطلب — PATCH /requests/:id/continue { decision, note? }
+    decideContinue(requestId, decision, note) {
+      return fetch(base() + "/requests/" + encodeURIComponent(requestId) + "/continue", {
+        method: "PATCH", headers: authHeaders(), body: JSON.stringify({ decision, note: note || undefined }),
+      }).then(parse);
+    },
     // التأكيد المزدوج: الفني يعلن وصوله -> العميل يؤكد الوصول فعلًا
     arriveRequest(id) {
       return fetch(base() + "/requests/" + id + "/arrive", {

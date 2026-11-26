@@ -261,7 +261,8 @@ const offerPrice = async (req, res) => {
     const request = await requestService.offerPrice(req.params.id, req.user.userId, req.body.agreedPrice, req.body.reason, req.body.materialsIncluded);
     res.json({ success: true, message: 'تم إرسال عرض السعر للعميل', data: request });
   } catch (error) {
-    const code = error.message.includes('غير موجود') ? 404 : 409;
+    const code = error.status || (error.message.includes('غير موجود') ? 404
+      : error.message.includes('صلاحية') ? 403 : 409);
     console.error('Offer price error:', error);
     res.status(code).json({ success: false, message: error.message });
   }
@@ -447,7 +448,8 @@ const requestStart = async (req, res) => {
     const request = await requestService.requestStart(req.params.id, req.user.userId);
     res.json({ success: true, message: 'تم طلب بدء الشغل — بانتظار تأكيد العميل', data: request });
   } catch (error) {
-    const code = error.message.includes('غير موجود') ? 404 : 409;
+    const code = error.status || (error.message.includes('غير موجود') ? 404
+      : error.message.includes('صلاحية') ? 403 : 409);
     res.status(code).json({ success: false, message: error.message });
   }
 };
@@ -517,6 +519,37 @@ const checkCoupon = async (req, res) => {
     }
     console.error('Check coupon error:', error);
     res.status(500).json({ success: false, message: 'حدث خطأ في الخادم' });
+  }
+};
+
+// الفني يسجّل نتيجة الكشف (المشكلة + المطلوب) — العميل بعدين يقرر يكمّل ولا لا
+const submitInspection = async (req, res) => {
+  try {
+    const request = await requestService.submitInspection(req.params.id, req.user.userId, req.body.inspectionNote);
+    res.json({ success: true, message: 'تم تسجيل نتيجة الكشف — بانتظار قرار العميل', data: request });
+  } catch (error) {
+    const code = error.status || (error.message.includes('غير موجود') ? 404
+      : error.message.includes('صلاحية') ? 403 : 422);
+    console.error('Submit inspection error:', error);
+    res.status(code).json({ success: false, message: error.message });
+  }
+};
+
+// العميل يقرر الاستمرار مع الفني بعد الكشف (yes/no)
+const decideContinue = async (req, res) => {
+  try {
+    const request = await requestService.decideContinue(req.params.id, req.user.userId, req.body.decision, req.body.note);
+    res.json({
+      success: true,
+      message: req.body.decision === 'yes' ? 'تم تسجيل موافقتك على الاستمرار' : 'تم تسجيل قرارك — أُلغي الطلب',
+      data: request
+    });
+  } catch (error) {
+    const code = error.status || (error.message.includes('غير موجود') ? 404
+      : error.message.includes('صلاحية') ? 403
+      : error.message.includes('تم اتخاذ القرار بالفعل') ? 409 : 422);
+    console.error('Decide continue error:', error);
+    res.status(code).json({ success: false, message: error.message });
   }
 };
 
@@ -670,6 +703,8 @@ module.exports = {
   markArrived,
   confirmArrival,
   escalateInspection,
+  submitInspection,
+  decideContinue,
   requestStart,
   confirmStart,
   providerCancel,

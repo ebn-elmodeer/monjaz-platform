@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const requestController = require('../controllers/request.controller');
-const { createRequestValidation, acceptRequestValidation, rejectRequestValidation, updateStatusValidation, cancelRequestValidation, createRatingValidation, getRequestValidation, priceOfferValidation, priceResponseValidation, priceCounterValidation, providerPriceResponseValidation, openDisputeValidation, providerRateValidation, checkCouponValidation, escalateInspectionValidation } = require('../validators/request.validator');
+const { createRequestValidation, acceptRequestValidation, rejectRequestValidation, updateStatusValidation, cancelRequestValidation, createRatingValidation, getRequestValidation, priceOfferValidation, priceResponseValidation, priceCounterValidation, providerPriceResponseValidation, openDisputeValidation, providerRateValidation, checkCouponValidation, escalateInspectionValidation, submitInspectionValidation, continueDecisionValidation } = require('../validators/request.validator');
 const authMiddleware = require('../middleware/auth.middleware');
 const requireRole = require('../middleware/role.middleware');
 const { authRateLimiter } = require('../middleware/rateLimiter');
@@ -117,6 +117,26 @@ router.patch(
   escalateInspectionValidation,
   handleValidationErrors,
   requestController.escalateInspection
+);
+
+// الفني يسجّل نتيجة الكشف — قبل أي مسار PATCH عام (بوابة قرار العميل بالاستمرار)
+router.patch(
+  '/:id/inspection-note',
+  authMiddleware,
+  requireRole('provider'),
+  submitInspectionValidation,
+  handleValidationErrors,
+  requestController.submitInspection
+);
+
+// العميل يقرر الاستمرار مع الفني بعد الكشف (yes/no) — قبل أي مسار PATCH عام
+router.patch(
+  '/:id/continue',
+  authMiddleware,
+  requireRole('customer'),
+  continueDecisionValidation,
+  handleValidationErrors,
+  requestController.decideContinue
 );
 
 // الفني يشارك موقعه اللحظي أثناء الطريق (يظهر للعميل على الخريطة)

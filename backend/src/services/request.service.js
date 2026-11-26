@@ -703,6 +703,12 @@ const requestStart = async (requestId, providerId) => {
   if (!request) throw new Error('الطلب غير موجود');
   if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لبدء هذا الطلب');
   request = await applyAutoConfirms(request);
+  // بوابة نتيجة الكشف: الطلبات اللي اتسجّل فيها كشف لازم العميل يوافق على الاستمرار أولًا
+  if (request.inspectionDoneAt && request.customerContinue !== 'yes') {
+    const error = new Error('لازم العميل يوافق على الاستمرار بعد الكشف قبل عرض السعر');
+    error.status = 422;
+    throw error;
+  }
   const isRemote = request.inspectionType === 'remote';
   // الكشف عن بُعد: المعاينة حصلت في الميتنج — ما فيش وصول ميداني مطلوب
   if (request.status !== 'ARRIVED' && !(isRemote && request.status === 'ACCEPTED')) {
@@ -1013,16 +1019,24 @@ const calcFees = (agreedPrice) => {
   return { fee, payout: agreedPrice - fee };
 };
 
-// الفني يعرض السعر النهائي بعد المعاينة — كشف عن بُعد يسمح بالتسعير بعد القبول مباشرة (بدون وصول فعلي)
+// الفني يعرض السعر النهائي بعد المعاينة — الكشف عن بُعد يتسعّر من ACCEPTED/ON_THE_WAY/ARRIVED بعد موافقة العميل على الاستمرار
 const offerPrice = async (requestId, providerId, agreedPrice, reason, materialsIncluded) => {
   const request = await ServiceRequest.findById(requestId);
   if (!request) throw new Error('الطلب غير موجود');
   if (request.providerId.toString() !== providerId) throw new Error('ليس لديك صلاحية لتسعير هذا الطلب');
+  // بوابة نتيجة الكشف: بعد تسجيل الفني للكشف لازم العميل يوافق على الاستمرار قبل عرض السعر.
+  // الطلبات القديمة اللي مفيهاش inspectionDoneAt مش متأثرة بالقاعدة دي.
+  if (request.inspectionDoneAt && request.customerContinue !== 'yes') {
+    const error = new Error('لازم العميل يوافق على الاستمرار بعد الكشف قبل عرض السعر');
+    error.status = 422;
+    throw error;
+  }
   const isRemote = request.inspectionType === 'remote';
+  // ACCEPTED للكشف عن بُعد بقى مشروط بموافقة العميل على الاستمرار (البوابة فوق) — مش سماح مطلق زي قبل كده
   const allowedStatuses = isRemote ? ['ACCEPTED', 'ON_THE_WAY', 'ARRIVED'] : ['ARRIVED', 'STARTED'];
   if (!allowedStatuses.includes(request.status)) {
     throw new Error(isRemote
-      ? 'التسعير متاح بعد قبول الطلب في الكشف عن بُعد (ميتنج فيديو)'
+      ? 'التسعير متاح بعد الكشف عن بُعد وموافقة العميل على الاستمرار (ميتنج فيديو)'
       : 'التسعير يتم بعد الوصول للموقع والمعاينة فقط');
   }
   await applyAutoConfirms(request);
@@ -1432,6 +1446,8 @@ module.exports = {
   markArrived,
   confirmArrival,
   escalateToOnsite,
+  submitInspection,
+  decideContinue,
   requestStart,
   confirmStart,
   providerCancel,
