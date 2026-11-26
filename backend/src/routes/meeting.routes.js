@@ -7,6 +7,9 @@ const requireRole = require('../middleware/role.middleware');
 // كل المسارات تتطلب مصادقة (الملكية تُتحقق داخل الخدمة)
 router.use(authMiddleware);
 
+// الفني ينشئ ميتنج مع عميل طلبه مباشرةً (مسار مختلف عن مسار العميل)
+router.post('/by-provider', requireRole('provider'), meetingController.proposeByProvider);
+
 // العميل يقترح ميتنجًا جديدًا
 router.post('/', requireRole('customer'), meetingController.proposeMeeting);
 

@@ -778,6 +778,13 @@
         method: "POST", headers: authHeaders(), body: JSON.stringify(data),
       }).then(parse);
     },
+    // الفني ينشئ ميتنج مع عميل طلبه: {requestId, date, timeFrom, timeTo, notes?, durationMinutes?}
+    // العميل والخدمة والسعر/المدة تُحدد في الباك أند من الطلب وإعدادات الفني
+    createMeetingByProvider(data) {
+      return fetch(base() + "/meetings/by-provider", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify(data),
+      }).then(parse);
+    },
     // رد الفني على ميتنج مقترح — meetUrl اختياري (رابط Google Meet مثلًا)
     respondMeeting(id, accept, meetUrl) {
       return fetch(base() + "/meetings/" + id + "/respond", {

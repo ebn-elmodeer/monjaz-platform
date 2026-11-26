@@ -216,6 +216,99 @@ const proposeMeeting = async (customerId, data = {}) => {
   return meeting;
 };
 
+// الفني ينشئ ميتنج مع عميل طلب مقبول — العميل والخدمة والسعر/المدة تُؤخذ من الطلب وإعدادات الفني، لا من العميل
+const proposeMeetingByProvider = async (providerId, data = {}) => {
+  const requestId = data.requestId;
+  if (!validId(requestId)) throw bad('معرف الطلب غير صحيح');
+
+  const request = await ServiceRequest.findById(requestId).lean();
+  if (!request) throw fail('الطلب غير موجود', 404);
+  if (!request.providerId || request.providerId.toString() !== String(providerId)) {
+    throw forbidden('ليس لديك صلاحية لإنشاء ميتنج لهذا الطلب');
+  }
+  const customerId = request.customerId;
+  if (!customerId) throw bad('العميل غير موجود في هذا الطلب');
+
+  // إعدادات الفني للاستشارة: نسخة منه تُحفظ في الميتنج وقت الإنشاء
+  const profile = await ProviderProfile.findOne({ userId: providerId })
+    .select('consultationPrice consultationDuration')
+    .lean();
+  const price = normalizePrice(profile && profile.consultationPrice);
+  const providerDuration = clampDuration(profile && profile.consultationDuration, 60);
+
+  // نفس التحقق المستخدم في اقتراح العميل
+  const date = String(data.date || '').trim();
+  if (!DATE_RE.test(date)) throw bad('صيغة التاريخ غير صحيحة (YYYY-MM-DD)');
+
+  const timeFrom = String(data.timeFrom || '').trim();
+  const timeTo = String(data.timeTo || '').trim();
+  if (!TIME_RE.test(timeFrom) || !TIME_RE.test(timeTo)) throw bad('صيغة الوقت غير صحيحة (HH:mm)');
+
+  const notes = String(data.notes || '').trim();
+  if (notes.length > 500) throw bad('الملاحظات لا يمكن أن تتجاوز 500 حرف');
+
+  // الرابط ما بيتولّدش دلوقتي — بيتولّد تلقائيًا قبيل موعد الاستشارة
+  const meetUrl = '';
+
+  let durationMinutes;
+  if (data.durationMinutes !== undefined && data.durationMinutes !== null && data.durationMinutes !== '') {
+    const slot = minutesBetween(timeFrom, timeTo);
+    durationMinutes = (slot >= 15 && slot <= 480)
+      ? clampDuration(slot, providerDuration)
+      : clampDuration(data.durationMinutes, providerDuration);
+  } else {
+    durationMinutes = providerDuration;
+  }
+
+  // الخدمة والغرض من الطلب — لا نثق في قيم العميل (الفني هو صاحب الطلب)
+  const serviceId = request.serviceId || null;
+  const purpose = request.inspectionType === 'remote' ? 'inspection' : 'consultation';
+
+  const meeting = await Meeting.create({
+    customerId,
+    providerId,
+    requestId: request._id,
+    serviceId,
+    purpose,
+    date,
+    timeFrom,
+    timeTo,
+    notes,
+    durationMinutes,
+    price,
+    meetUrl,
+    status: 'proposed',
+    createdBy: providerId
+  });
+
+  const provider = await User.findById(providerId).select('name').lean();
+  const providerName = (provider && provider.name) || 'الفني';
+  const requestLabel = request.orderNumber || requestId.toString();
+  notify(
+    customerId,
+    'MEETING_PROPOSED',
+    'الفني يقترح ميتنج 🎥',
+    `اقترح ${providerName} ميتنجًا معك يوم ${date} من ${timeFrom} إلى ${timeTo} لشرح المشكلة ومناقشتها${notes ? ` — ${notes}` : ''} — الطلب ${requestLabel} — الاستشارة ${price} ج.م / ${durationMinutes} دقيقة`,
+    request._id
+  );
+
+  // تدقيق fire-and-forget — فشل التدقيق لا يكسر إنشاء الميتنج
+  try {
+    const auditService = require('./audit.service');
+    if (typeof auditService.record === 'function') {
+      auditService.record({
+        actorId: providerId,
+        action: 'MEETING_PROPOSED_BY_PROVIDER',
+        targetType: 'Meeting',
+        targetId: meeting._id.toString(),
+        details: `طلب ${requestLabel} — ${date} ${timeFrom}-${timeTo}`
+      });
+    }
+  } catch (_) {}
+
+  return meeting;
+};
+
 // الرابط يتولّد تلقائيًا لما موعد الاستشارة يقرب (قبل الموعد بـ 10 دقائق)
 // بنستخدمه عند كل قراءة للميتنجات — فمفيش cron مطلوب (يناسب الاستضافة المجانية)
 const ensureMeetUrl = async (meeting) => {
@@ -344,6 +437,7 @@ const cancelMeeting = async (meetingId, userId) => {
 
 module.exports = {
   proposeMeeting,
+  proposeMeetingByProvider,
   getMyMeetings,
   respondMeeting,
   completeMeeting,

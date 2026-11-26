@@ -48,6 +48,20 @@ const proposeMeeting = async (req, res) => {
   }
 };
 
+// الفني ينشئ ميتنج مباشرةً مع عميل طلب مقبول
+const proposeByProvider = async (req, res) => {
+  try {
+    const meeting = await meetingService.proposeMeetingByProvider(req.user.userId, req.body);
+    res.status(201).json({
+      success: true,
+      message: 'تم إنشاء الميتنج ✓',
+      data: meeting
+    });
+  } catch (error) {
+    handleError(res, error, 'Propose meeting by provider error:');
+  }
+};
+
 const getMyMeetings = async (req, res) => {
   try {
     const meetings = await meetingService.getMyMeetings(req.user.userId);
@@ -94,6 +108,7 @@ const cancelMeeting = async (req, res) => {
 
 module.exports = {
   proposeMeeting,
+  proposeByProvider,
   getMyMeetings,
   respondMeeting,
   completeMeeting,

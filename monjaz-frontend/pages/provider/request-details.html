@@ -37,6 +37,21 @@
 <div class="modal-footer"><button class="btn btn-light btn-sm" data-bs-dismiss="modal">العودة للطلب</button>
 <button id="rejGo" class="btn btn-danger btn-sm">تأكيد رفض الطلب</button></div>
 </div></div></div>
+
+<!-- نافذة إنشاء ميتنج مع العميل من جانب الفني -->
+<div class="modal fade" id="providerMeetModal" tabindex="-1" aria-labelledby="pmTitle"><div class="modal-dialog modal-dialog-centered"><div class="modal-content" style="border-radius:16px">
+<div class="modal-header"><h6 class="modal-title fw-bold" id="pmTitle"><i class="fa-solid fa-video text-primary"></i> أنشئ ميتنج مع العميل 🎥</h6><button class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button></div>
+<div class="modal-body">
+<p class="small text-muted mb-3">هتقدر تشرح المشكلة للعميل وتناقشها معاه على Google Meet. الميتنج هيظهر للعميل في «اجتماعاتي» فور إنشائه.</p>
+<form id="pmForm">
+<div class="row g-2 mb-3"><div class="col-12 col-md-5"><label for="pmDate" class="form-label small fw-bold">التاريخ <span class="text-danger">*</span></label><input id="pmDate" type="date" class="form-control" required></div><div class="col-6 col-md-3"><label for="pmFrom" class="form-label small fw-bold">من</label><input id="pmFrom" type="time" class="form-control" value="10:00" required></div><div class="col-6 col-md-3"><label for="pmTo" class="form-label small fw-bold">إلى</label><input id="pmTo" type="time" class="form-control" value="11:00" required></div></div>
+<div class="mb-3"><label for="pmDuration" class="form-label small fw-bold">المدة</label><select id="pmDuration" class="form-select"><option value="30">30 دقيقة</option><option value="60" selected>60 دقيقة</option><option value="90">90 دقيقة</option></select></div>
+<div class="mb-3"><label for="pmNotes" class="form-label small fw-bold">ملاحظات (اختياري)</label><textarea id="pmNotes" class="form-control" rows="3" maxlength="500" placeholder="موضوع الميتنج..."></textarea></div>
+<div class="alert alert-light border small py-2 mb-3"><i class="fa-solid fa-video text-primary"></i> رابط Google Meet بيتولّد تلقائيًا قبيل الموعد — مش محتاج تدخل رابط 🎥</div>
+<div id="pmErr" class="alert alert-danger py-2 small d-none"></div>
+<button type="submit" id="pmSubmit" class="btn btn-primary w-100">إنشاء الميتنج ✓</button>
+</form></div>
+</div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../../assets/js/config.js?v=46"></script>
 <script src="../../assets/js/api.js?v=46"></script>
@@ -51,6 +66,8 @@
   const FLOW_AR = { ACCEPTED: "تم القبول", ON_THE_WAY: "في الطريق", ARRIVED: "وصلت للموقع", STARTED: "بدء الصيانة", COMPLETED: "إنهاء وتحصيل" };
   const NEXT = { ACCEPTED: ["ON_THE_WAY", "أنا في الطريق إلى العميل"] };
   let req_ = null;
+  let providerMeetModal = null;
+  function todayStr() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   if (!id) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">معرف الطلب مفقود</div>'; return; }
   ApiService.getRequestById(id).then(function (r) {
     req_ = r.data;
@@ -69,6 +86,7 @@
       "<div class='alert alert-info small mt-2 mb-0'>قيمة الكشف <b>" + esc(req_.inspectionFee) + " ج.م</b> محجوزة عند المنصة وتتحول لمحفظتك — والاتفاق على الإجمالي بعد الفحص</div>" +
       // رقم العميل ما بيظهرش في الصفحة خالص — الاتصال بيتم عند الطلب عبر نقطة محمية
       '<div class="d-flex gap-2 mt-2"><button id="callCustBtn" class="btn btn-sm btn-outline-success d-none">📞 اتصل بالعميل</button>' +
+      '<button id="createMeetBtn" class="btn btn-sm btn-info d-none"><i class="fa-solid fa-video"></i> أنشئ ميتنج مع العميل 🎥</button>' +
       '<a class="btn btn-sm btn-outline-primary" href="../customer/tracking?id=' + encodeURIComponent(req_.id || req_._id) + '">محادثة فورية</a></div></div>';
     renderFlow();
     renderActions();
@@ -88,6 +106,17 @@
         } catch (e) {
           toast((e && (e.status === 403 || e.status === 404)) ? "مفيش صلاحية لعرض رقم العميل" : ((e && e.message) || "تعذّر الاتصال"), "error");
         }
+      };
+    }
+    // الفني ينشئ ميتنج مع العميل مباشرةً بعد قبول الطلب
+    const createMeetBtn = document.getElementById("createMeetBtn");
+    if (createMeetBtn && ["ACCEPTED", "ON_THE_WAY", "ARRIVED", "STARTED"].includes(req_.status)) {
+      createMeetBtn.classList.remove("d-none");
+      createMeetBtn.onclick = function () {
+        document.getElementById("pmDate").min = todayStr();
+        document.getElementById("pmErr").classList.add("d-none");
+        if (!providerMeetModal) providerMeetModal = new bootstrap.Modal(document.getElementById("providerMeetModal"));
+        providerMeetModal.show();
       };
     }
   }).catch(function (e) { document.getElementById("loader").innerHTML = '<div class="alert alert-danger">' + esc(e.message) + "</div>"; });
@@ -281,6 +310,43 @@
       });
     }
   }
+  // إنشاء الميتنج من جانب الفني — الرابط بيتولّد تلقائيًا في الباك أند
+  document.getElementById("pmForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const errBox = document.getElementById("pmErr");
+    errBox.classList.add("d-none");
+    if (!req_ || !req_._id) return;
+    const date = document.getElementById("pmDate").value;
+    const timeFrom = document.getElementById("pmFrom").value;
+    const timeTo = document.getElementById("pmTo").value;
+    if (!date || !timeFrom || !timeTo) {
+      errBox.textContent = "اختر التاريخ والوقت أولًا"; errBox.classList.remove("d-none"); return;
+    }
+    const btn = document.getElementById("pmSubmit");
+    setLoading(btn, true, "جاري الإنشاء...");
+    try {
+      await ApiService.createMeetingByProvider({
+        requestId: req_._id,
+        date: date,
+        timeFrom: timeFrom,
+        timeTo: timeTo,
+        notes: document.getElementById("pmNotes").value.trim() || undefined,
+        durationMinutes: Number(document.getElementById("pmDuration").value)
+      });
+      toast("تم إنشاء الميتنج — هتظهر للعميل في «اجتماعاتي» ✓");
+      if (providerMeetModal) providerMeetModal.hide();
+      document.getElementById("pmForm").reset();
+      const cb = document.getElementById("createMeetBtn");
+      if (cb) {
+        cb.disabled = true;
+        cb.classList.replace("btn-info", "btn-secondary");
+        cb.innerHTML = '<i class="fa-solid fa-check"></i> تم إنشاء الميتنج ✓';
+      }
+    } catch (err) {
+      errBox.textContent = (err && err.message) || "تعذّر إنشاء الميتنج";
+      errBox.classList.remove("d-none");
+    } finally { setLoading(btn, false); }
+  });
   document.getElementById("rejGo").onclick = async () => {
     const sel = document.querySelector('input[name="rr"]:checked');
     const extra = document.getElementById("rejText").value.trim();
