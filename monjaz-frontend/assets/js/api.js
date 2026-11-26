@@ -788,6 +788,12 @@
     getMeeting(id) {
       return fetch(base() + "/meetings/" + encodeURIComponent(id), { headers: authHeaders(false) }).then(parse);
     },
+    // توليد رابط لميتنج قديم بدون رابط — PATCH /meetings/:id/ensure-link
+    ensureMeetingLink(id) {
+      return fetch(base() + "/meetings/" + encodeURIComponent(id) + "/ensure-link", {
+        method: "PATCH", headers: authHeaders(),
+      }).then(parse);
+    },
     // اقتراح ميتنج جديد: {providerId, requestId?, serviceId?, date, timeFrom, timeTo, notes?, meetUrl?}
     createMeeting(data) {
       return fetch(base() + "/meetings", {

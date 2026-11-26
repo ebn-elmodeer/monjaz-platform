@@ -16,6 +16,9 @@ router.post('/', requireRole('customer'), meetingController.proposeMeeting);
 // ميتنجات المستخدم (عميل أو فني)
 router.get('/my', meetingController.getMyMeetings);
 
+// توليد رابط لميتنج قديم بدون رابط — قبل المسارات العامة (/meetings/:id/...)
+router.patch('/:id/ensure-link', meetingController.ensureLink);
+
 // تفاصيل ميتنج واحد — التحقق من كون المستخدم طرفًا فيه داخل الخدمة
 router.get('/:id', meetingController.getMeeting);
 

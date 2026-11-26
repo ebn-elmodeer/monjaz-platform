@@ -140,12 +140,30 @@
       const found = arr.find(function (m) {
         const linked = m.requestId && (m.requestId._id || m.requestId.id || m.requestId);
         const st = String(m.status || "").toLowerCase();
-        return linked && String(linked) === rid && (st === "proposed" || st === "accepted");
+        return linked && String(linked) === rid && ["proposed", "accepted", "completed"].indexOf(st) >= 0;
       });
       const url = found && safeMeetUrl(found.meetUrl);
-      box.innerHTML = url
-        ? '<div class="monjaz-card ds-card"><a class="btn btn-sm btn-success" href="' + esc(url) + '" target="_blank" rel="noopener"><i class="fa-solid fa-video"></i> 🎥 رابط الميتنج</a></div>'
-        : "";
+      if (url) {
+        box.innerHTML = '<div class="monjaz-card ds-card"><a class="btn btn-sm btn-success" href="' + esc(url) + '" target="_blank" rel="noopener"><i class="fa-solid fa-video"></i> 🎥 رابط الميتنج</a></div>';
+        return;
+      }
+      if (!found) { box.innerHTML = ""; return; }
+      // ميتنج قديم بدون رابط: زر يدوي لتوليد الرابط
+      const mid = String(found._id || found.id || "");
+      box.innerHTML = '<div class="monjaz-card ds-card"><button type="button" id="ensureMeetLinkBtn" class="btn btn-sm btn-outline-info"><i class="fa-solid fa-video"></i> إنشاء رابط الميتنج 🎥</button></div>';
+      const eb = document.getElementById("ensureMeetLinkBtn");
+      if (eb) eb.onclick = async function () {
+        if (!mid) return toast("معرف الميتنج غير متاح", "error");
+        setLoading(eb, true, "جاري الإنشاء...");
+        try {
+          await ApiService.ensureMeetingLink(mid);
+          toast("تم إنشاء رابط الميتنج 🎥");
+          location.reload();
+        } catch (err) {
+          toast((err && err.message) || "تعذّر إنشاء الرابط", "error");
+          setLoading(eb, false);
+        }
+      };
     }).catch(function () { box.innerHTML = ""; });
   }
 

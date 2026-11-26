@@ -121,6 +121,10 @@
       var meetLabel = st === "proposed" ? "🎥 رابط الميتنج" : "انضم للميتنج 🎥";
       h += '<a class="btn btn-sm btn-success" href="' + esc(meet) + '" target="_blank" rel="noopener"><i class="fa-solid fa-video"></i> ' + meetLabel + "</a>";
     }
+    // سجلات قديمة بدون رابط: زر يدوي لتوليد الرابط بدل ما الميتنج يظهر من غير زر انضمام
+    if ((st === "proposed" || st === "accepted" || st === "completed") && !meet) {
+      h += '<button class="btn btn-sm btn-outline-info" data-meet-act="ensure-link" type="button"><i class="fa-solid fa-video"></i> إنشاء رابط الميتنج 🎥</button>';
+    }
     if (isProvider && st === "proposed") {
       h += '<div class="input-group input-group-sm" style="max-width:340px">' +
         '<input type="url" dir="ltr" class="form-control" data-meet-url placeholder="رابط Google Meet (اختياري)">' +
@@ -149,14 +153,16 @@
     if (urlVal && !safeMeetUrl(urlVal)) { toast("اكتب رابط صحيح يبدأ بـ https://", "error"); return; }
     if (act === "complete" && !confirm("تأكيد إتمام الميتنج؟")) return;
     if (act === "cancel" && !confirm("تأكيد إلغاء الميتنج؟")) return;
-    var msg = { accept: "تم تأكيد الميتنج ✓", reject: "تم رفض الميتنج", complete: "تم إتمام الميتنج ✓", cancel: "تم إلغاء الميتنج" }[act];
+    var msg = { accept: "تم تأكيد الميتنج ✓", reject: "تم رفض الميتنج", complete: "تم إتمام الميتنج ✓", cancel: "تم إلغاء الميتنج", "ensure-link": "تم إنشاء رابط الميتنج 🎥" }[act];
     setLoading(b, true);
     try {
       if (act === "accept") await ApiService.respondMeeting(mid, true, urlVal);
       else if (act === "reject") await ApiService.respondMeeting(mid, false);
       else if (act === "complete") await ApiService.completeMeeting(mid);
       else if (act === "cancel") await ApiService.cancelMeeting(mid);
+      else if (act === "ensure-link") await ApiService.ensureMeetingLink(mid);
       toast(msg || "تم تحديث الميتنج");
+      if (act === "ensure-link") { location.reload(); return; }
       load();
     } catch (err) {
       setLoading(b, false);

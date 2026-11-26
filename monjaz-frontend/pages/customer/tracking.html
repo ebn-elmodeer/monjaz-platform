@@ -112,13 +112,11 @@
       var found = arr.find(function (m) {
         var linked = m.requestId && (m.requestId._id || m.requestId.id || m.requestId);
         var st = String(m.status || "").toLowerCase();
-        return linked && String(linked) === rid && (st === "proposed" || st === "accepted");
+        return linked && String(linked) === rid && ["proposed", "accepted", "completed"].indexOf(st) >= 0;
       });
       var url = found && safeRemoteMeetUrl(found.meetUrl);
-      box.innerHTML = url
-        ? '<div class="monjaz-card mb-3 ds-card"><a class="btn btn-sm btn-success" href="' + esc(url) + '" target="_blank" rel="noopener"><i class="fa-solid fa-video"></i> 🎥 رابط الميتنج</a></div>'
-        : "";
       if (url) {
+        box.innerHTML = '<div class="monjaz-card mb-3 ds-card"><a class="btn btn-sm btn-success" href="' + esc(url) + '" target="_blank" rel="noopener"><i class="fa-solid fa-video"></i> 🎥 رابط الميتنج</a></div>';
         var remoteAnchor = document.querySelector("#remoteBox a");
         if (remoteAnchor) {
           remoteAnchor.href = url;
@@ -126,7 +124,25 @@
           remoteAnchor.rel = "noopener";
           remoteAnchor.innerHTML = '<i class="fa-solid fa-video"></i> 🎥 رابط الميتنج';
         }
+        return;
       }
+      if (!found) { box.innerHTML = ""; return; }
+      // ميتنج قديم بدون رابط: زر يدوي لتوليد الرابط
+      var mid = String(found._id || found.id || "");
+      box.innerHTML = '<div class="monjaz-card mb-3 ds-card"><button type="button" id="ensureMeetLinkBtn" class="btn btn-sm btn-outline-info"><i class="fa-solid fa-video"></i> إنشاء رابط الميتنج 🎥</button></div>';
+      var eb = document.getElementById("ensureMeetLinkBtn");
+      if (eb) eb.onclick = async function () {
+        if (!mid) return toast("معرف الميتنج غير متاح", "error");
+        setLoading(eb, true, "جاري الإنشاء...");
+        try {
+          await ApiService.ensureMeetingLink(mid);
+          toast("تم إنشاء رابط الميتنج 🎥");
+          location.reload();
+        } catch (err) {
+          toast((err && err.message) || "تعذّر إنشاء الرابط", "error");
+          setLoading(eb, false);
+        }
+      };
     }).catch(function () {});
   }
   // إعدادات الاستشارة من ملف الفني — القيم الافتراضية 60 دقيقة / 50 ج.م

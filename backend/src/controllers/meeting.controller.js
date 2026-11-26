@@ -80,6 +80,16 @@ const getMeeting = async (req, res) => {
   }
 };
 
+// توليد رابط لميتنج قديم بدون رابط (الخدمة تتحقق من كون المستخدم طرفًا فيه)
+const ensureLink = async (req, res) => {
+  try {
+    const link = await meetingService.ensureMeetingLink(req.params.id, req.user.userId);
+    res.json({ success: true, data: link });
+  } catch (error) {
+    handleError(res, error, 'Ensure meeting link error:');
+  }
+};
+
 const respondMeeting = async (req, res) => {
   try {
     const accept = req.body.accept === true || req.body.accept === 'true';
@@ -120,6 +130,7 @@ module.exports = {
   proposeByProvider,
   getMyMeetings,
   getMeeting,
+  ensureLink,
   respondMeeting,
   completeMeeting,
   cancelMeeting

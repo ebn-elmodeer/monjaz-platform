@@ -351,32 +351,35 @@ const proposeMeetingByProvider = async (providerId, data = {}) => {
   return meeting;
 };
 
+// حالات الميتنج اللي ليها رابط — المستبعدة (مرفوض/ملغي) ما بيولّدوش رابط
+const LINKABLE_STATUSES = ['proposed', 'accepted', 'completed'];
+
 // fallback للسجلات القديمة اللي اتنشأت قبل توليد الرابط وقت الإنشاء:
-// الرابط يتولّد لما الموعد يقرب (قبل الموعد بـ 10 دقائق) عند قراءة الميتنجات — بدون cron
+// أي ميتنج مقترح/مؤكد/مكتمل وبدون رابط ياخد رابط عند قراءته — أو من نقطة ensure-link — بدون cron
 const ensureMeetUrl = async (meeting) => {
-  if (!meeting || meeting.status !== 'accepted' || meeting.meetUrl) return meeting;
+  if (!meeting || meeting.meetUrl) return meeting;
+  if (!LINKABLE_STATUSES.includes(String(meeting.status || '').toLowerCase())) return meeting;
   try {
-    const start = new Date(`${meeting.date}T${meeting.timeFrom}:00`);
-    const minutesUntil = (start.getTime() - Date.now()) / 60000;
-    if (minutesUntil <= 10) {
-      const { url, provider } = await generateMeetUrl({
-        date: meeting.date,
-        timeFrom: meeting.timeFrom,
-        timeTo: meeting.timeTo,
-        notes: meeting.notes,
-        customerName: meeting.customerId && meeting.customerId.name,
-        providerName: meeting.providerId && meeting.providerId.name
-      });
-      meeting.meetUrl = url;
-      meeting.meetProvider = provider;
-      await Meeting.updateOne(
-        { _id: meeting._id },
-        { $set: { meetUrl: url, meetProvider: provider } }
-      );
-      const customerId = meeting.customerId && (meeting.customerId._id || meeting.customerId);
-      const providerId = meeting.providerId && (meeting.providerId._id || meeting.providerId);
-      notifyMeetLinkReady(customerId, providerId, url, meeting.requestId);
-    }
+    const customerName = (meeting.customerId && meeting.customerId.name) || 'العميل';
+    const providerName = (meeting.providerId && meeting.providerId.name) || 'الفني';
+    const { url, provider } = await generateMeetUrl({
+      date: meeting.date,
+      timeFrom: meeting.timeFrom,
+      timeTo: meeting.timeTo,
+      notes: meeting.notes,
+      customerName,
+      providerName
+    });
+    if (!url) return meeting;
+    meeting.meetUrl = url;
+    meeting.meetProvider = provider || 'jitsi';
+    await Meeting.updateOne(
+      { _id: meeting._id },
+      { $set: { meetUrl: url, meetProvider: meeting.meetProvider } }
+    );
+    const customerId = meeting.customerId && (meeting.customerId._id || meeting.customerId);
+    const providerId = meeting.providerId && (meeting.providerId._id || meeting.providerId);
+    notifyMeetLinkReady(customerId, providerId, url, meeting.requestId);
   } catch (_) {}
   return meeting;
 };
@@ -413,6 +416,19 @@ const getMeetingById = async (meetingId, userId) => {
   if (!meeting) throw notFound();
   assertParty(meeting, userId);
   return ensureMeetUrl(meeting);
+};
+
+// نقطة يدوية لتوليد رابط ميتنج قديم بدون رابط (لأطراف الميتنج فقط)
+const ensureMeetingLink = async (meetingId, userId) => {
+  if (!validId(meetingId)) throw notFound();
+  const meeting = await Meeting.findById(meetingId)
+    .populate('providerId', 'name')
+    .populate('customerId', 'name')
+    .lean();
+  if (!meeting) throw notFound();
+  assertParty(meeting, userId);
+  const updated = await ensureMeetUrl(meeting);
+  return { meetUrl: updated.meetUrl || '', meetProvider: updated.meetProvider || '' };
 };
 
 // الفني يرد على الميتنج: قبول (بالرابط المولّد وقت الاقتراح أو رابط بديل صالح) أو رفض
@@ -493,6 +509,7 @@ module.exports = {
   proposeMeetingByProvider,
   getMyMeetings,
   getMeetingById,
+  ensureMeetingLink,
   respondMeeting,
   completeMeeting,
   cancelMeeting,
