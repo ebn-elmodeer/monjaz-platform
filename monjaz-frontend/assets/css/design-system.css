@@ -326,6 +326,29 @@
   color: #FFFFFF;
 }
 
+/* الدارك مود: نصوص الكروت (أسماء الخدمات/الفنيين) لازم تكون فاتحة وواضحة */
+[data-theme="dark"] .ds-card,
+[data-theme="dark"] .monjaz-card {
+  background: var(--ds-surface) !important;
+  color: var(--ds-ink) !important;
+}
+[data-theme="dark"] .ds-card .fw-bold,
+[data-theme="dark"] .ds-card b,
+[data-theme="dark"] .monjaz-card .fw-bold,
+[data-theme="dark"] .monjaz-card b {
+  color: var(--ds-ink) !important;
+}
+[data-theme="dark"] .ds-card .text-primary,
+[data-theme="dark"] .monjaz-card .text-primary,
+[data-theme="dark"] .ds-card .srv-icon + .fw-bold,
+[data-theme="dark"] .monjaz-card .srv-icon + .fw-bold {
+  color: #5EEAD4 !important;
+}
+[data-theme="dark"] .ds-card .text-muted,
+[data-theme="dark"] .monjaz-card .text-muted {
+  color: #A9BEBA !important;
+}
+
 /* ------------------------------------------------------------
    Reduced motion — disable every animation and transition.
    ------------------------------------------------------------ */
