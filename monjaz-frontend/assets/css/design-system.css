@@ -143,22 +143,6 @@
   margin-top: 1.25rem;
 }
 
-/* رسم الفني في المساحة الفاضية — يظهر على الشاشات الكبيرة بس */
-.hero-figure { display: none; }
-@media (min-width: 992px) {
-  .hero-inner { position: relative; }
-  .hero-figure {
-    display: block;
-    position: absolute;
-    left: 2%;
-    top: 50%;
-    transform: translateY(-50%);
-    width: clamp(180px, 22vw, 280px);
-    opacity: .92;
-    pointer-events: none;
-  }
-  .hero-figure svg { width: 100%; height: auto; display: block; }
-}
 
 /* ------------------------------------------------------------
    Cards — flat by default, interaction is a border-color only.
@@ -287,6 +271,13 @@
 }
 /* أي عنصر عليه ds-enter وليه data-i18n — النص بيتبدل بعد التحميل، نضمن ظهوره فورًا */
 [data-i18n].ds-enter { animation-duration: .35s; }
+
+/* حماية إضافية: محتوى الـ FAQ يظهر دايمًا مفيش شفافية أو تحريك */
+.accordion-body, .accordion-body * {
+  opacity: 1 !important;
+  animation: none !important;
+  color: var(--ds-ink, #0B3B36) !important;
+}
 
 /* ------------------------------------------------------------
    Dark theme — deep teal surfaces, light text; copper unchanged.
