@@ -48,6 +48,12 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
     const user = res.data.user;
     AuthManager.saveSession(res.data.token, user, document.getElementById("rememberMe").checked);
     toast(t("lg_welcome"));
+    // لو جاي من صفحة معينة (زي الباقة) نرجّعه لها بعد الدخول
+    const nextParam = new URLSearchParams(location.search).get("next");
+    if (nextParam && nextParam.startsWith("/") && !nextParam.includes("//")) {
+      location.href = "../.." + nextParam;
+      return;
+    }
     if (user.role === "admin") location.href = "../admin/dashboard.html";
     else if (user.role === "provider") {
       try {

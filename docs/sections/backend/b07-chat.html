@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>سكشن الشات والتنبيهات اللحظية</title><style>
+*{box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.9;max-width:960px;margin:0 auto;padding:24px;color:#1f2937;background:#fff}
+.top{background:#0F4C3F;color:#fff;padding:16px 20px;border-radius:12px;margin-bottom:20px}.top h1{margin:0;font-size:1.4em}.top .sub{opacity:.85;font-size:.9em}
+.part{background:#0F4C3F;color:#fff;padding:10px 16px;border-radius:10px;font-size:1.25em;font-weight:bold;margin:28px 0 12px}
+h2{color:#0F4C3F;border-right:6px solid #0F4C3F;padding-right:12px;margin-top:1.8em}
+p{background:#FAFAF7;padding:8px 12px;border-radius:8px}
+ul li{margin:6px 0;background:#F2F6F4;padding:6px 10px;border-radius:8px;list-style-position:inside}
+pre{background:#1E2A32;color:#E8F1F2;padding:14px;border-radius:10px;overflow-x:auto;font-family:Consolas,monospace;font-size:.85em;line-height:1.7;text-align:left;direction:ltr}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.9em}
+th{background:#0F4C3F;color:#fff;padding:8px}td{border:1px solid #BFD0C8;padding:8px;vertical-align:top}
+.note{background:#FFFBEB;border:1px solid #F59E0B;border-radius:10px;padding:10px 14px;margin:12px 0}
+.back{display:inline-block;margin-top:24px;color:#0F4C3F}
+@media print{.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{max-width:100%}}
+</style></head><body><div class="top"><h1>سكشن الشات والتنبيهات اللحظية</h1><div class="sub">محادثة لكل طلب + غرف خاصة + خطاف تلقائي</div></div>
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform.onrender.com/api/health" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform.onrender.com/api/health">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Room (الغرفة)</td><td>قناة خاصة لمجموعة مستخدمين</td></tr>
+<tr><td>Event (الحدث)</td><td>إشارة مثل message:new</td></tr>
+<tr><td>Hook (الخطاف)</td><td>كود يعمل تلقائيًا بعد حدث (بعد حفظ التنبيه)</td></tr>
+</table>
+<div class="part">المحادثات والرسائل</div>
+<ul>
+<li>محادثة واحدة لكل طلب (requestId فريد) — تُفتح أو تُستدعى بـ POST /api/conversations.</li>
+<li>العضوية إجبارية: طرفا الطلب فقط يقرآن ويرسلان (حماية IDOR — تغيير الـ ID مرفوض 403).</li>
+<li>الرسالة: نص + صورة اختيارية — التاريخ مفهرس (conversationId + الأحدث).</li>
+</ul>
+<div class="part">السوكيت (3 قطع صغيرة)</div>
+<pre dir="ltr" style="font-size:.8em">1) server.js: كل متصل يجلس في غرفة user:&lt;id&gt; الخاصة به
+2) notifyUser(userId, payload): مساعد يصرخ داخل هذه الغرفة فقط
+3) خطاف موديل Notification: بعد حفظ أي تنبيه ينادي المساعد تلقائيًا
+النتيجة: كل حدث (طلب/قبول/سعر/دفع/تقييم/اشتراك) يصل لصاحبه لحظيًا بدون كود إضافي</pre>
+<div class="part">أحداث السوكيت</div>
+<ul>
+<li>conversation:join / leave بأذونات العضوية — message:send ثم بث message:new للغرفة.</li>
+<li>notification:new لأي تنبيه — الفرونت يعرض toast ويزود عداد الجرس.</li>
+<li>الاتصال بختم auth:{token} — بدونه مرفوض.</li>
+</ul>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: مين يشوف الشات؟ ج: طرفا الطلب فقط — تغيير ID مرفوض 403.</li>
+<li>س: اللحظي ازاي؟ ج: غرفة لكل يوزر + خطاف ينشر أي تنبيه تلقائيًا.</li>
+</ul>
+<a class="back" href="../index.html">← فهرس كل الأقسام</a><hr><p>منجز Monjaz — شرح الأقسام للفريق (اطبع Ctrl+P لحفظ PDF).</p></body></html>

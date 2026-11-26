@@ -95,26 +95,45 @@
 <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top shadow-sm">
 <div class="container">
 <a class="navbar-brand d-flex align-items-center gap-2" href="index.html"><span class="logo-mark"><i class="fa-solid fa-check-double"></i></span><span class="logo-word" data-i18n="app_name">مُنجَز</span></a>
-<button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
-<div class="collapse navbar-collapse" id="nav">
-<ul class="navbar-nav mx-auto gap-1">
+<ul class="navbar-nav mx-auto gap-1 flex-row flex-wrap">
 <li class="nav-item"><a class="nav-link fw-bold" href="index.html" data-i18n="nav_home">الرئيسية</a></li>
 <li class="nav-item"><a class="nav-link" href="pages/customer/providers.html" data-i18n="nav_services">استعراض الخدمات</a></li>
 <li class="nav-item"><a class="nav-link" href="pages/customer/request-history.html" data-i18n="nav_requests">طلباتي</a></li>
 </ul>
-</div>
 <!-- زراير الحساب والباقة — بره القائمة المطوية عشان تظهر دايمًا زي زرار اللغة والثيم -->
 <div class="d-flex gap-2 align-items-center" id="navAuth">
 <a href="pages/auth/login.html" class="nav-login-link" data-i18n="nav_login">تسجيل الدخول</a>
 <a href="pages/customer/subscribe.html" class="btn btn-outline-primary btn-sm">👑 الباقة</a>
 <a href="pages/auth/register-customer.html" class="btn btn-primary btn-sm" data-i18n="nav_register">حساب جديد</a>
-<a href="pages/customer/providers.html" class="btn btn-emergency btn-sm"><i class="fa-solid fa-bolt"></i> <span data-i18n="ld_emg_nav">طلب طارئ</span></a>
 </div></div></nav>
 
 <div class="container py-4">
 <!-- Hero -->
 <section class="hero mb-4 ds-enter" style="--ds-delay:0s">
 <div class="hero-inner">
+<!-- رسم توضيحي مجاني (SVG) في المساحة الفاضية — فني مُنجَز بأدواته -->
+<div class="hero-figure" aria-hidden="true">
+<svg viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg" role="img">
+  <circle cx="130" cy="130" r="116" fill="none" stroke="#2DD4BF" stroke-opacity=".18" stroke-width="2"/>
+  <circle cx="130" cy="130" r="92" fill="none" stroke="#2DD4BF" stroke-opacity=".12" stroke-width="2"/>
+  <!-- جسم الفني -->
+  <path d="M60 300 Q60 214 130 214 Q200 214 200 300 Z" fill="#0F766E"/>
+  <path d="M104 214 h52 v22 h-52 z" fill="#14918A"/>
+  <!-- الرأس -->
+  <circle cx="130" cy="158" r="42" fill="#E7C8A9"/>
+  <path d="M88 152 Q88 108 130 108 Q172 108 172 152 Q172 138 152 130 Q130 122 108 134 Z" fill="#233B36"/>
+  <!-- ابتسامة -->
+  <path d="M116 170 Q130 182 144 170" fill="none" stroke="#6B4A32" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="115" cy="154" r="3" fill="#233B36"/><circle cx="145" cy="154" r="3" fill="#233B36"/>
+  <!-- شارة موثّق -->
+  <circle cx="166" cy="232" r="15" fill="#C2551E"/>
+  <path d="M159 232 l5 5 l9 -10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- أدوات -->
+  <rect x="42" y="244" width="34" height="46" rx="4" fill="#0B5D56" stroke="#2DD4BF" stroke-opacity=".4"/>
+  <path d="M59 244 v-16 h6 v16" fill="none" stroke="#2DD4BF" stroke-width="5" stroke-linecap="round"/>
+  <path d="M218 262 l14 -28 M226 268 l16 -20" stroke="#2DD4BF" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+</svg>
+</div>
 <div class="hero-heading">
 <span class="hero-rule" aria-hidden="true"></span>
 <div>

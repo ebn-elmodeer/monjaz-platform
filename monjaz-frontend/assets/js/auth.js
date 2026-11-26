@@ -58,7 +58,13 @@ class AuthManager {
     } catch (e) { return this.getUser(); }
   }
   static requireAuth(roles, loginPath = "../auth/login.html") {
-    if (!this.isAuthenticated()) { window.location.href = loginPath; return null; }
+    if (!this.isAuthenticated()) {
+      // نضيف next عشان يرجّع للصفحة اللي كان عايزها بعد الدخول (زي صفحة الباقة)
+      let next = "";
+      try { next = location.pathname + location.search; } catch (e) {}
+      window.location.href = loginPath + (next && !next.includes("login") ? "?next=" + encodeURIComponent(next) : "");
+      return null;
+    }
     const u = this.getUser();
     if (roles && roles.length && !roles.includes(u.role)) {
       if (u.role === "customer") window.location.href = "../customer/home.html";

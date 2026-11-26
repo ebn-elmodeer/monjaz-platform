@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>سكشن الاشتراك الشهري (subscribe)</title><style>
+*{box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.9;max-width:960px;margin:0 auto;padding:24px;color:#1f2937;background:#fff}
+.top{background:#0F4C3F;color:#fff;padding:16px 20px;border-radius:12px;margin-bottom:20px}.top h1{margin:0;font-size:1.4em}.top .sub{opacity:.85;font-size:.9em}
+.part{background:#0F4C3F;color:#fff;padding:10px 16px;border-radius:10px;font-size:1.25em;font-weight:bold;margin:28px 0 12px}
+h2{color:#0F4C3F;border-right:6px solid #0F4C3F;padding-right:12px;margin-top:1.8em}
+p{background:#FAFAF7;padding:8px 12px;border-radius:8px}
+ul li{margin:6px 0;background:#F2F6F4;padding:6px 10px;border-radius:8px;list-style-position:inside}
+pre{background:#1E2A32;color:#E8F1F2;padding:14px;border-radius:10px;overflow-x:auto;font-family:Consolas,monospace;font-size:.85em;line-height:1.7;text-align:left;direction:ltr}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.9em}
+th{background:#0F4C3F;color:#fff;padding:8px}td{border:1px solid #BFD0C8;padding:8px;vertical-align:top}
+.note{background:#FFFBEB;border:1px solid #F59E0B;border-radius:10px;padding:10px 14px;margin:12px 0}
+.back{display:inline-block;margin-top:24px;color:#0F4C3F}
+@media print{.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{max-width:100%}}
+</style></head><body><div class="top"><h1>سكشن الاشتراك الشهري (subscribe)</h1><div class="sub">500ج/شهر: أولوية مستعجلة + نخبة الفنيين</div></div>
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/subscribe.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/subscribe.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Subscription (الاشتراك)</td><td>دفع شهري 500ج مقابل مزايا</td></tr>
+<tr><td>Receipt (الإيصال)</td><td>صورة إثبات التحويل</td></tr>
+<tr><td>Pending (منتظر)</td><td>إيصالك قيد مراجعة الإدارة</td></tr>
+</table>
+<div class="part">الصفحة بتعرض ايه؟</div>
+<ul>
+<li>كارت السعر: 500 ج/شهر + المزايا الثلاث (أولوية تلقائية بشارة ⚡ / فلتر النخبة 4.5+ و5+ سنوات / بدون عمولة).</li>
+<li>3 حالات: نشط (اشتراكك شغال + الأيام المتبقية) / منتظر (إيصالك قيد مراجعة الإدارة) / غير مشترك (كارت الدفع).</li>
+<li>كارت الدفع: حوّل 500ج على محفظة المنصة (الرقم من CONFIG) + ارفع الإيصال + إرسال.</li>
+<li>لو جاء من طلب مستعجل (?next=...): بعد الإرسال يرجع تلقائيًا للطلب — ولو مشترك/منتظر أصلًا يرى زر رجوع لإكمال الطلب.</li>
+</ul>
+<table><tr><th>الوظيفة</th><th>الاندبوينت</th></tr>
+<tr><td>حالتي</td><td>GET /api/subscriptions/me {status, startedAt, expiresAt}</td></tr>
+<tr><td>الاشتراك بإيصال</td><td>POST /api/subscriptions/subscribe (ملف receipt)</td></tr>
+</table>
+<div class="note">المنتظر (pending) يأخذ الأولوية فورًا من غير انتظار الإدارة — لو رُفض إيصالك لاحقًا تفقد الميزة.</div>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: الاشتراك بكام ولمين؟ ج: 500ج/شهر للعملاء: أولوية + نخبة.</li>
+<li>س: التفعيل فوري؟ ج: بعد مراجعة الإيصال — لكن الأولوية تعمل من لحظة الرفع.</li>
+<li>س: ?next= بتعمل ايه؟ ج: ترجعك لطلبك بعد الاشتراك.</li>
+</ul>
+<a class="back" href="../index.html">← فهرس كل الأقسام</a><hr><p>منجز Monjaz — شرح الأقسام للفريق (اطبع Ctrl+P لحفظ PDF).</p></body></html>

@@ -1,0 +1,1112 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>مُنجَز — الملف الشامل</title><style>
+*{box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.9;max-width:960px;margin:0 auto;padding:24px;color:#1f2937;background:#fff}
+.top{background:#0F4C3F;color:#fff;padding:18px 20px;border-radius:12px;margin-bottom:16px}.top h1{margin:0;font-size:1.4em}.top .sub{opacity:.85;font-size:.9em}
+.cover{background:#FFFBEB;border:1px solid #F59E0B;border-radius:12px;padding:12px 16px;margin:12px 0}
+.toct{color:#0F4C3F}.toc li{margin:4px 0}.toc a{color:#0F4C3F}
+.sech{background:#0F4C3F;color:#fff;padding:12px 18px;border-radius:10px;font-size:1.3em;font-weight:bold;margin:34px 0 12px}
+.part{background:#14532d;color:#fff;padding:10px 16px;border-radius:10px;font-size:1.15em;font-weight:bold;margin:24px 0 12px}
+h2{color:#0F4C3F;border-right:6px solid #0F4C3F;padding-right:12px;margin-top:1.8em}
+p{background:#FAFAF7;padding:8px 12px;border-radius:8px}
+ul li{margin:6px 0;background:#F2F6F4;padding:6px 10px;border-radius:8px;list-style-position:inside}
+ol.toc li{background:#F2F6F4}
+pre{background:#1E2A32;color:#E8F1F2;padding:14px;border-radius:10px;overflow-x:auto;font-family:Consolas,monospace;font-size:.8em;line-height:1.7;text-align:left;direction:ltr}
+table{display:block;overflow-x:auto;border-collapse:collapse;width:100%;margin:14px 0;font-size:.9em;-webkit-overflow-scrolling:touch}
+th{background:#0F4C3F;color:#fff;padding:8px}td{border:1px solid #BFD0C8;padding:8px;vertical-align:top}
+.note{background:#FFFBEB;border:1px solid #F59E0B;border-radius:10px;padding:10px 14px;margin:12px 0}
+@media print{.top,.sech,.part{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{max-width:100%}}
+</style></head><body><div class="top"><h1>مُنجَز — الملف الشامل: كل حاجة عن الموقع من أولها لآخرها</h1><div class="sub">شرح + مميزات + كل عملية بالتفصيل — للفريق (الإصدار: أكتوبر 2026)</div></div>
+<div class="cover">
+<b>إزاي تستخدم الملف ده؟</b> اقرأ بالترتيب أو نط على أي سكشن من الفهرس — كل سكشن فيه الشرح + السكشن الحقيقي شغال لايف جنبه + أسئلة متوقعة بإجاباتها.<br><br>
+<b>حسابات التجربة:</b> عميل 01011112222 / فني 01033334444 (باسورد 123456) / أدمن 01000000001 (admin123).<br>
+<b>الموقع الحي:</b> الفرونت على Vercel + الباك على Render — الدفع كله محفظة 01555972489.<br>
+<b>النموذج المالي بجملة:</b> الموقع فري بعمولة 0% — الإيراد من الاشتراك الشهري 500ج + رسم الإلغاء الرمزي 10ج.
+</div>
+<h2 class="toct">الفهرس الكامل</h2><ol class="toc"><li><a href="#sec-1">1. الفرونت اتبنى بإيه؟ + الملفات المشتركة</a></li>
+<li><a href="#sec-2">2. اللاندنج (الصفحة الرئيسية)</a></li>
+<li><a href="#sec-3">3. الدخول والحسابات</a></li>
+<li><a href="#sec-4">4. البحث والفنيين والمقارنة</a></li>
+<li><a href="#sec-5">5. إنشاء الطلب والمستعجل</a></li>
+<li><a href="#sec-6">6. الاشتراك الشهري</a></li>
+<li><a href="#sec-7">7. التتبع والشات والدفع</a></li>
+<li><a href="#sec-8">8. ما بعد التنفيذ + السياسة</a></li>
+<li><a href="#sec-9">9. سكشن الفني</a></li>
+<li><a href="#sec-10">10. سكشن الإدارة</a></li>
+<li><a href="#sec-11">11. خريطة التنقل والأذونات (كل الـ 23 صفحة)</a></li>
+<li><a href="#sec-12">12. الرحلة الكاملة: كل حاجة + ليه (ملف العرض)</a></li>
+<li><a href="#sec-13">13. الباك اتبنى بإيه؟ + المعمارية</a></li>
+<li><a href="#sec-14">14. الدخول واليوزرات (باك)</a></li>
+<li><a href="#sec-15">15. كتالوج الخدمات (باك)</a></li>
+<li><a href="#sec-16">16. الفنيون والبحث والنخبة (باك)</a></li>
+<li><a href="#sec-17">17. دورة الطلب (باك)</a></li>
+<li><a href="#sec-18">18. الفلوس والضمان والمقاصة (باك)</a></li>
+<li><a href="#sec-19">19. الاشتراك الشهري (باك)</a></li>
+<li><a href="#sec-20">20. الشات واللحظي (باك)</a></li>
+<li><a href="#sec-21">21. الإدارة (باك)</a></li>
+<li><a href="#sec-22">22. البنية والتحمل والتشغيل (باك)</a></li>
+</ol><section id="sec-1"><div class="sech">1. الفرونت اتبنى بإيه؟ + الملفات المشتركة</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/index.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/index.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>HTML</td><td>لغة هيكل الصفحة (عناوين وخانات وأزرار)</td></tr>
+<tr><td>CSS</td><td>لغة الديكور (ألوان ومسافات)</td></tr>
+<tr><td>Bootstrap</td><td>مكتبة أزرار وشبكات جاهزة توفر التصميم</td></tr>
+<tr><td>JavaScript (JS)</td><td>لغة الحركة في المتصفح</td></tr>
+<tr><td>Fetch</td><td>أداة JS للكلام مع السيرفر</td></tr>
+<tr><td>FormData</td><td>شنطة تبعت نصوص + صور معًا</td></tr>
+<tr><td>localStorage</td><td>درج حفظ في المتصفح لا يتمسح</td></tr>
+<tr><td>Socket</td><td>قناة اتصال لحظية مفتوحة دائمًا</td></tr>
+<tr><td>I18N</td><td>اختصار Internationalization = تعدد اللغات</td></tr>
+<tr><td>CDN</td><td>مكتبة ملفات على النت تُحمَّل منها مباشرة</td></tr>
+<tr><td>RTL</td><td>اتجاه الكتابة من اليمين (العربي)</td></tr>
+<tr><td>API</td><td>شباك طلبات السيرفر بصيغة متفق عليها</td></tr>
+<tr><td>JSON</td><td>صيغة كتابة البيانات {اسم: قيمة}</td></tr>
+<tr><td>Token (الختم)</td><td>كود يثبت أنك مسجل دخول</td></tr>
+</table>
+<div class="part">الفرونت اتبنى بإيه؟ (التقنيات)</div>
+<table><tr><th>التقنية</th><th>الإصدار / المصدر</th><th>بتعمل ايه بكلام عادي</th></tr>
+<tr><td>HTML5 عربي RTL</td><td>ملفات .html (lang=ar dir=rtl)</td><td>الهيكل: النصوص والخانات والأزرار والجداول</td></tr>
+<tr><td>CSS3</td><td>assets/css/style.css</td><td>الديكور: الكروت (monjaz-card) والألوان والشرائط والخطوات</td></tr>
+<tr><td>Bootstrap 5.3 نسخة RTL</td><td>CDN jsdelivr</td><td>شبكة الصفوف والأزرار والتنبيهات والمودال — جاهزة للعربي</td></tr>
+<tr><td>FontAwesome 6.4</td><td>CDN cdnjs</td><td>الأيقونات: تليفون وواتساب ونجوم وكاميرا</td></tr>
+<tr><td>JavaScript خام (بدون فريم وورك)</td><td>assets/js/*.js</td><td>كل الحركة والكلام مع السيرفر — لا React ولا Vue</td></tr>
+<tr><td>Fetch API + مهلة 15 ثانية</td><td>أول api.js</td><td>أي طلب يتعطل يُقطع برسالة عربية بدل التعليق الأبدي</td></tr>
+<tr><td>FormData</td><td>api.js</td><td>شنطة تشيل نصوص + صور معًا (الصور لا تُرسل مع JSON)</td></tr>
+<tr><td>localStorage / sessionStorage</td><td>auth.js</td><td>حفظ الختم والبيانات والمقارنة واللغة — دائم أو مؤقت حسب تذكرني</td></tr>
+<tr><td>Socket.IO عميل 4.8.3</td><td>CDN</td><td>القناة اللحظية للشات والتنبيهات بدون تحديث</td></tr>
+<tr><td>القاموس الثنائي I18N</td><td>auth.js</td><td>كل نص مفتاح data-i18n يُملأ عربي/إنجليزي مع قلب الاتجاه</td></tr>
+<tr><td>الدارك مود</td><td>auth.js</td><td>ليلي/نهاري محفوظ وزره يُحقن تلقائيًا في كل نافبار</td></tr>
+<tr><td>Firebase Phone Auth</td><td>phone-auth.js</td><td>توثيق الموبايل برسالة SMS (اختياري)</td></tr>
+<tr><td>خط IBM Plex Sans Arabic</td><td>Google Fonts</td><td>خط عربي واضح في كل الموقع</td></tr>
+</table>
+<div class="part">الملفات المشتركة (تتحمل في كل صفحة تقريبًا)</div>
+<table><tr><th>الملف</th><th>وظيفته</th><th>أهم ما فيه</th></tr>
+<tr><td>assets/js/config.js</td><td>ورقة الإعدادات الوحيدة</td><td>API_BASE_URL (لوكال/سحابة تلقائيًا) + SERVER_URL للصور + TOKEN_KEY/USER_KEY + PLATFORM_WALLET 01555972489 + waLink()</td></tr>
+<tr><td>assets/js/api.js</td><td>لسان الفرونت: كل الكلام مع السيرفر</td><td>authHeaders (الظرف بالختم) + parse (ترجمة الأخطاء لعربي) + qs + imgUrl + shortId (#MNZ-آخر 6) + دوال كل endpoint</td></tr>
+<tr><td>assets/js/auth.js</td><td>الحارس والخدمات</td><td>AuthManager (حفظ/قراءة/خروج/حارس requireAuth) + toast + statusBadge + avatar + stars + اللغة + الدارك مود</td></tr>
+<tr><td>assets/js/realtime.js</td><td>جرس التنبيهات</td><td>اتصال سوكيت واحد + أي notification:new يظهر toast ويزود عداد الجرس</td></tr>
+<tr><td>assets/js/compare.js</td><td>المقارنة (21 سطر)</td><td>قائمة حتى 3 فنيين في المتصفح فقط — من غير سيرفر</td></tr>
+<tr><td>assets/js/phone-auth.js</td><td>توثيق الموبايل</td><td>تحويل الرقم لصيغة دولية + إرسال SMS بعداد 60 ثانية + التحقق وإرجاع idToken</td></tr>
+<tr><td>assets/js/app.js</td><td>ملف قديم متروك</td><td>يدور على عنصر غير موجود — لا يعمل ولا يُستخدم (legacy)</td></tr>
+</table>
+<h2>ازاي الصفحة بتشتغل؟ (النمط الثابت)</h2>
+<pre dir="ltr" style="font-size:.8em">&lt;script src="../../assets/js/config.js?v=3"&gt;&lt;/script&gt;   &lt;!-- 1) الإعدادات أولًا --&gt;
+&lt;script src="../../assets/js/api.js?v=3"&gt;&lt;/script&gt;       &lt;!-- 2) لسان السيرفر --&gt;
+&lt;script src="../../assets/js/auth.js?v=3"&gt;&lt;/script&gt;      &lt;!-- 3) الحارس والقاموس --&gt;
+&lt;script&gt;
+  const me = AuthManager.requireAuth(["customer"]);  // 4) الحارس: مش مسجل؟ اطرد للوجين
+  ApiService.getX().then(function (r) { ... });      // 5) هات الداتا
+  list.innerHTML = arr.map(...).join("");            // 6) حوّل كل عنصر لكارت واجمعهم والصقهم
+&lt;/script&gt;</pre>
+<div class="note">?v=3 في آخر روابط الملفات معناه رقم الإصدار — يجبر المتصفح على تحميل الجديد بدل المحفوظ. لو حدثت ملف JS مستقبلًا ارفع الرقم.</div>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: ليه جافاسكريبت خام مش React؟ ج: الموقع صفحات ثابتة لا تحتاج بناء — أخف وأسرع وأسهل للفريق.</li>
+<li>س: ?v=3 في الروابط؟ ج: رقم إصدار يجبر المتصفح على الجديد بدل المحفوظ.</li>
+<li>س: app.js لازمته ايه؟ ج: لا شيء — legacy متروك بأمان.</li>
+</ul>
+</section>
+<section id="sec-2"><div class="sech">2. اللاندنج (الصفحة الرئيسية)</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/index.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/index.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Hero</td><td>قسم البطل: أول بانر كبير يقابل الزائر</td></tr>
+<tr><td>CTA</td><td>زر دعوة لفعل (سجل/اطلب)</td></tr>
+<tr><td>Grid</td><td>شبكة عرض الكروت جنب بعض</td></tr>
+<tr><td>FAQ</td><td>الأسئلة الشائعة (Frequently Asked Questions)</td></tr>
+<tr><td>Footer</td><td>تذييل الصفحة (روابط وحقوق)</td></tr>
+</table>
+<div class="part">أقسام الصفحة من فوق لتحت</div>
+<ul>
+<li>النافبار: اللوجو + الرئيسية + استعراض الخدمات + طلباتي + دخول/حساب جديد/طلب طارئ — ولو مسجل دخول يتبدل تلقائيًا (مرحبًا + زرار لوحتي + خروج).</li>
+<li>البطل Hero: العنوان + صف البحث (خدمة + اسم/منطقة) يودي لصفحة البحث بالفلاتر + 3 أرقام حقيقية من الداتا (فني معتمد/خدمة متاحة/متوسط التقييم — تتصفر لو مفيش داتا).</li>
+<li>شريط الطوارئ: عطل طارئ؟ يودي للبحث مباشرة.</li>
+<li>تصفح خدمات الصيانة: شبكة الخدمات الحية من GET /api/services — كل كارت يودي للبحث مفلترًا بالخدمة.</li>
+<li>كيف تعمل منجز: 4 خطوات (اختر / أرسل / تابع / ادفع بالمحفظة).</li>
+<li>لماذا يثق فينا: 6 كروت (موثقون/أسعار شفافة/استجابة/تواصل/تقييمات حقيقية/ضمان ذهبي 30 يوم).</li>
+<li>بانر انضم كفني: يودي لتسجيل مقدم الخدمة.</li>
+<li>آراء الناس: المتوسط + آخر 6 تقييمات + نجوم للنشر (المسجلين فقط — الزائر يرى زرار الدخول).</li>
+<li>الأسئلة الشائعة: 4 (الدفع/الرفض/التوثيق/العمولة الصفرية).</li>
+<li>الفوتر: خدماتنا/روابط/واتساب الدعم 01555972489 + الحقوق.</li>
+</ul>
+<div class="part">الكود: السكربت بيعمل ايه؟</div>
+<ul>
+<li>فحص الملفات: لو config أو api أو auth متحملش يعرض رسالة (افتح من Live Server + Ctrl+F5) بدل صفحة ميتة.</li>
+<li>تحميل الخدمات: GET /api/services → يملا قائمة البحث + شبكة الكروت دفعة واحدة.</li>
+<li>الإحصائيات: GET /providers يعد الفنيين ويحسب متوسط التقييم من الداتا الحية.</li>
+<li>إرسال البحث: يجمع serviceId + كلمة البحث في الرابط ويروح providers.html.</li>
+<li>آراء الموقع: GET /site-reviews يعرض + POST ينشر رأي المسجل.</li>
+</ul>
+<table><tr><th>الوظيفة</th><th>الاندبوينت</th></tr>
+<tr><td>الخدمات الحية</td><td>GET /api/services</td></tr>
+<tr><td>عدد الفنيين والتقييم</td><td>GET /api/providers</td></tr>
+<tr><td>آراء المنصة</td><td>GET + POST /api/site-reviews</td></tr>
+</table>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: الأرقام حقيقية؟ ج: نعم من الداتا الحية وتتصفر لو مفيش داتا.</li>
+<li>س: البحث بيودي فين؟ ج: providers.html بالفلاتر في الرابط.</li>
+<li>س: آراء المنصة منين؟ ج: من المستخدمين المسجلين فقط عبر site-reviews.</li>
+</ul>
+</section>
+<section id="sec-3"><div class="sech">3. الدخول والحسابات</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/pages/auth/login.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/pages/auth/login.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>OTP</td><td>كود مرة واحدة على الموبايل (One-Time Password)</td></tr>
+<tr><td>Auth</td><td>اختصار Authentication = التحقق من هويتك</td></tr>
+<tr><td>Session (الجلسة)</td><td>فترة بقائك مسجلًا</td></tr>
+<tr><td>Role (الدور)</td><td>صفتك: عميل/فني/أدمن</td></tr>
+<tr><td>Guard (الحارس)</td><td>كود يمنع دخول من لا يملك الصلاحية</td></tr>
+</table>
+<div class="part">صفحة تسجيل الدخول login.html — بالتفصيل الممل</div>
+<h2>ماذا ترى في الصفحة؟</h2>
+<ul>
+<li>خانة رقم الهاتف (مكتوب مثال: 01000000000) + خانة كلمة المرور + علامة صح (تذكرني على هذا الجهاز) + رابط (نسيت كلمة المرور؟) + زرار الدخول + رابط إنشاء حساب جديد.</li>
+</ul>
+<h2>ماذا يحدث لحظة الضغط على دخول؟ (5 خطوات بالترتيب)</h2>
+<ul>
+<li>1 - المتصفح يمنع التحديث التقليدي للصفحة — لأننا سنتصرف بالجافاسكريبت بدل إعادة التحميل.</li>
+<li>2 - يقرأ التليفون (بعد تنظيف المسافات الزائدة) وكلمة المرور من الخانتين كما هما.</li>
+<li>3 - يرسلهما للسيرفر وينتظر الرد (POST /api/auth/login).</li>
+<li>4 - لو نجح: يحفظ ختم الدخول وبياناتك — في درج دائم لو علّمت تذكرني، أو درج مؤقت يتمسح بقفل التبويب.</li>
+<li>5 - التوجيه حسب الدور (البلوك التالي) — وأي خطأ يظهر في صندوق أحمر بدون انتقال.</li>
+</ul>
+<div class="part">التوجيه حسب الدور — كل فرع مشروح</div>
+<ul>
+<li>لو دورك أدمن: تروح لوحة الإدارة مباشرة — لا فحص إضافي.</li>
+<li>لو دورك فني: لا يوجّهك فورًا! أولًا يسأل السيرفر عن حالة اعتمادك: لو معتمد تروح لوحة الفني، ولو منتظر أو مرفوض تروح صفحة انتظار التحقق التي تعرض السبب.</li>
+<li>لو دورك عميل: تروح الرئيسية home.html.</li>
+<li>لو لا يوجد ختم أصلًا وحاولت فتح صفحة محمية: الحارس يطردك للدخول — ولو دورك لا يملك الصفحة (عميل فتح لوحة فني): يطردك للوحة المناسبة لدورك.</li>
+<li>ملحوظة اللجنة: هذا توجيه شكلي فقط — السيرفر يرفض أي دور غلط بـ 403 حتى لو وصل للصفحة بأي طريقة.</li>
+</ul>
+<div class="part">صفحة حساب عميل register-customer.html</div>
+<ul>
+<li>الحقول: الاسم + التليفون + بريد اختياري + كلمة المرور + تأكيدها — والزرار لا يعمل قبل مطابقة الكلمتين (فحص فوري).</li>
+<li>عند الإرسال: POST /api/auth/register/customer ثم حفظ جلسة وتوجيه للرئيسية — عميل فعال فورًا بدون انتظار.</li>
+</ul>
+<div class="part">صفحة حساب فني register-provider.html (مرحلتان)</div>
+<ul>
+<li>المرحلة 1 (البيانات): الاسم الرباعي + التليفون + البريد + سنين الخبرة (رقم) + التخصصات (خدمة واحدة على الأقل من قائمة حية) + رسم الكشف (رقم) + المناطق (تُفصل بفاصلة) + الرقم القومي (14 رقمًا بالضبط) + محفظة الأرباح (النوع + رقم مصري) + كلمة المرور وتأكيدها + البايو + الموافقة على الشروط.</li>
+<li>المرحلة 2 (تلقائية): يرفع مستنداته — بطاقة وش + ضهر + سيلفي (إجبارية) + شغل سابق حتى 3 — ثم صفحة الانتظار — لا يعمل ولا يظهر في البحث قبل الاعتماد.</li>
+</ul>
+<div class="part">نسيت الباسورد + الانتظار</div>
+<ul>
+<li>forgot-password.html: تكتب تليفونك → 4 خانات رمز تتنقل تلقائيًا وتدعم اللصق → باسورد جديدة — والرمز التجريبي في شاشة السيرفر (نسخة أكاديمية).</li>
+<li>verification-pending.html: تعرض حالتك وسبب الرفض مكتوبًا — زرار التحديث يسأل السيرفر وينقلك للوحة لو بقيت معتمدًا.</li>
+</ul>
+<table><tr><th>الوظيفة</th><th>الاندبوينت</th></tr>
+<tr><td>دخول</td><td>POST /api/auth/login {phone, password}</td></tr>
+<tr><td>حساب عميل</td><td>POST /api/auth/register/customer</td></tr>
+<tr><td>حساب فني</td><td>POST /api/auth/register/provider</td></tr>
+<tr><td>مستندات التوثيق</td><td>PATCH /api/providers/me/verification-docs (ملفات)</td></tr>
+<tr><td>نسيت/تعيين</td><td>POST /api/auth/forgot-password + POST /api/auth/reset-password</td></tr>
+<tr><td>بياناتي</td><td>GET /api/auth/me</td></tr>
+</table>
+<div class="note">الحماية الحقيقية في السيرفر — إخفاء صفحة في الفرونت ديكور فقط، وأي دور غلط مرفوض 403 من السيرفر.</div>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: الفرق بين حساب عميل وفني؟ ج: الفني يضيف خبرة وخدمات ومناطق وكشف ومحفظة ومستندات توثيق.</li>
+<li>س: نسيت الباسورد شغال ازاي؟ ج: OTP من 4 خانات — تجريبي في كونسول السيرفر.</li>
+<li>س: التوجيه بعد الدخول؟ ج: حسب الدور + حالة اعتماد الفني.</li>
+</ul>
+</section>
+<section id="sec-4"><div class="sech">4. البحث والفنيين والمقارنة</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/providers.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/providers.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Filter (فلتر)</td><td>تضييق النتائج بشرط</td></tr>
+<tr><td>Sort (ترتيب)</td><td>عرض حسب الأعلى/الأرخص</td></tr>
+<tr><td>Elite (النخبة)</td><td>فلتر الفنيين الأعلى تقييمًا وخبرة (للمشتركين)</td></tr>
+<tr><td>Compare</td><td>مقارنة حتى 3 فنيين جنب بعض</td></tr>
+<tr><td>Rating (التقييم)</td><td>النجوم من 1 لـ 5</td></tr>
+</table>
+<div class="part">الرئيسية home.html (بوابة العميل)</div>
+<p>5 طلبات متوازية عند الفتح: الاسم (getMe) + التصنيفات (getServices) + القريبون (searchProviders) + الطلب النشط (getMyRequests) + عداد التنبيهات (getNotifications) — مع وصول سريع (بحث/طلباتي/حسابي/شات/تنبيهات/مقارنة) وكروت ثقة.</p>
+<div class="part">صفحة البحث providers.html</div>
+<ul>
+<li>الفلاتر: خدمة + التوفر (متاح/مشغول) + التقييم الأدنى + بحث نصي (اسم/منطقة) + الترتيب (تقييم/كشف/خبرة) + فلتر النخبة (للمشتركين فقط — يظهر بعد فحص الاشتراك).</li>
+<li>الجلب والعرض: await searchProviders(q) ثم map كل فني لكارت + join + innerHTML دفعة واحدة — مع عدد النتائج.</li>
+<li>كل كارت: الصورة/الحرف + النجوم + الخبرة + الكشف + الخدمات + المناطق + 3 أزرار (حجز فوري/الملف/+مقارنة).</li>
+<li>الخدمة القادمة من الرئيسية تُطبق تلقائيًا (serviceId في الرابط) — ترتيب متعمد بعد إصلاح بج كان يعرض الكل.</li>
+</ul>
+<div class="part">بروفايل الفني provider-details.html + المقارنة</div>
+<ul>
+<li>يقرأ id من الرابط (?id=...) — بدونه رسالة خطأ ويقف.</li>
+<li>طلبان منفصلان: getProviderById (الاسم/النجوم/الخبرة/المناطق/الصورة) ثم getProviderReviews (التقييمات من شغل حقيقي).</li>
+<li>صفحة عامة: لا تعرض أي مستندات حساسة أبدًا — السيرفر نفسه لا يرسلها.</li>
+<li>المقارنة compare.html: محفوظة في المتصفح فقط (COMPARE_KEY) حتى 3 فنيين — جدول + مسح.</li>
+</ul>
+<table><tr><th>الوظيفة</th><th>الاندبوينت</th></tr>
+<tr><td>الخدمات/البحث/البروفايل/التقييمات</td><td>GET /api/services + GET /api/providers?.. + GET /api/providers/:id + GET /api/providers/:id/reviews</td></tr>
+<tr><td>النخبة (مشتركين)</td><td>GET /api/providers?elite=true (تقييم 4.5+ وخبرة 5+ سنوات)</td></tr>
+<tr><td>الطلب النشط/التنبيهات</td><td>GET /api/requests/my + GET /api/notifications</td></tr>
+</table>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: المقارنة فين محفوظة؟ ج: في المتصفح فقط — لا سيرفر.</li>
+<li>س: فلتر النخبة لمين؟ ج: للمشتركين فقط (يظهر بعد فحص الاشتراك).</li>
+<li>س: بروفايل الفني فيه مستندات؟ ج: أبدًا — عام فقط.</li>
+</ul>
+</section>
+<section id="sec-5"><div class="sech">5. إنشاء الطلب والمستعجل</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/request-service.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/request-service.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Draft (المسودة)</td><td>نسخة محفوظة تلقائيًا من كلامك قبل الإرسال</td></tr>
+<tr><td>Multipart</td><td>طلب يحمل ملفات + نصوص معًا</td></tr>
+<tr><td>Wallet (المحفظة)</td><td>الدفع من محفظة الموبايل (فودافون كاش/انستا باي)</td></tr>
+<tr><td>Review (المراجعة)</td><td>شاشة تأكيد البيانات قبل الإرسال النهائي</td></tr>
+</table>
+<div class="part">الخطوة 1: الإدخال</div>
+<ul>
+<li>بيانات الفني (الصورة/الاسم/التقييم) تُحمَّل بمعرفه من الرابط (?providerId=...) — بدونه رجوع للبحث.</li>
+<li>الخدمة (من خدمات الفني) + الوصف + العنوان (محافظة/مدينة/منطقة/شارع/عمارة/ملاحظات) + الموعد (تاريخ + من/إلى مع أزرار بكره) + حتى 3 صور بمعاينة.</li>
+<li>الدفع: محفظة بضمان فقط (بدون عمولة في الإطلاق) + الكشف إجباري مقدمًا على رقم المنصة.</li>
+<li>المسودة: كل حرف يُحفظ تلقائيًا في المتصفح (لكل فني) — لو رحت للاشتراك ورجعت تلاقي كلامك (الصور فقط تُعاد لسبب أمان المتصفح) — وتتمسح بعد الإرسال الناجح.</li>
+</ul>
+<div class="part">المستعجل: زر للكل + توجيه ذكي</div>
+<ul>
+<li>checkbox مستعجل ظاهر للجميع — المشترك (نشط/منتظر) طلبه بأولوية تلقائيًا.</li>
+<li>غير المشترك يعلّم صح → يظهر زر اشترك الآن وكمّل مستعجل ← يودي subscribe.html?next=... (رابط الرجوع محفوظ).</li>
+<li>بعد الاشتراك يرجع تلقائيًا (أو بزر الرجوع) والاختيار متعلم — وحتى المنتظر (إيصاله قيد المراجعة) يطلب مستعجل فورًا.</li>
+</ul>
+<div class="part">الخطوة 2: المراجعة والإرسال</div>
+<pre dir="ltr" style="font-size:.8em">collect() // تجمع الشتات: providerId + serviceId + description.trim() + address + preferredTime + الصور
+reviewBtn -&gt; اعرض ملخص (الفني/الوصف/الموعد/العنوان/الكشف + أولوية إن وجدت) -&gt; أظهر زر الإرسال
+sendBtn -&gt; await ApiService.createRequest(collect())  // شنطة FormData: محفظة فقط
+        -&gt; tracking.html?id=...&amp;fresh=1               // بانر: تم إرسال طلبك بنجاح</pre>
+<table><tr><th>الوظيفة</th><th>الاندبوينت</th></tr>
+<tr><td>بروفايل الفني</td><td>GET /api/providers/:id</td></tr>
+<tr><td>حالة الاشتراك</td><td>GET /api/subscriptions/me</td></tr>
+<tr><td>إنشاء الطلب</td><td>POST /api/requests (multipart: المعرفات + address كنص JSON + preferredTime كنص + images ≤3)</td></tr>
+</table>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: ليه خطوتان؟ ج: إدخال ثم مراجعة تمنع الغلط قبل الدفع.</li>
+<li>س: المسودة بتتحفظ فين؟ ج: في المتصفح لكل فني — الصور فقط تُعاد لأمان المتصفح.</li>
+<li>س: غير المشترك يعمل مستعجل ازاي؟ ج: يعلّم صح → يتوجه للاشتراك → يرجع يكمل (حتى وهو منتظر).</li>
+</ul>
+</section>
+<section id="sec-6"><div class="sech">6. الاشتراك الشهري</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/subscribe.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/subscribe.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Subscription (الاشتراك)</td><td>دفع شهري 500ج مقابل مزايا</td></tr>
+<tr><td>Receipt (الإيصال)</td><td>صورة إثبات التحويل</td></tr>
+<tr><td>Pending (منتظر)</td><td>إيصالك قيد مراجعة الإدارة</td></tr>
+</table>
+<div class="part">الصفحة بتعرض ايه؟</div>
+<ul>
+<li>كارت السعر: 500 ج/شهر + المزايا الثلاث (أولوية تلقائية بشارة ⚡ / فلتر النخبة 4.5+ و5+ سنوات / بدون عمولة).</li>
+<li>3 حالات: نشط (اشتراكك شغال + الأيام المتبقية) / منتظر (إيصالك قيد مراجعة الإدارة) / غير مشترك (كارت الدفع).</li>
+<li>كارت الدفع: حوّل 500ج على محفظة المنصة (الرقم من CONFIG) + ارفع الإيصال + إرسال.</li>
+<li>لو جاء من طلب مستعجل (?next=...): بعد الإرسال يرجع تلقائيًا للطلب — ولو مشترك/منتظر أصلًا يرى زر رجوع لإكمال الطلب.</li>
+</ul>
+<table><tr><th>الوظيفة</th><th>الاندبوينت</th></tr>
+<tr><td>حالتي</td><td>GET /api/subscriptions/me {status, startedAt, expiresAt}</td></tr>
+<tr><td>الاشتراك بإيصال</td><td>POST /api/subscriptions/subscribe (ملف receipt)</td></tr>
+</table>
+<div class="note">المنتظر (pending) يأخذ الأولوية فورًا من غير انتظار الإدارة — لو رُفض إيصالك لاحقًا تفقد الميزة.</div>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: الاشتراك بكام ولمين؟ ج: 500ج/شهر للعملاء: أولوية + نخبة.</li>
+<li>س: التفعيل فوري؟ ج: بعد مراجعة الإيصال — لكن الأولوية تعمل من لحظة الرفع.</li>
+<li>س: ?next= بتعمل ايه؟ ج: ترجعك لطلبك بعد الاشتراك.</li>
+</ul>
+</section>
+<section id="sec-7"><div class="sech">7. التتبع والشات والدفع</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/tracking.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/tracking.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Timeline</td><td>شريط المراحل الزمنية للطلب</td></tr>
+<tr><td>Haggle (الفصال)</td><td>مساومة رايح-جاي على السعر</td></tr>
+<tr><td>Escrow (الضمان)</td><td>حجز الفلوس عند وسيط (المنصة) حتى الإتمام</td></tr>
+<tr><td>GPS</td><td>نظام تحديد الموقع من الموبايل</td></tr>
+<tr><td>OSM</td><td>خريطة مجانية مفتوحة (OpenStreetMap) بدون مفاتيح</td></tr>
+</table>
+<div class="part">أجزاء الصفحة</div>
+<ul>
+<li>الهيدر: رقم الطلب (#MNZ-آخر 6) + شارة الحالة + (⚡ مستعجل للمشتركين) + تحديث مباشر.</li>
+<li>المراحل: 6 خطوات (تأكيد/قبول/طريق/وصول/شغل/إنجاز) + نسبة التقدم — المرفوض/الملغي رمادي.</li>
+<li>كارتا التأكيد (عميل فقط): أيوه وصل ✓ (عند وصول معلق) + أكد بدء الشغل ✓ (عند طلب بدء معلق) — بعد التأكيد يظهر سطر الحالات (مؤكد/تلقائي/منتظر).</li>
+<li>كارت الفني: الاسم + التليفون + زرار اتصال.</li>
+<li>صندوق الدفع: تنبيه الكشف الإجباري + طريقة الدفع + حالة الكشف والإيصال + صندوق السعر (عرض/موافقة/رفض/فصال بسعر وملاحظة + سجل الفصال) + رفع الإيصال + صور الإثبات وحالة الاستلام + رسم الإلغاء المطبق إن وجد.</li>
+<li>الشات: رسائل (نص + صورة) عبر سوكيت لحظي + حالة الاتصال + دعم واتساب.</li>
+<li>الخريطة: مكان الفني اللحظي أثناء الطريق فقط (تحديث كل 30 ثانية + يدوي) — تختفي بعده.</li>
+<li>الأزرار: إلغاء الطلب (بتأكيد يعرض الرسم: مجاني/10ج حسب حركة الفني) + قيّم الخدمة (بعد الاستلام) + تأكيد الاستلام (بعد صور الإثبات).</li>
+</ul>
+<div class="part">السوكيت الحي (الكود)</div>
+<pre dir="ltr" style="font-size:.8em">socket = io(CONFIG.SERVER_URL, { auth: { token } });  // اتصال حاملًا الختم
+socket.emit("conversation:join", { conversationId });  // ادخل أوضة الطلب ده بس
+socket.on("message:new", reload-and-render);           // أي رسالة جديدة تُعرض فورًا</pre>
+<table><tr><th>الوظيفة</th><th>الاندبوينت</th></tr>
+<tr><td>التفاصيل</td><td>GET /api/requests/:id</td></tr>
+<tr><td>تأكيد الوصول/البدء</td><td>PATCH /api/requests/:id/confirm-arrival + PATCH /:id/confirm-start</td></tr>
+<tr><td>السعر</td><td>PATCH /:id/price-response + POST /:id/price-counter</td></tr>
+<tr><td>الإيصالات</td><td>POST /:id/inspection-pay + POST /:id/pay (ملف receipt)</td></tr>
+<tr><td>الاستلام/الإلغاء/التقييم</td><td>PATCH /:id/confirm-receipt + PATCH /:id/cancel + POST /:id/rating</td></tr>
+<tr><td>الشات</td><td>POST /api/conversations + GET/POST /:id/messages</td></tr>
+</table>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: التأكيدات بتظهر امتى؟ ج: الوصول عند وصول معلق + البدء عند طلب بدء معلق — للعميل فقط.</li>
+<li>س: الخريطة منين؟ ج: موقع يشاركه الفني برضاه أثناء الطريق فقط (تحديث 30 ثانية).</li>
+<li>س: الإلغاء بكام؟ ج: رسالة التأكيد تحسبها حسب حركة الفني قبل التنفيذ.</li>
+</ul>
+</section>
+<section id="sec-8"><div class="sech">8. ما بعد التنفيذ + السياسة</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/request-history.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/request-history.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>History (السجل)</td><td>قائمة طلباتك السابقة</td></tr>
+<tr><td>Badge (الشارة)</td><td>علامة ملونة (موثق/مستعجل/الحالة)</td></tr>
+<tr><td>Notification (تنبيه)</td><td>رسالة تنبيه داخل الموقع</td></tr>
+<tr><td>Privacy (الخصوصية)</td><td>سياسة البيانات والشروط</td></tr>
+</table>
+<div class="part">كل صفحة بالتفصيل الممل</div>
+<h2>1 - سجل الطلبات request-history.html</h2>
+<ul>
+<li>يعرض كل طلباتك السابقة والحالية في كروت — مع تبويبات فلترة بالأعلى (الكل/نشطة/مكتملة/ملغاة) تضيق العرض بدون إعادة تحميل.</li>
+<li>الطلب المكتمل الذي لم تُقيّمه يحمل كارتًا خاصًا (قيّم الآن) يوديك مباشرة لصفحة التقييم.</li>
+<li>الضغط على أي طلب يفتح صفحة تتبعه الكاملة (الشات والدفع والمراحل).</li>
+</ul>
+<h2>2 - التقييم rating-review.html</h2>
+<ul>
+<li>5 نجوم كبيرة: تنقر على أي نجمة فتتلون هي وما قبلها (الرسم بالنقر) — ثم وسوم جاهزة (ممتاز/متأخر/نظيف...) نقرتها تُجمَع في مربع التعليق.</li>
+<li>عداد ينبهك بالحد الأقصى 500 حرف — ثم زرار النشر ينادي POST /api/requests/:id/rating (لاحظ: التقييم على الطلب نفسه وليس على رابط /reviews مستقل).</li>
+<li>التقييم مرة واحدة فقط — المكرر مرفوض — وبعد النجاح تظهر شاشة شكر بدل النموذج.</li>
+<li>شرطه: الطلب مكتمل + أكدت الاستلام — قبلهما مرفوض.</li>
+</ul>
+<h2>3 - حسابي profile.html (عميل)</h2>
+<ul>
+<li>تعديل الاسم والبيانات بزر حفظ عادي.</li>
+<li>الصورة الشخصية: لا يوجد زرار رفع! — مجرد اختيار الصورة من جهازك يشغّل الرفع تلقائيًا (حدث change) عبر PATCH /auth/me/photo.</li>
+</ul>
+<h2>4 - التنبيهات notifications.html</h2>
+<ul>
+<li>قائمة كل تنبيهاتك: الغير مقروء مميز — والضغط على تنبيه يفتح الطلب المرتبط به مباشرة.</li>
+<li>زرار تعليم الكل كمقروء + تعليم كل واحد لوحده (PATCH /:id/read و read-all).</li>
+<li>العداد في الجرس يتحدث لحظيًا عند وصول تنبيه جديد (حدث notification:new) بدون تحديث الصفحة.</li>
+</ul>
+<h2>5 - الشات chat.html</h2>
+<ul>
+<li>قائمة محادثاتك لكل الطلبات (GET /api/conversations) — كل محادثة تعرض آخر رسالة واسم الطرف.</li>
+<li>الضغط على أي محادثة يفتح تتبع طلبها حيث الشات الكامل.</li>
+</ul>
+<h2>6 - السياسة privacy.html (الملف القانوني v1.1)</h2>
+<ul>
+<li>10 أقسام مرقمة: 1 البيانات التي نجمعها — 2 مين يشوف بياناتك (جدول) — 3 بنستخدمها في إيه — 4 الفلوس والإلغاء والاشتراك — 5 التأكيدات الثلاثة (حقك وحقه) — 6 الحماية — 7 حقوقك في التعديل والمسح — 8 الممنوع — 9 حدود المسئولية (وسيط تقني فقط) — 10 تواصل.</li>
+<li>أي تعديل جوهري مستقبلًا يُعلن داخل المنصة قبل سريانه بـ 7 أيام (مكتوب آخر الصفحة).</li>
+</ul>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: التقييم كام مرة؟ ج: مرة واحدة بعد الاستلام — POST /requests/:id/rating.</li>
+<li>س: الصورة بتترفع ازاي؟ ج: تلقائيًا عند الاختيار بدون زرار.</li>
+<li>س: الملف القانوني إصداره؟ ج: v1.1 — 10 أقسام تشمل التأكيدات والإلغاء والاشتراك.</li>
+</ul>
+</section>
+<section id="sec-9"><div class="sech">9. سكشن الفني</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/pages/provider/dashboard.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/pages/provider/dashboard.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Dashboard (اللوحة)</td><td>صفحة إدارة شغل الفني</td></tr>
+<tr><td>Attendance (الحضور)</td><td>تسجيل الحضور اليومي بالسيلفي</td></tr>
+<tr><td>Streak (السلسلة)</td><td>أيام الحضور المتتالية</td></tr>
+<tr><td>Debt/Ledger (المديونية/الدفتر)</td><td>المبالغ المستحقة على الفني ومسجلة عليه</td></tr>
+</table>
+<div class="part">اللوحة dashboard.html</div>
+<ul>
+<li>الإحصائيات (stats) + 4 تبويبات: واردة (PENDING فقط) / نشطة / مكتملة / تقييماتي والتوثيق — كل طلب يفتح تفاصيله.</li>
+<li>تنبيه المديونية: المبلغ + رقم المحفظة + رفع إيصال السداد من نفس الكارت (بانتظار التأكيد/تم).</li>
+<li>كارت الحضور اليومي: سيلفي إجباري قبل قبول أي طلب (الصور المكررة مرفوضة) + سلسلة الأيام.</li>
+<li>طلبات المشتركين بشارة ⚡ مميزة بإطار برتقالي.</li>
+</ul>
+<div class="part">تفاصيل الطلب request-details.html — كل مرحلة وأزرارها بالتفصيل</div>
+<h2>مرحلة الانتظار PENDING (طلب جديد لم تلمسه)</h2>
+<ul>
+<li>زرار (قبول الطلب والتحرك فورًا): ينادي POST /accept — بشرطين: الكشف محجوز عند المنصة + حضورك اليوم بالسيلفي — بدونهما رسالة رفض واضحة.</li>
+<li>زرار (تأكيد موعد لاحقًا): نفس القبول (تحفظ الطلب عندك) — الفرق نية فقط.</li>
+<li>زرار الرفض: يفتح نافذة (مودال) فيها 4 أسباب جاهزة تختار منها + مربع ملاحظة اختيارية + تأكيد الرفض — POST /reject والعميل يرى السبب ويختار فنيًا آخر بضغطة.</li>
+</ul>
+<h2>مرحلة القبول ACCEPTED (قبلت — اتحرك)</h2>
+<ul>
+<li>زرار واحد: (أنا في الطريق إلى العميل) — ينادي PATCH /status بـ ON_THE_WAY — من هنا يبدأ عدّاد الحركة (يؤثر على سياسة الإلغاء).</li>
+</ul>
+<h2>مرحلة الطريق ON_THE_WAY (3 أزرار)</h2>
+<ul>
+<li>زرار (لقد وصلت للموقع): ينادي POST /arrive — يحول ARRIVED ويطلب تأكيد الوصول من العميل (pending) + تنبيه له.</li>
+<li>زرار (مشاركة موقعي اللحظي): يطلب إذن GPS من جهازك (enableHighAccuracy) — لو وافقت يرسل الإحداثيات PATCH /location فيظهر العميل مكانك على الخريطة — لو رفضت أو لا يوجد GPS رسالة خطأ ولا يتعطل شيء.</li>
+<li>زرار (إلغاء لعذر): POST /provider-cancel بسبب — قبل الوصول لا تعويض (الكشف يبقى للإدارة).</li>
+</ul>
+<h2>مرحلة الوصول ARRIVED (أهم مرحلة — 4 أشياء)</h2>
+<ul>
+<li>سطر الحالات يعرض: الوصول (منتظر/مؤكد/تلقائي) + بدء الشغل (—/منتظر/مؤكد) — فتعرف واقف فين بالضبط.</li>
+<li>لو الوصول معلق: تنبيه يشرح أن العميل لم يؤكد بعد (أو سيتأكد تلقائيًا بعد 30 دقيقة) + زرار إلغاء الغياب (العميل مش موجود) بتعويض المشوار فورًا.</li>
+<li>زرار (جاهز للبدء): يعمل فقط إذا تحققت 3 شروط معًا (وصول مؤكد + سعر مقبول + مبلغ محجوز) — وإلا رسالة تحدد الناقص — ينادي POST /start-request فينتظر تأكيد العميل.</li>
+<li>تعديل السعر: متاح هنا بسبب موثق مكتوب — لكن انتبه: أي تعديل يُبطل أي حجز قديم والعميل يحول من جديد.</li>
+</ul>
+<h2>مرحلة الشغل STARTED والإنهاء COMPLETED</h2>
+<ul>
+<li>كارت الإنهاء: اختيار حتى 3 صور إثبات (إجبارية — بدونها الرفض) + ملاحظة اختيارية + زرار الإنهاء — POST /complete.</li>
+<li>الإنهاء المباشر من تحديث الحالة مقفول برمجيًا — لا يوجد طريق مختصر.</li>
+<li>بعد الإنهاء: كارت (العميل بيراجع الصور دلوقتي) — أول ما يؤكد الاستلام تستحق مستحقاتك (تُفرج من الإدارة).</li>
+</ul>
+<h2>صندوقا السعر والكشف (كيف تقرأهما؟)</h2>
+<ul>
+<li>صندوق السعر يعرض 5 حالات: لا عرض بعد (مع تنبيه انتظار التأكيد) / عرضك عند العميل / مساومة العميل (أقبل/ارفض/فاصل جديد بسبب) / متفق عليه (المبلغ الصافي لك) / مرفوض (مع السبب + عرض جديد).</li>
+<li>كارت الكشف يعرض 5 حالات: لم يدفع / إيصال بانتظار المنصة / محجوز (تقدر تقبل مطمنًا) / اتحول لك / اترد للعميل.</li>
+<li>الملف المهني profile.html: تعديل البيانات + الصورة الظاهرة للعملاء — وهي شرط للاعتماد (بدونها رفض).</li>
+</ul>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: الفني يقبل امتى؟ ج: كشف محجوز + حضور اليوم بالسيلفي.</li>
+<li>س: الإنهاء المباشر؟ ج: مقفول — لازم صور إثبات.</li>
+<li>س: المديونية منين؟ ج: سجلات قديمة + زر إقرار السداد بإيصال.</li>
+</ul>
+</section>
+<section id="sec-10"><div class="sech">10. سكشن الإدارة</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/pages/admin/dashboard.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/pages/admin/dashboard.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Stats (الإحصائيات)</td><td>أرقام ومؤشرات المنصة</td></tr>
+<tr><td>Verification (التوثيق)</td><td>مراجعة مستندات الفني واعتماده</td></tr>
+<tr><td>Suspend (التعليق)</td><td>إيقاف حساب مخالف مؤقتًا</td></tr>
+</table>
+<div class="part">كل تبويب بالتفصيل الممل</div>
+<h2>1 - الإحصائيات (6 مؤشرات حية)</h2>
+<ul>
+<li>يوزرات (عملاء/فنيون/أدمن) + فنيون (منتظر توثيق/معتمد/مرفوض) + طلبات (كلي/منتظر/نشط/مكتمل/ملغي) + تقييمات — كلها تُحسب في السيرفر لحظيًا وتُكاش 20 ثانية فقط.</li>
+</ul>
+<h2>2 - طابور التوثيق</h2>
+<ul>
+<li>كل فني منتظر بطاقة: صور البطاقة وش وضهر + السيلفي + الأعمال السابقة + الرقم القومي + المحفظة — تقرأها أنت فقط (لا يراها أحد غيرك أبدًا).</li>
+<li>زرارا اعتماد (يفعّل الفني ويظهر في البحث) ورفض (لازم سبب مكتوب يظهر للفني) — PATCH /providers/:id/verification.</li>
+</ul>
+<h2>3 - المستخدمون</h2>
+<ul>
+<li>بحث بالاسم/التليفون + فلترة بالدور والحالة — تعليق الحساب يطرده من كل العمليات فورًا (حارس التوكن) أو تفعيله من جديد.</li>
+</ul>
+<h2>4 - الخدمات</h2>
+<ul>
+<li>إضافة (الاسم فريد عربي/إنجليزي + أيقونة) / تعديل / تعطيل (تختفي من العملاء بدون مسح) / مسح نهائي محمي: يفشل برسالة لو الخدمة مرتبطة بفنيين أو طلبات — وأي تغيير يُبطل الكاش فورًا.</li>
+</ul>
+<h2>5 - مدفوعات المحافظ (قسم للكشف وقسم للأجر)</h2>
+<ul>
+<li>قسم حجوزات الكشف: كل كشف محجوز/منتظر مع رابط إيصال صورة — (تأكيد حجز) يحجزه، و(إفراج كامل) يحوله للفني بدون عمولة.</li>
+<li>قسم مدفوعات الشغل: المبلغ المتفق + العمولة (صفر حاليًا) + الصافي للفني + حالة المبلغ + رابط الإيصال — (تأكيد الحجز) ثم (تحويل للفني) الذي يخصم أي مديونية تلقائيًا أولًا، أو (استرداد) للعميل في الملغاة.</li>
+</ul>
+<h2>6 - الدفتر (مديونيات الفنيين)</h2>
+<ul>
+<li>كل بند: اسم الفني ورقمه + المبلغ + الحالة (مستحقة/إيصال بانتظار التأكيد مع رابط صورته/مسددة) + الملاحظات.</li>
+<li>للمستحقة: (تسجيل السداد) اليدوي — وللمنتظرة: (تأكيد وتصفير) بعد مراجعة الإيصال أو (رفض) بسبب يرجعها مستحقة.</li>
+</ul>
+<h2>7 - الحضور + 8 - الطلبات والاشتراكات</h2>
+<ul>
+<li>الحضور: سجل سيلفي كل الفنيين (الصورة + اليوم + الوقت) + عدد حاضر النهاردة — الحضور شرط القبول.</li>
+<li>الطلبات: كل الطلبات الحية بتفاصيلها وحالاتها — والاشتراكات: طابور الإيصالات + تفعيل 30 يوم + رفض بسبب.</li>
+</ul>
+<div class="note">كل أزرار الإدارة تنادي endpoints أدمن (requireRole admin) — أي دور آخر مرفوض 403 حتى لو فتح الصفحة.</div>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: الإفراج المالي ازاي؟ ج: كشف (حجز/إفراج) + أجر (حجز/تحويل بمقاصة/استرداد) + روابط الإيصالات.</li>
+<li>س: الدفتر فيه ايه؟ ج: تسجيل سداد + تأكيد إيصال وتصفير + رفض بسبب.</li>
+<li>س: المسح النهائي للخدمة؟ ج: يفشل لو مرتبطة بفنيين أو طلبات.</li>
+</ul>
+</section>
+<section id="sec-11"><div class="sech">11. خريطة التنقل والأذونات (كل الـ 23 صفحة)</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/index.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/index.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Redirect (التوجيه/الطرد)</td><td>نقلك التلقائي لصفحة أخرى</td></tr>
+<tr><td>Permission (الإذن)</td><td>حق دورك في فتح صفحة</td></tr>
+<tr><td>403</td><td>كود ممنوع: مسجل لكن غير مسموح</td></tr>
+<tr><td>401</td><td>كود: مش مسجل دخول أصلًا</td></tr>
+</table>
+<div class="part">القاعدة العامة (الحارس requireAuth)</div>
+<ul>
+<li>كل صفحة (عدا اللاندنج والدخول والسياسة) أول سطر فيها ينادي الحارس بدور مسموح.</li>
+<li>مفيش ختم دخول؟ تُطرد لصفحة الدخول — وترجع بعد الدخول.</li>
+<li>دورك غلط؟ تُطرد للوحة المناسبة لدورك (عميل→home / فني→dashboard / أدمن→dashboard).</li>
+<li>الحماية الحقيقية في السيرفر (403) — الحارس شكلي ينظم التنقل فقط.</li>
+</ul>
+<div class="part">الصفحات العامة (بدون دخول)</div>
+<table><tr><th>الصفحة</th><th>بيحصل فيها ايه</th><th>تروح فين بعدها</th><th>ايه يمنعك</th></tr>
+<tr><td>index.html (اللاندنج)</td><td>تعرض الخدمات والبحث والأرقام والآراء والأسئلة</td><td>البحث→providers بالفلاتر / دخول / تسجيل / انضم كفني</td><td>لا شيء — مفتوحة للكل</td></tr>
+<tr><td>pages/privacy.html</td><td>الملف القانوني v1.1 (10 أقسام)</td><td>ترجع من حيث أتيت (رابط خلفي)</td><td>لا شيء — مفتوحة للكل</td></tr>
+</table>
+<div class="part">صفحات الدخول (تُطرد منها لو مسجل — وتُقبل بدون ختم)</div>
+<table><tr><th>الصفحة</th><th>بيحصل فيها ايه</th><th>تروح فين بعدها</th><th>ايه يمنعك</th></tr>
+<tr><td>auth/login.html</td><td>تليفون + باسورد + تذكرني → حفظ الختم</td><td>أدمن→الإدارة / فني→فحص الاعتماد→(لوحة/انتظار) / عميل→الرئيسية</td><td>بيانات غلط = صندوق أحمر وتفضل مكانك</td></tr>
+<tr><td>auth/register-customer.html</td><td>اسم + تليفون + باسوردين متطابقين → حساب فعال فورًا</td><td>الرئيسية home.html</td><td>عدم تطابق الباسورد / رقم مستخدم</td></tr>
+<tr><td>auth/register-provider.html</td><td>بيانات + خبرة + خدمات + كشف + محفظة + مستندات (مرحلتان)</td><td>انتظار التحقق (لا يعمل قبل الاعتماد)</td><td>خدمة ناقصة / قومي مش 14 رقم / محفظة غلط / مستند ناقص</td></tr>
+<tr><td>auth/forgot-password.html</td><td>تليفون → 4 خانات رمز → باسورد جديدة</td><td>الدخول بالجديد</td><td>رمز غلط/منتهي</td></tr>
+<tr><td>auth/verification-pending.html</td><td>تعرض حالتك وسبب الرفض + زرار تحديث</td><td>لو بقيت معتمدًا → لوحة الفني</td><td>تفضل معلقًا حتى الاعتماد</td></tr>
+</table>
+<div class="part">صفحات العميل (إذن: customer فقط)</div>
+<table><tr><th>الصفحة</th><th>بيحصل فيها ايه</th><th>تروح فين بعدها</th><th>ايه يمنعك / يرجعك</th></tr>
+<tr><td>customer/home.html</td><td>5 طلبات متوازية (اسم/تصنيفات/قريبون/نشط/تنبيهات) + وصول سريع</td><td>بحث / طلباتي / حسابي / شات / تنبيهات / مقارنة</td><td>غير العميل يُطرد للوحته</td></tr>
+<tr><td>customer/providers.html</td><td>بحث بفلاتر + نخبة للمشتركين + كروت (حجز/ملف/مقارنة)</td><td>حجز→request-service?providerId / ملف→provider-details?id</td><td>لا فلاتر بدون خدمة؟ يعرض الكل</td></tr>
+<tr><td>customer/provider-details.html</td><td>بروفايل عام + تقييمات (طلبان منفصلان)</td><td>حجز من نفس الصفحة</td><td>رابط بلا id = خطأ وتقف</td></tr>
+<tr><td>customer/compare.html</td><td>جدول حتى 3 من المتصفح + مسح</td><td>الحجز لأي منهم</td><td>فارغة = جدول فارغ</td></tr>
+<tr><td>customer/request-service.html</td><td>إدخال (خطوة 1) → مراجعة (خطوة 2) → إرسال</td><td>tracking?id + fresh=1 (بانر النجاح)</td><td>حقول ناقصة / صور &gt;3 / بلا providerId ترجع للبحث</td></tr>
+<tr><td>customer/subscribe.html</td><td>الحالة + تحويل 500ج + إيصال</td><td>ترجع لطلبك (?next) أو الرئيسية</td><td>إيصال مرفوض = ترفع غيره</td></tr>
+<tr><td>customer/tracking.html</td><td>المراحل + الشات + الدفع والفصال + التأكيدان + الإلغاء + الخريطة</td><td>تقييم بعد الاستلام / سجل الطلبات</td><td>رابط بلا id = خطأ</td></tr>
+<tr><td>customer/request-history.html</td><td>السجل بتبويبات + كارت قيّم الآن</td><td>تتبع أي طلب / تقييم المكتمل</td><td>لا شيء</td></tr>
+<tr><td>customer/rating-review.html</td><td>نجوم + وسوم + عداد 500 → نشر → شكر</td><td>ترجع للسجل</td><td>مكرر/قبل الاستلام = مرفوض</td></tr>
+<tr><td>customer/profile.html</td><td>تعديل البيانات + صورة تُرفع تلقائيًا</td><td>تفضل مكانك</td><td>لا شيء</td></tr>
+</table>
+<div class="part">صفحات الفني (إذن: provider فقط)</div>
+<table><tr><th>الصفحة</th><th>بيحصل فيها ايه</th><th>تروح فين بعدها</th><th>ايه يمنعك / يرجعك</th></tr>
+<tr><td>provider/dashboard.html</td><td>إحصائيات + 4 تبويبات + مديونية بإيصال + حضور سيلفي</td><td>تفاصيل أي طلب / الملف المهني</td><td>بلا حضور اليوم = لا قبول جديد</td></tr>
+<tr><td>provider/request-details.html</td><td>قبول/رفض → طريق (+موقع) → وصول → سعر → بدء → إنهاء بصور</td><td>ترجع للوحة بعد الرفض/الإلغاء/الإنهاء</td><td>كل زر مشروط بمرحلته وشروطها (كشف/تأكيد/حجز)</td></tr>
+<tr><td>provider/profile.html</td><td>تعديل المهني + الصورة (شرط اعتماد)</td><td>تفضل مكانك</td><td>بلا صورة = لا اعتماد</td></tr>
+</table>
+<div class="part">الإدارة + المشترك (إذن: admin / مسجل)</div>
+<table><tr><th>الصفحة</th><th>بيحصل فيها ايه</th><th>تروح فين بعدها</th><th>ايه يمنعك</th></tr>
+<tr><td>admin/dashboard.html</td><td>6 مؤشرات + 8 تبويبات (توثيق/يوزرات/خدمات/مدفوعات/دفتر/حضور/طلبات/اشتراكات)</td><td>كل إجراء يحدث نفس الصفحة</td><td>غير الأدمن 403</td></tr>
+<tr><td>chat.html (مسجل)</td><td>قائمة محادثاتك لكل الطلبات</td><td>تتبع الطلب المختار</td><td>بلا محادثات = فارغة</td></tr>
+<tr><td>notifications.html (مسجل)</td><td>تنبيهاتك + مقروء/الكل + فتح المرتبط</td><td>الطلب المرتبط</td><td>بلا تنبيهات = فارغة</td></tr>
+</table>
+<div class="part">مصفوفة الأذونات (الدور × الصفحة)</div>
+<ul>
+<li>عميل: كل customer/* + chat + notifications + privacy + index — ممنوع من provider/* و admin/* (طرد للوحته).</li>
+<li>فني: provider/* + tracking (مشاهدة وتفاعل الطلب) + chat/notifications الخاصة بطلباته — ممنوع من customer/* (ما عدا التتبع) و admin/*.</li>
+<li>أدمن: admin/* + مشاهدة أي طلب — لا ينشئ طلبات ولا يقبلها (الأزرار غير موجودة له أصلًا).</li>
+<li>زائر: index + auth + privacy فقط — أي صفحة داخلية تطرده للدخول.</li>
+</ul>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: عميل فتح لوحة فني؟ ج: يُطرد للوحته تلقائيًا — والحماية الحقيقية 403 من السيرفر.</li>
+<li>س: رابط بلا id؟ ج: رسالة خطأ والصفحة تقف.</li>
+<li>س: الفني يطلب خدمة كعميل؟ ج: لا — الأدوار منفصلة بحساب مستقل.</li>
+</ul>
+</section>
+<section id="sec-12"><div class="sech">12. الرحلة الكاملة: كل حاجة + ليه (ملف العرض)</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/index.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/index.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div><div class="speak"><b>🎤 تقول ايه؟ (30 ثانية)</b><br>افتح بسؤال: كلنا جربنا عطل في البيت — سباك من الشارع أو رقم من البواب — لا ضمان ولا سعر واضح، ولو نصب عليك مفيش حد ترجعله. دي المشكلة اللي منجز اتعمل عشانها: سوق موثق بدل العشوائية.</div>
+<div class="part">أولًا: المشكلة اللي بنحلها</div>
+<p>عطل في البيت عند أي أسرة مصرية معناه: بواب يسأل معارفه، أو فني من الشارع — بلا ضمان، ولا سعر واضح، ولا رجوع لو الشغل باظ، ولا محاسبة لو نصب. العميل وحيد، والفني الكويس مدفون وسط العشوائيين.</p>
+<ul>
+<li>الدليل يوصلك برقم ويسيبك — المنصة توثق الفني وتحجز فلوسك وتسجل اتفاقك وتتابع تنفيذك وتضمن حقك.</li>
+</ul>
+<div class="speak"><b>🎤 تقول ايه؟ (40 ثانية)</b><br>الحل في جملة: تختار فنيك بنفسك من موثقين، وتفاصل معاه، وتدفع بضمان المنصة. والدورة: طلب موثق بالصور → كشف مقدم → فصال مسجل → حجز → تأكيدان → تنفيذ → إثبات → استلام → تقييم → إفراج. كل خطوة موثقة ومحمية.</div>
+<div class="part">ثانيًا: الحل في جملة + الدورة</div>
+<p>مُنجَز سوق خدمات منزلية بالعربي: تختار فنيك بنفسك من موثقين، تبعتله طلبًا موثقًا بالصور والعنوان، تتفق معاه على السعر بعد المعاينة مع فصال مسجل، تدفع بضمان المنصة، تتابع لحظيًا، تراجع صور الإثبات وتأكد الاستلام، ثم تقيّم. والإدارة توثق وتحكم الفلوس.</p>
+<ul>
+<li>اكتشاف → مقارنة → طلب → كشف مقدم → فصال → حجز → تأكيدان → تنفيذ → إثبات → استلام → تقييم → إفراج.</li>
+</ul>
+<div class="speak"><b>🎤 تقول ايه؟ (دقيقة)</b><br>امشي على الخطوات السبعة واحدة واحدة، وركز على نقطتين: الأرقام في الرئيسية حقيقية من الداتا مش دعاية — والكشف المقدم إجباري وبدونه الفني ميقدرش يقبل أصلًا، وده أول قفل ضد الهروب.</div>
+<div class="part">ثالثًا: رحلة العميل خطوة بخطوة (7 خطوات بالتفصيل)</div>
+<ul>
+<li>1 - الاكتشاف: الرئيسية فيها الخدمات الحية والبحث وأرقام الثقة الحقيقية من الداتا (تتصفر لو مفيش داتا — مش أرقام دعائية) وآراء الناس في المنصة من مستخدمين حقيقيين.</li>
+<li>2 - المقارنة: بحث بفلاتر (خدمة/توفر/تقييم/ترتيب) + فلتر النخبة للمشتركين + بروفايلات بشارة موثق وتقييمات من شغل منفذ فعلًا + مقارنة حتى 3 فنيين جنب بعض.</li>
+<li>3 - الطلب (خطوتان): إدخال (وصف + حتى 3 صور + عنوان مفصل + موعد + محفظة) ثم مراجعة تعرض الملخص قبل الإرسال — وكلامك محفوظ كمسودة لو رحت للاشتراك ورجعت (الصور فقط تُعاد).</li>
+<li>4 - الكشف المقدم (إجباري): تحوّل رسم الكشف لمحفظة المنصة 01555972489 وترفع الإيصال — الإدارة تحجز — وبدون الحجز الفني لا يستطيع القبول أصلًا (مقفول برمجيًا).</li>
+<li>5 - بعد المعاينة والوصول المؤكد: توافق على سعر الفني أو ترفض بسبب أو تفاصل بسعر وملاحظة — والفني يرد — وكل جولة مسجلة (السعر/الطرف/السبب/الوقت) كمستند تحكيم.</li>
+<li>6 - الأجر: تحوّل المبلغ المتفق عليه وترفع الإيصال — الإدارة تحجز — الفني يطلب البدء — أنت تؤكد البدء — يشتغل — ينهي بصور — تراجع وتؤكد الاستلام — تقيّم مرة واحدة — الإدارة تفرج الكشف والأجر كاملين للفني (عمولة 0%).</li>
+<li>7 - المتابعة اللحظية طول الرحلة: مراحل + شات + خريطة مكان الفني أثناء الطريق + تنبيهات لكل حدث.</li>
+</ul>
+<div class="speak"><b>🎤 تقول ايه؟ (دقيقة — أهم شريحة)</b><br>هنا الفرق: الحالة مش بيد الفني وحده — العميل يؤكد الوصول فعلًا ثم يؤكد البدء فعلًا ثم الاستلام، ولو سكت 30 دقيقة يتأكد تلقائيًا حماية للفني. قولها بثقة: العميل شريك إثبات مش متفرج.</div>
+<div class="part">رابعًا: التأكيد المزدوج (قلب الثقة) + ليه؟</div>
+<ul>
+<li>الأول: العميل يؤكد وصول الفني فعلًا — بدونه لا تسعير ولا بدء (زرار أخضر في التتبع).</li>
+<li>الثاني: العميل يؤكد بدء الشغل فعلًا — به يبدأ التنفيذ رسميًا وبتوقيعه في السجل.</li>
+<li>الثالث: العميل يؤكد الاستلام بعد مراجعة صور الإثبات — به يفتح التقييم والإفراج.</li>
+<li>الاحتياطي: تأكيد تلقائي بعد 30 دقيقة لكل مرحلة — العميل الصامت لا يعطل الشغل.</li>
+</ul>
+<ul>
+<li>الحالة كانت بيد الفني وحده يكتب ما يشاء — العميل أصبح شريك إثبات: لا شيء يُعتمد إلا بشهادته أو بانتهاء المهلة العادلة.</li>
+</ul>
+<div class="speak"><b>🎤 تقول ايه؟ (30 ثانية)</b><br>دي أقوى ميزة تنافسية: فصال رايح جاي بسجل موثق بالسعر والسبب — بديله مكالمات بلا دليل. وتعديل السعر يبطل الحجز القديم عشان محدش يتلعب.</div>
+<div class="part">خامسًا: الفصال الموثق + ليه؟</div>
+<ul>
+<li>الفني يعرض بعد المعاينة → العميل (موافق/رفض بسبب/مساومة بسعر وملاحظة) → الفني (يقبل/يرفض بسبب/يعرض جديد) — وتعديل السعر يُبطل أي حجز قديم فيُحوَّل من جديد.</li>
+</ul>
+<ul>
+<li>بديله مكالمات تليفون أطول بلا دليل ولا شاهد — هنا كل كلمة بسعرها وسببها ووقتها، والسجل يحسم أي نزاع.</li>
+</ul>
+<div class="speak"><b>🎤 تقول ايه؟ (40 ثانية)</b><br>كله محفظة بضمان المنصة: الكشف مقدم والأجر محجوز ويتفرج كامل بعد الإتمام — وعمولة صفر في الإطلاق عشان نجيب ناس. الكاش اتشال لأنه كان بيخرج الضمان بره المنصة.</div>
+<div class="part">سادسًا: الدفع والعمولة + ليه؟</div>
+<table><tr><th>البند</th><th>القاعدة</th></tr>
+<tr><td>الكشف</td><td>مقدم إجباري → حجز → إفراج كامل للفني بدون عمولة أبدًا</td></tr>
+<tr><td>الأجر</td><td>يُحوَّل بعد الاتفاق → يُحجز → يُفرج بعد الإتمام كاملًا (عمولة 0% في الإطلاق)</td></tr>
+<tr><td>ديون الفني القديمة</td><td>تُخصم تلقائيًا أولًا عند أي تحويل (مكتوب في القانوني)</td></tr>
+<tr><td>تعديل السعر</td><td>يُبطل الحجز القديم تلقائيًا</td></tr>
+</table>
+<ul>
+<li>الكاش يخرج الضمان بره المنصة (لا حجز ولا إثبات) ويراكم ديونًا على الفني في الدفتر — المحفظة تحجز عندنا فالطرفان مطمنان.</li>
+</ul>
+<ul>
+<li>مرحلة نمو: نجيب ناس كتير (فنيين وعملاء) الأول بالفري الكامل — والإيراد الحالي من الاشتراك والرسم الرمزي — والتشغيل لاحقًا بعمولة أو اشتراك فنيين بتغيير ثابت واحد.</li>
+</ul>
+<div class="speak"><b>🎤 تقول ايه؟ (40 ثانية)</b><br>القاعدة عادلة وواضحة: الفني متحركش = مجاني ورد الكل. اتحرك = نص الكشف تعويض + 10 جنيه للمنصة. والفني لو وصل والعميل غايب يلغي ويتعوض فورًا. المعيار الحركة مش التأكيد.</div>
+<div class="part">سابعًا: سياسة الإلغاء + ليه؟</div>
+<table><tr><th>الحالة</th><th>الحكم</th></tr>
+<tr><td>الفني لسه متحركش (قبول فقط)</td><td>إلغاء مجاني + رد كل المحجوز كاملًا + إشعار للفني بالسبب</td></tr>
+<tr><td>الفني اتحرك (طريق/وصل)</td><td>نص الكشف تعويض مشوار للفني (مش كله) + 10ج رسم رمزي للمنصة من مبلغ الشغل المحجوز</td></tr>
+<tr><td>الفني وصل والعميل غائب</td><td>الفني يلغي بنفسه ويستلم تعويض مشواره فورًا بدون انتظار الإدارة + مبلغ الشغل يرجع للعميل</td></tr>
+</table>
+<ul>
+<li>من لم يتحرك لم يخسر شيئًا فلا تعويض — ومن تحرك خسر وقتًا وبنزينًا فيُعوَّض — والنص (لا الكل) عدلٌ بين حق الفني وعدم ظلم العميل — والـ 10ج رمزية إيراد تشغيل لا عقوبة.</li>
+</ul>
+<div class="speak"><b>🎤 تقول ايه؟ (دقيقة)</b><br>الفني بيتوثق بالبطاقة والسيلفي والحضور اليومي — والعميل بيشوف الشارة فقط. وحمايته: تأكيد تلقائي وتعويض مشوار ومستحقات محجوزة وتقييم واحد فقط. وقول الجملة دي: منصة بلا فنيين = لا خدمة.</div>
+<div class="part">ثامنًا: رحلة الفني + حمايته + ليه؟</div>
+<ul>
+<li>يسجل (بيانات + قومي + محفظة + بطاقة وش/ضهر + سيلفي + شغل سابق) → ينتظر المراجعة (السبب مكتوب) → بعد الاعتماد: حضور يومي بالسيلفي إجباري + شارة موثق → يقبل المحجوز كشفها → يتحرك (+موقع اختياري) → يعلن الوصول → يسعّر بعد التأكيد → يطلب البدء → ينهي بصور إثبات → يستلم كاملًا.</li>
+</ul>
+<ul>
+<li>تأكيد تلقائي فلا يعلقه صمت العميل — تعويض المشوار (نص/كامل) — مستحقات محجوزة قبل الشغل — تقييم واحد فقط بعد الاستلام لا انتقام متكرر — مستنداته لا يراها أحد غير الإدارة.</li>
+</ul>
+<ul>
+<li>الثقة تُشترى قبل الشغل لا بعده — عميل واحد منصوب عليه يقتل سمعة المنصة — والفني النظيف يرحب بالتوثيق لأنه يميزه عن العشوائيين ويرفع سعره.</li>
+</ul>
+<div class="speak"><b>🎤 تقول ايه؟ (30 ثانية)</b><br>الميزة المدفوعة الوحيدة: 500 جنيه شهريًا = طلبات مستعجلة بأولوية + نخبة الفنيين الأعلى كفاءة. واشتراك مش رسم لكل طلب عشان إيراد ثابت وولاء. حتى المنتظر له أولوية فورًا.</div>
+<div class="part">تاسعًا: الاشتراك 500ج + ليه؟</div>
+<ul>
+<li>500ج/30 يومًا: تحويل + إيصال → مراجعة → تفعيل (أو رفض بسبب) — والانتهاء تلقائي.</li>
+<li>المزايا: طلبات مستعجلة بأولوية تلقائية (شارة ⚡) حتى والمنتظر — وفلتر النخبة (تقييم 4.5+ وخبرة 5+).</li>
+<li>غير المشترك يعلّم مستعجل فيتوجه للاشتراك ويرجع يكمل (مسودته محفوظة).</li>
+</ul>
+<ul>
+<li>إيراد شهري متوقع بدل جنيهات متقطعة + ولاء العميل (دفع مقدمًا = بقاء) + أبسط في الفهم والتسويق (رقم واحد: 500).</li>
+</ul>
+<div class="speak"><b>🎤 تقول ايه؟ (40 ثانية)</b><br>الإدارة: توثيق ومدفوعات ودفتر وحضور — والقرار المالي مركزي. والضمان 3 أقفال: كشف مقدم وأجر محجوز وسمعة. والمقارنة: المصري شركة بسعر ثابت، والأجنبي عمولة عالية — واحنا سوق مفتوح بروح مصرية.</div>
+<div class="part">عاشرًا: الإدارة والضمان والمقارنة</div>
+<ul>
+<li>6 مؤشرات + اعتماد بالمستندات + مستخدمون (تعليق/تفعيل) + خدمات (تعطيل/مسح محمي) + مدفوعات (حجز/تحويل بمقاصة/استرداد) + دفتر (تسجيل/تأكيد إيصال/رفض) + حضور + طلبات + اشتراكات — والقرار المالي لا يُترك للأفراد.</li>
+</ul>
+<ul>
+<li>كشف مقدم يقفل الهروب قبل الشغل + أجر محجوز يقفله بعده + سمعة وتقييمات وحضور يمنع تكرار الغش — قفل واحد يُكسر وثلاثة تصنع سوقًا.</li>
+</ul>
+<ul>
+<li>المنافس المصري شركة بسعر ثابت بلا اختيار — والأجنبي سوق بعمولة 15-35% — ومُنجَز سوق مفتوح بروح مصرية: تختار فنيك وتفاصل معاه وتدفع بضمان وبدون عمولة.</li>
+</ul>
+<div class="speak"><b>🎤 تقول ايه؟ (30 ثانية)</b><br>فرونت صفحات سريعة بدون فريم وورك + باك Node بطبقات نظيفة + شات لحظي + ضمان يدوي بنفس حالات الاحترافي + متحمل 300 طلب متوازي بصفر فشل — وكل الأرقام دي مقاسة مش كلام.</div>
+<div class="part">حادي عشر: اتبنى بإيه؟</div>
+<ul>
+<li>HTML/CSS + Bootstrap عربي + JavaScript خام (لا فريم وورك) — صفحات ثابتة سريعة + Socket للشات + تخزين محلي + لغتين + دارك مود.</li>
+</ul>
+<ul>
+<li>Node + Express + MongoDB — 5 طبقات (طريق/كنترولر/سيرفس/موديل/ميدلوير) — JWT 7 أيام — رفع Multer — تحقق Validators — حد 1000/15د — كاش + gzip — مقاس 300 متوازي بصفر فشل.</li>
+</ul>
+<div class="speak"><b>🎤 تقول ايه؟ (الختام — افتح الموقع لايف)</b><br>افتح الموقع واعملها قدامهم: حساب العميل يطلب، الفني يقبل ويوصل، العميل يؤكد، فصال، دفع، بدء، إنهاء بصور، استلام، تقييم. واختم: اختار الفني اللي يعجبك — فاصل معاه — وادفع بضمان. شكرًا.</div>
+<div class="part">ثاني عشر: ديمو حي + الختام</div>
+<ul>
+<li>عميل 01011112222 / فني 01033334444 (123456) — أدمن 01000000001 (admin123) — الدفع لمحفظة 01555972489.</li>
+</ul>
+<ul>
+<li>طلب مستعجل → وصول → أكد الوصول → فصال → وافق → حوّل واحجز → اطلب البدء → أكد البدء → أنهِ بصور → أكد الاستلام → قيّم — ثم جرّب الإلغاء المجاني والمتحرك.</li>
+</ul>
+<p>اختار الفني اللي يعجبك — فاصل معاه — وادفع بضمان. شكرًا! 🎉</p>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: أبدأ منين مع اللجنة؟ ج: من الرحلة: مشكلة → حل → عميل → فني → فلوس → إدارة → تقنيات → ديمو حي.</li>
+<li>س: كل ليه؟ ج: كل قرار تحته سببه مكتوب (محفظة/صفر/نص كشف/تلقائي).</li>
+</ul>
+</section>
+<section id="sec-13"><div class="sech">13. الباك اتبنى بإيه؟ + المعمارية</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform.onrender.com/api/health" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform.onrender.com/api/health">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Node.js</td><td>بيئة تشغيل الجافاسكريبت على السيرفر</td></tr>
+<tr><td>Express</td><td>مكتبة توزيع طلبات السيرفر</td></tr>
+<tr><td>Mongoose</td><td>مكتبة فرض شكل البيانات في MongoDB</td></tr>
+<tr><td>JWT</td><td>ختم دخول موقّع إلكترونيًا</td></tr>
+<tr><td>bcrypt</td><td>تشفير كلمات المرور (اتجاه واحد)</td></tr>
+<tr><td>Multer</td><td>مكتبة استقبال الملفات المرفوعة</td></tr>
+<tr><td>Helmet</td><td>طواقي حماية لردود السيرفر</td></tr>
+<tr><td>CORS</td><td>نظام تحديد المواقع المسموح لها تكلم السيرفر</td></tr>
+<tr><td>Rate-limit</td><td>عداد يمنع الإغراق بالطلبات</td></tr>
+<tr><td>dotenv</td><td>ملف الإعدادات السرية (.env)</td></tr>
+<tr><td>Nodemon</td><td>إعادة تشغيل تلقائية أثناء التطوير</td></tr>
+<tr><td>Route/Controller/Service/Model</td><td>جرسون/مراجع/شيف/وصفات (طبقات الكود)</td></tr>
+</table>
+<div class="part">الباك اتبنى بإيه؟ (التقنيات)</div>
+<table><tr><th>التقنية</th><th>الإصدار</th><th>بتعمل ايه بكلام عادي</th></tr>
+<tr><td>Node.js</td><td>24</td><td>بيئة تشغيل الجافاسكريبت على السيرفر — المطبخ كله قائم عليها</td></tr>
+<tr><td>Express</td><td>4</td><td>يستقبل الطلبات ويوزعها على العناوين + يفهم JSON حتى 10 ميجا</td></tr>
+<tr><td>MongoDB + Mongoose</td><td>8</td><td>مخزن الداتا + الموديلات تفرض شكل كل سجل</td></tr>
+<tr><td>jsonwebtoken</td><td>9</td><td>ختم الدخول الموقع (7 أيام) — يُقرأ من كل طلب</td></tr>
+<tr><td>bcryptjs</td><td>2</td><td>تشفير الباسورد قبل الحفظ — لا يُرى أبدًا</td></tr>
+<tr><td>Multer</td><td>2</td><td>استقبال الصور (طلب 3/إثبات 3/إيصال 1/سيلفي) مع فحص النوع والحجم</td></tr>
+<tr><td>express-validator</td><td>7</td><td>باونسر المدخلات: رفض 422 عربي قبل أي لوجيك</td></tr>
+<tr><td>Helmet</td><td>8</td><td>طواقي حماية على كل رد</td></tr>
+<tr><td>CORS</td><td>2</td><td>يحدد مين يدخل: اللابتوب تطويرًا والموقع المنشور إنتاجًا</td></tr>
+<tr><td>express-rate-limit</td><td>8</td><td>عداد ضد السبام: 1000/15 دقيقة + صارم للدخول</td></tr>
+<tr><td>Socket.IO</td><td>4.8</td><td>الشات والتنبيهات اللحظية عبر الغرف الخاصة</td></tr>
+<tr><td>dotenv</td><td>16</td><td>إعدادات البيئة (.env لا يُرفع لجيت)</td></tr>
+<tr><td>Nodemon</td><td>3</td><td>إعادة التشغيل التلقائية (تطوير فقط)</td></tr>
+<tr><td>firebase-admin</td><td>14</td><td>مكمل توثيق الهاتف</td></tr>
+<tr><td>zlib المدمجة</td><td>—</td><td>ضغط gzip للردود (~70% توفير) بدون مكتبات</td></tr>
+<tr><td>كاش داخلي</td><td>Map + TTL</td><td>الخدمات 60ث + الإحصائيات 20ث مع إبطال عند التعديل</td></tr>
+<tr><td>Render</td><td>سحابة</td><td>تشغيل تلقائي من GitHub مع كل push</td></tr>
+</table>
+<div class="part">المعمارية: 5 طبقات (القاعدة الذهبية)</div>
+<ul>
+<li>الطريق Route = الجرسون: عنوان فقط + حراس + مدقق — ممنوع أي لوجيك داخله (غلطة معمارية).</li>
+<li>الكنترولر = مراجع الورق: يفك الملفات والـ JSON ويمرر للسيرفس ويصيغ الرد.</li>
+<li>السيرفس = الشيف: كل القواعد الصارمة هنا فقط (أهم ملف request.service.js).</li>
+<li>الموديل = كتاب الوصفات: شكل كل سجل + الفهارس.</li>
+<li>الميدلوير = الأمن: التوكن + الدور + الرفع + الحد + الأخطاء.</li>
+<li>التدفق دائمًا: طريق → حارس دور → مدقق → كنترولر → سيرفس → موديل → رد موحد {success, message عربي, data}.</li>
+</ul>
+<h2>شجرة backend/src</h2>
+<pre dir="ltr" style="font-size:.8em">server.js (التشغيل + غرف السوكيت) | app.js (الترتيب: حراس→طرق→صيادين)
+config/ (env + اتصال القاعدة) | models/ (11 موديل) | routes/ (9 ملفات عناوين)
+controllers/ (تمرير) | services/ (القواعد) | middleware/ (الأمن) | sockets/ (لحظي)
+validators/ (فحص) | utils/ (توكن/تشفير/كاش) | seed.js (داتا العرض) | flowtest.js (الاختبار الشامل)</pre>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: ليه ممنوع لوجيك في الروت؟ ج: عشان القواعد في مكان واحد (السيرفس) تُختبر وتُحمى.</li>
+<li>س: الرد الموحد شكله؟ ج: {success, message عربي, data}.</li>
+<li>س: Bouncer يعني ايه؟ ج: المدقق يرفض الغلط 422 قبل أي شغل.</li>
+</ul>
+</section>
+<section id="sec-14"><div class="sech">14. الدخول واليوزرات (باك)</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform.onrender.com/api/health" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform.onrender.com/api/health">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Hash (التشفير)</td><td>تحويل الباسورد لرموز لا تُفك</td></tr>
+<tr><td>Suspend</td><td>تعليق الحساب المخالف</td></tr>
+<tr><td>select:false</td><td>خاصية تخفي الحقل من أي استعلام أبدًا</td></tr>
+</table>
+<div class="part">موديل User (الاستمارة الصارمة)</div>
+<ul>
+<li>التليفون: نص يبدأ 01 + 9 أرقام + فريد (ممنوع حسابان بنفس الرقم).</li>
+<li>passwordHash: مشفر + select:false يعني لا يرجع في أي استعلام أبدًا — حتى نحن لا نراه.</li>
+<li>الدور role مقفول على 3 قيم (customer/provider/admin) — مستحيل يخترع دور لنفسه.</li>
+<li>الحالة status (active/pending/suspended) — الموقوف مرفوض من حارس التوكن برسالة.</li>
+<li>الاشتراك subscription: none/pending/active/expired + السعر + الإيصال + البدء والانتهاء.</li>
+</ul>
+<div class="part">التسجيل والدخول خطوة بخطوة</div>
+<ul>
+<li>تسجيل عميل: تأكد الرقم جديد → شفر الباسورد → أنشئ active → أصدر الختم.</li>
+<li>تسجيل فني: + تحقق الخدمات موجودة ونشطة والعدد مطابق → أنشئ pending + ملف مهني pending → أصدر الختم.</li>
+<li>الدخول: طابق التليفون والباسورد المشفر → أصدر ختم 7 أيام (الدور والرقم جواه).</li>
+<li>نسيت الباسورد: رمز OTP على التليفون (تجريبي في كونسول السيرفر) → تعيين جديد.</li>
+<li>الصورة الشخصية: PATCH /auth/me/photo لأي دور — تُحذف القديمة عند الاستبدال.</li>
+</ul>
+<div class="part">حارس التوكن (فرد الأمن)</div>
+<pre dir="ltr" style="font-size:.8em">اقرأ Authorization: Bearer &lt;token&gt;  -&gt;  تحقق من التوقيع
+-&gt; هات اليوزر من القاعدة  -&gt;  مرفوض؟ ارفض الموقوف
+-&gt; ازرع req.user = { userId, role } لكل ما بعده
+بدونه كل طلب مجهول — وإخفاء زر في الفرونت ديكور، والمنع هنا هو الأمن</pre>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: الباسورد فين؟ ج: مشفر ولا يرجع أبدًا حتى لنا.</li>
+<li>س: الختم مدته؟ ج: 7 أيام — والدور يُقرأ من القاعدة كل طلب.</li>
+<li>س: الموقوف؟ ج: مرفوض من الحارس برسالة.</li>
+</ul>
+</section>
+<section id="sec-15"><div class="sech">15. كتالوج الخدمات (باك)</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform.onrender.com/api/services" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform.onrender.com/api/services">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>CRUD</td><td>العمليات الأربع: إنشاء/قراءة/تعديل/مسح</td></tr>
+<tr><td>Cache (الكاش)</td><td>حفظ نسخة سريعة مؤقتة بدل سؤال القاعدة</td></tr>
+<tr><td>Soft delete (مسح ناعم)</td><td>إخفاء بدل المسح الحقيقي</td></tr>
+</table>
+<div class="part">الموديل والعمليات</div>
+<ul>
+<li>الحقول: الاسم عربي + إنجليزي + الوصف + الأيقونة + مفعلة isActive أم لا (فهرس عليها).</li>
+<li>العامة GET /api/services: المفعلة فقط مرتبة أبجديًا — مكاشة 60 ثانية (تُطلب مع كل تحميل صفحة).</li>
+<li>الإدارة: إضافة (الاسم فريد) / تعديل / تعطيل (إخفاء بدل المسح) / مسح نهائي محمي: يفشل لو الخدمة مرتبطة بفنيين أو طلبات.</li>
+<li>أي تعديل يُبطل الكاش فورًا — فالقائمة دائمًا طازجة بعد التغيير.</li>
+</ul>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: الكاش ليه؟ ج: القائمة تُطلب مع كل صفحة — 60 ثانية تمتص التكرار.</li>
+<li>س: المسح النهائي امتى يفشل؟ ج: لو الخدمة مستخدمة — حماية التكامل.</li>
+</ul>
+</section>
+<section id="sec-16"><div class="sech">16. الفنيون والبحث والنخبة (باك)</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform.onrender.com/api/providers?limit=3" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform.onrender.com/api/providers?limit=3">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Pagination (الترقيم)</td><td>تقسيم النتائج صفحات بدل الكل مرة واحدة</td></tr>
+<tr><td>lean()</td><td>قراءة خفيفة بدون وثائق ثقيلة (أسرع)</td></tr>
+<tr><td>Elite</td><td>فلتر تقييم 4.5+ وخبرة 5+</td></tr>
+</table>
+<div class="part">البحث العام (أهم إصلاح تحمل)</div>
+<ul>
+<li>الفلاتر: خدمة + توفر + تقييم أدنى + نخبة elite (تقييم 4.5+ وخبرة 5+ للمشتركين) + ترتيب (تقييم/كشف/خبرة).</li>
+<li>العد والترقيم على مستوى القاعدة (تُحمَّل صفحة واحدة فقط حتى 50) — البحث النصي على مجموعة مصغرة بحد 500.</li>
+<li>يُستبعد الموقوفون وغير المعتمدين — والبرو 사업을 عام لا يحمل أي مستندات حساسة أبدًا.</li>
+</ul>
+<div class="part">الملف المهني الخاص (الفني نفسه)</div>
+<ul>
+<li>تعديل البيانات + التوفر (يظهر للعملاء فورًا) + الصورة المهنية (شرط للاعتماد).</li>
+<li>مستندات التوثيق: بطاقة وش/ضهر + سيلفي + أعمال سابقة — للإدارة فقط.</li>
+<li>الحضور اليومي بالسيلفي: إجباري قبل قبول أي طلب + الصور المكررة مرفوضة + سلسلة الأيام.</li>
+<li>المديونية: الإجمالي المستحق + البنود — والإقرار بالسداد بإيصال من نفس المكان.</li>
+</ul>
+<div class="part">لوحة الفني (5 endpoints)</div>
+<p>الإحصائيات + الواردة (PENDING فقط) + النشطة + المكتملة + التقييمات — كلها بترقيم وفهارس مركبة.</p>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: البحث يتحمل كام فني؟ ج: العد والترقيم في القاعدة — صفحة واحدة فقط.</li>
+<li>س: النخبة يعني ايه؟ ج: تقييم 4.5+ وخبرة 5+ بفلتر واحد.</li>
+<li>س: المستندات مكشوفة؟ ج: لا — للإدارة فقط دائمًا.</li>
+</ul>
+</section>
+<section id="sec-17"><div class="sech">17. دورة الطلب (باك)</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform.onrender.com/api/health" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform.onrender.com/api/health">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>State machine (ماكينة الحالات)</td><td>الحالات المسموحة والانتقالات بينها فقط</td></tr>
+<tr><td>PENDING..RATED</td><td>أكواد مراحل الطلب الإنجليزية</td></tr>
+<tr><td>Auto (تلقائي)</td><td>تأكيد بدون تدخل بعد 30 دقيقة</td></tr>
+<tr><td>Cron</td><td>مهمة مجدولة (لا نستخدمها — نطبق كسولًا)</td></tr>
+<tr><td>IDOR</td><td>ثغرة رؤية بيانات الغير بتغيير الرقم (محمية عندنا)</td></tr>
+</table>
+<div class="part">الشروط السبعة قبل ما الطلب يتولد</div>
+<ul>
+<li>1-2: المزود موجود ودوره فني فعلًا. 3: الخدمة موجودة ونشطة. 4: عنده ملف مهني.</li>
+<li>5: يقدم الخدمة دي فعلًا. 6: معتمد approved. 7: الكشف يُنسخ من بروفايله (مش من المتصفح — ضد الغش).</li>
+<li>ثم: الحالة PENDING + سجل تاريخ + تنبيه للفني — والمشترك طلبُه بشارة أولوية تلقائيًا.</li>
+</ul>
+<div class="part">المسار الكامل (مين + شرط كل خطوة)</div>
+<table><tr><th>من</th><th>إلى</th><th>مين</th><th>الشرط</th></tr>
+<tr><td>PENDING</td><td>ACCEPTED/REJECTED</td><td>الفني</td><td>كشف محجوز + حضور اليوم بالسيلفي</td></tr>
+<tr><td>ACCEPTED</td><td>ON_THE_WAY</td><td>الفني</td><td>تحرك (آخر تحديث مباشر) + مشاركة الموقع اختيارًا</td></tr>
+<tr><td>ON_THE_WAY</td><td>ARRIVED</td><td>الفني + تأكيد عميل</td><td>إعلان الوصول → العميل يؤكد (أو تلقائي 30د)</td></tr>
+<tr><td>ARRIVED</td><td>STARTED</td><td>الفني + تأكيد عميل</td><td>وصول مؤكد + سعر مقبول + مبلغ محجوز → طلب بدء → تأكيد (أو تلقائي)</td></tr>
+<tr><td>STARTED</td><td>COMPLETED</td><td>الفني + تأكيد عميل</td><td>صور إثبات إجبارية → مراجعة العميل → تأكيد الاستلام (الثالث)</td></tr>
+<tr><td>COMPLETED</td><td>RATED</td><td>العميل</td><td>تقييم واحد 1-5 (المتوسط = المجموع/العدد)</td></tr>
+<tr><td>قبل STARTED</td><td>CANCELLED</td><td>عميل/فني</td><td>حسب حركة الفني (تحت)</td></tr>
+</table>
+<div class="part">السياسات الصعبة</div>
+<ul>
+<li>التأكيد التلقائي auto بعد 30 دقيقة لكل مرحلة — يُطبق كسولًا عند القراءة/التحديث (بدون cron) — بتوقيع العميل في السجل.</li>
+<li>الطلبات القديمة (وصلت قبل النظام): تُشفى تلقائيًا auto أول ما تُفتح — لا تعلق أبدًا.</li>
+<li>إلغاء العميل حسب الحركة: متحركش = مجاني ورد الكل + إشعار للفني / اتحرك = نص الكشف للفني + 10ج للمنصة من مبلغ الشغل.</li>
+<li>إلغاء الفني للغياب: الكشف المحجوز تعويض مشوار فورًا + مبلغ الشغل يرجع للعميل.</li>
+<li>تعديل السعر بعد الحجز يُبطل الحجز القديم — العميل يحول من جديد.</li>
+<li>الإنهاء المباشر مقفول برمجيًا — لازم صور إثبات عبر endpoint الإنهاء.</li>
+</ul>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: مين يقدر يغير الحالة؟ ج: الفني للطريق/الوصول/الطلب — والعميل للتأكيدات — خارج الجدول مرفوض.</li>
+<li>س: التلقائي ازاي بدون cron؟ ج: يُطبق كسولًا عند القراءة/التحديث.</li>
+<li>س: الطلبات القديمة؟ ج: تُشفى auto أول ما تُفتح.</li>
+</ul>
+</section>
+<section id="sec-18"><div class="sech">18. الفلوس والضمان والمقاصة (باك)</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform.onrender.com/api/health" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform.onrender.com/api/health">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Escrow</td><td>حجز الفلوس عند المنصة حتى الإتمام</td></tr>
+<tr><td>Held/Released/Refunded</td><td>محجوز/مُفرج/مُسترد (حالات الفلوس)</td></tr>
+<tr><td>Ledger</td><td>دفتر الديون المسجلة على الفني</td></tr>
+<tr><td>Set-off (المقاصة)</td><td>خصم الديون من المستحقات تلقائيًا</td></tr>
+<tr><td>Commission (العمولة)</td><td>نسبة المنصة — صفر حاليًا</td></tr>
+</table>
+<div class="part">رسوم الكشف (مقدمًا — بدون عمولة أبدًا)</div>
+<ul>
+<li>العميل يحول الكشف لمحفظة المنصة ويرفع الإيصال (POST /inspection-pay) → الإدارة تحجز (held).</li>
+<li>بدون الحجز الفني لا يستطيع القبول أصلًا — يقفل الهروب قبل الشغل.</li>
+<li>الإفراج كاملًا للفني بعد المعاينة (released) — الاسترداد الكامل عند الإلغاء المجاني.</li>
+<li>عند إلغاء متحرك: نصفه تعويض مشوار للفني (يُسجل providerCompensation).</li>
+</ul>
+<div class="part">أجر الشغل (ضمان يدوي بنفس حالات الـ escrow)</div>
+<ul>
+<li>بعد قبول السعر: العميل يحول ويرفع الإيصال (POST /pay) → الإدارة تحجز held.</li>
+<li>تعديل السعر يُبطل الحجز القديم تلقائيًا.</li>
+<li>بعد الإتمام: الإدارة تفرج — كاملًا للفني (عمولة 0% في الإطلاق).</li>
+<li>عند الإلغاء قبل البدء: استرداد تلقائي للعميل.</li>
+</ul>
+<div class="part">دفتر المديونية + الإقرار + المقاصة</div>
+<ul>
+<li>الدفتر (سجلات قديمة فقط): عمولة طلبات الكاش قبل الإطلاق — لا تسجيل جديد.</li>
+<li>الفني يُقر بالسداد: يحول الإجمالي ويرفع الإيصال (POST /me/debt/pay) → بنوده awaiting_confirm.</li>
+<li>الإدارة: تأكيد وتصفير (confirm) أو رفض بسبب يرجعها مستحقة (reject).</li>
+<li>المقاصة التلقائية: عند أي تحويل مستحقات تُخصم الديون أولًا (الأقدم أولًا، والجزئي يُخفض البند) ويتحول الباقي — مذكور في إشعار الفني وفي الملف القانوني.</li>
+</ul>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: العمولة كام؟ ج: صفر في الإطلاق — ثابت واحد.</li>
+<li>س: المقاصة يعني ايه؟ ج: ديون الفني تُخصم من مستحقاته أولًا تلقائيًا (مكتوبة في القانوني).</li>
+<li>س: تعديل السعر بعد الحجز؟ ج: يُبطل الحجز القديم.</li>
+</ul>
+</section>
+<section id="sec-19"><div class="sech">19. الاشتراك الشهري (باك)</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/subscribe.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/pages/customer/subscribe.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Subscription</td><td>اشتراك شهري 500ج/30 يوم</td></tr>
+<tr><td>Expiry (الانتهاء)</td><td>تحوله لمنتهي تلقائيًا عند القراءة</td></tr>
+</table>
+<div class="part">الدورة الكاملة</div>
+<ul>
+<li>الثوابت: السعر 500ج والمدة 30 يومًا في subscription.service.js (تغييرهما سطر واحد).</li>
+<li>العميل يحول ويرفع الإيصال (POST /subscribe) → pending + تنبيه.</li>
+<li>الإدارة: تفعيل 30 يومًا (confirm) أو رفض بسبب مكتوب يرجعه none (reject) — الطابور GET /pending.</li>
+<li>الانتهاء كسول: عند القراءة لو المدة عدت → expired + تنبيه — بدون cron.</li>
+<li>المنتظر (pending) يأخذ الأولوية فورًا من غير انتظار الإدارة — لو رُفض لاحقًا يفقدها.</li>
+</ul>
+<div class="part">المزايا المطبقة في الكود</div>
+<ul>
+<li>إنشاء الطلب يفحص الاشتراك تلقائيًا: مشترك/منتظر = isUrgent + تنبيه أولوية للفني.</li>
+<li>فلتر النخبة elite=true: تقييم 4.5+ وخبرة 5+ (الفرانت يكشفه للمشتركين فقط).</li>
+</ul>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: التفعيل والرفض؟ ج: إيصال → طابور → تفعيل 30 يوم أو رفض بسبب.</li>
+<li>س: الانتهاء؟ ج: كسول عند القراءة + تنبيه.</li>
+<li>س: المنتظر له أولوية؟ ج: نعم فور الرفع.</li>
+</ul>
+</section>
+<section id="sec-20"><div class="sech">20. الشات واللحظي (باك)</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform.onrender.com/api/health" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform.onrender.com/api/health">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Room (الغرفة)</td><td>قناة خاصة لمجموعة مستخدمين</td></tr>
+<tr><td>Event (الحدث)</td><td>إشارة مثل message:new</td></tr>
+<tr><td>Hook (الخطاف)</td><td>كود يعمل تلقائيًا بعد حدث (بعد حفظ التنبيه)</td></tr>
+</table>
+<div class="part">المحادثات والرسائل</div>
+<ul>
+<li>محادثة واحدة لكل طلب (requestId فريد) — تُفتح أو تُستدعى بـ POST /api/conversations.</li>
+<li>العضوية إجبارية: طرفا الطلب فقط يقرآن ويرسلان (حماية IDOR — تغيير الـ ID مرفوض 403).</li>
+<li>الرسالة: نص + صورة اختيارية — التاريخ مفهرس (conversationId + الأحدث).</li>
+</ul>
+<div class="part">السوكيت (3 قطع صغيرة)</div>
+<pre dir="ltr" style="font-size:.8em">1) server.js: كل متصل يجلس في غرفة user:&lt;id&gt; الخاصة به
+2) notifyUser(userId, payload): مساعد يصرخ داخل هذه الغرفة فقط
+3) خطاف موديل Notification: بعد حفظ أي تنبيه ينادي المساعد تلقائيًا
+النتيجة: كل حدث (طلب/قبول/سعر/دفع/تقييم/اشتراك) يصل لصاحبه لحظيًا بدون كود إضافي</pre>
+<div class="part">أحداث السوكيت</div>
+<ul>
+<li>conversation:join / leave بأذونات العضوية — message:send ثم بث message:new للغرفة.</li>
+<li>notification:new لأي تنبيه — الفرونت يعرض toast ويزود عداد الجرس.</li>
+<li>الاتصال بختم auth:{token} — بدونه مرفوض.</li>
+</ul>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: مين يشوف الشات؟ ج: طرفا الطلب فقط — تغيير ID مرفوض 403.</li>
+<li>س: اللحظي ازاي؟ ج: غرفة لكل يوزر + خطاف ينشر أي تنبيه تلقائيًا.</li>
+</ul>
+</section>
+<section id="sec-21"><div class="sech">21. الإدارة (باك)</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/pages/admin/dashboard.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/pages/admin/dashboard.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Aggregation</td><td>حسابات مجمعة (عَدّ) داخل القاعدة</td></tr>
+<tr><td>Stats</td><td>المؤشرات الستة للوحة</td></tr>
+</table>
+<div class="part">كل تبويب والسيرفس وراءه بالتفصيل</div>
+<h2>1 - الإحصائيات (14 عدًا في ضربة واحدة)</h2>
+<ul>
+<li>السيرفس يشغل 14 countDocuments متوازيًا (Promise.all): 4 لليوزرات + 3 للفنيين + 6 للطلبات + 1 للتقييمات — كلها عد فقط (رخيصة ومفهرسة).</li>
+<li>النتيجة تُكاش 20 ثانية: تحديثات اللوحة المتكررة لا تلمس القاعدة — وأي قرار إداري (اعتماد/تحويل) لا يتأثر (الكاش للعرض فقط).</li>
+</ul>
+<h2>2 - المستخدمون والتوثيق</h2>
+<ul>
+<li>بحث نصي (اسم/تليفون/بريد) + فلاتر دور وحالة + ترقيم — التعليق يطرد صاحبه فورًا من كل عملية (حارس التوكن يقرأ الحالة كل طلب).</li>
+<li>الاعتماد: approved يُفعّل الحساب ويُظهره في البحث — rejected لازم سبب مكتوب يظهر للفني — والصورة الشخصية شرط مطلوب قبل الاعتماد.</li>
+</ul>
+<h2>3 - الخدمات والمدفوعات والدفتر</h2>
+<ul>
+<li>الخدمات: الاسم فريد — التعطيل يخفيها بدون مسح — المسح النهائي يعد المرتبطين (فنيون + طلبات) ويفشل برسالة العدد لو وُجدوا — وأي تغيير يُبطل كاش القائمة.</li>
+<li>المدفوعات: الكشف (حجز/إفراج كامل بدون عمولة/استرداد) والأجر (حجز/تحويل/استرداد) — كل خطوة بإشعار لصاحبها ورابط إيصال للمراجعة.</li>
+<li>الدفتر: 3 حالات للبند (pending مستحقة / awaiting_confirm بإيصال مرفوع / paid) — تسجيل يدوي للقديم + تأكيد جماعي للإيصالات + رفض بسبب.</li>
+</ul>
+<h2>4 - الحضور والاشتراكات والطلبات</h2>
+<ul>
+<li>الحضور: سجل يومي فريد (فني + يوم) + بصمة ملف تمنع إعادة نفس الصورة — وهو شرط قبول الطلبات.</li>
+<li>الاشتراكات: طابور الإيصالات (صورها للمراجعة) + تفعيل 30 يومًا محسوبًا بالميلي ثانية + رفض بسبب — والانتهاء تلقائي عند القراءة.</li>
+<li>الطلبات: كل الطلبات بترقيم وفهرس الحالة — للمراقبة والتحكيم في النزاعات.</li>
+</ul>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: الإحصائيات تقيلة؟ ج: 14 عدًا متوازيًا مكاشة 20 ثانية.</li>
+<li>س: الحضور يُزور؟ ج: سيلفي جديد يوميًا + بصمة تمنع التكرار.</li>
+</ul>
+</section>
+<section id="sec-22"><div class="sech">22. البنية والتحمل والتشغيل (باك)</div>
+
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform.onrender.com/api/health" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform.onrender.com/api/health">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Pool (البركة)</td><td>اتصالات جاهزة بالقاعدة (25)</td></tr>
+<tr><td>Index (الفهرس)</td><td>دليل بحث سريع داخل القاعدة</td></tr>
+<tr><td>gzip</td><td>ضغط الردود لتوفير الباندويث</td></tr>
+<tr><td>TTL</td><td>مدة انتهاء الكاش</td></tr>
+<tr><td>Seed</td><td>سكريبت تعبئة داتا العرض</td></tr>
+<tr><td>Flowtest</td><td>سكريبت اختبار الدورة الكاملة</td></tr>
+<tr><td>Health check</td><td>نبضة تأكد أن السيرفر صاحي</td></tr>
+<tr><td>Render</td><td>شركة استضافة السيرفر</td></tr>
+<tr><td>Redis</td><td>مخزن مركزي مستقبلي (لو تعددت النسخ)</td></tr>
+</table>
+<div class="part">ترتيب app.js (ليه كده؟)</div>
+<ul>
+<li>طواقي الحماية → من يسمح بالدخول → فهم JSON → ضغط gzip → حد الطلبات → الصور /uploads → مجموعات الطرق → نبضة /health → صائد 404 → صائد الأخطاء الموحد.</li>
+<li>القاعدة: الحراس أولًا، الطرق في النص، صيادو الأخطاء في الآخر — أي ترتيب آخر يكسر الحماية أو الردود.</li>
+</ul>
+<div class="part">التحمل (يقيس 300 متوازي بصفر فشل)</div>
+<ul>
+<li>بركة القاعدة 25 (5 جاهزة) + فهارس مركبة على الاستعلامات الشائعة.</li>
+<li>ترقيم البحث في القاعدة + كاش الخدمات 60ث والإحصائيات 20ث + gzip فوق 1KB.</li>
+<li>الحد 1000/15 دقيقة (يناسب شبكات الموبايل) + النبضة مستثناة + الدخول صارم.</li>
+<li>ملحوظة: الحد لكل نسخة سيرفر — النسخ المتعددة تحتاج Redis مستقبلًا.</li>
+</ul>
+<div class="part">التشغيل والداتا</div>
+<ul>
+<li>.env: عنوان القاعدة MONGODB_URI + سر التوكن JWT_SECRET (لا يُرفع لجيت) — بدونهما لا يعمل.</li>
+<li>seed.js: يمسح داتا العرض فقط (3 تليفونات ثابتة) ويبني عميل/فني موثق/فني جديد + طلب فصال + طلب مكتمل + اشتراك العرض.</li>
+<li>flowtest.js: اختبار الدورة الكاملة ضد السيرفر المحلي (27 خطوة PASS/FAIL).</li>
+<li>التشغيل: npm install → .env → npm run dev (بورت 5000) → افحص /api/health.</li>
+</ul>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: الترتيب ليه كده؟ ج: حراس أولًا وطرق في النص وصيادون في الآخر.</li>
+<li>س: يتحمل كام؟ ج: مقاس 300 متوازي بصفر فشل (5-10ms للمفرد).</li>
+<li>س: .env فيه ايه؟ ج: عنوان القاعدة + سر التوكن فقط.</li>
+</ul>
+</section>
+<hr><p>مُنجَز Monjaz — الملف الشامل (اطبع Ctrl+P لحفظ PDF).</p></body></html>

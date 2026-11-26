@@ -143,6 +143,23 @@
   margin-top: 1.25rem;
 }
 
+/* رسم الفني في المساحة الفاضية — يظهر على الشاشات الكبيرة بس */
+.hero-figure { display: none; }
+@media (min-width: 992px) {
+  .hero-inner { position: relative; }
+  .hero-figure {
+    display: block;
+    position: absolute;
+    left: 2%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(180px, 22vw, 280px);
+    opacity: .92;
+    pointer-events: none;
+  }
+  .hero-figure svg { width: 100%; height: auto; display: block; }
+}
+
 /* ------------------------------------------------------------
    Cards — flat by default, interaction is a border-color only.
    ------------------------------------------------------------ */

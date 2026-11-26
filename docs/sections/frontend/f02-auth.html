@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>سكشن الدخول والحسابات (auth)</title><style>
+*{box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.9;max-width:960px;margin:0 auto;padding:24px;color:#1f2937;background:#fff}
+.top{background:#0F4C3F;color:#fff;padding:16px 20px;border-radius:12px;margin-bottom:20px}.top h1{margin:0;font-size:1.4em}.top .sub{opacity:.85;font-size:.9em}
+.part{background:#0F4C3F;color:#fff;padding:10px 16px;border-radius:10px;font-size:1.25em;font-weight:bold;margin:28px 0 12px}
+h2{color:#0F4C3F;border-right:6px solid #0F4C3F;padding-right:12px;margin-top:1.8em}
+p{background:#FAFAF7;padding:8px 12px;border-radius:8px}
+ul li{margin:6px 0;background:#F2F6F4;padding:6px 10px;border-radius:8px;list-style-position:inside}
+pre{background:#1E2A32;color:#E8F1F2;padding:14px;border-radius:10px;overflow-x:auto;font-family:Consolas,monospace;font-size:.85em;line-height:1.7;text-align:left;direction:ltr}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.9em}
+th{background:#0F4C3F;color:#fff;padding:8px}td{border:1px solid #BFD0C8;padding:8px;vertical-align:top}
+.note{background:#FFFBEB;border:1px solid #F59E0B;border-radius:10px;padding:10px 14px;margin:12px 0}
+.back{display:inline-block;margin-top:24px;color:#0F4C3F}
+@media print{.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{max-width:100%}}
+</style></head><body><div class="top"><h1>سكشن الدخول والحسابات (auth)</h1><div class="sub">دخول + حساب عميل + حساب فني + نسيت الباسورد + انتظار التحقق</div></div>
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform-monjaz-frontend.vercel.app/pages/auth/login.html" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform-monjaz-frontend.vercel.app/pages/auth/login.html">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>OTP</td><td>كود مرة واحدة على الموبايل (One-Time Password)</td></tr>
+<tr><td>Auth</td><td>اختصار Authentication = التحقق من هويتك</td></tr>
+<tr><td>Session (الجلسة)</td><td>فترة بقائك مسجلًا</td></tr>
+<tr><td>Role (الدور)</td><td>صفتك: عميل/فني/أدمن</td></tr>
+<tr><td>Guard (الحارس)</td><td>كود يمنع دخول من لا يملك الصلاحية</td></tr>
+</table>
+<div class="part">صفحة تسجيل الدخول login.html — بالتفصيل الممل</div>
+<h2>ماذا ترى في الصفحة؟</h2>
+<ul>
+<li>خانة رقم الهاتف (مكتوب مثال: 01000000000) + خانة كلمة المرور + علامة صح (تذكرني على هذا الجهاز) + رابط (نسيت كلمة المرور؟) + زرار الدخول + رابط إنشاء حساب جديد.</li>
+</ul>
+<h2>ماذا يحدث لحظة الضغط على دخول؟ (5 خطوات بالترتيب)</h2>
+<ul>
+<li>1 - المتصفح يمنع التحديث التقليدي للصفحة — لأننا سنتصرف بالجافاسكريبت بدل إعادة التحميل.</li>
+<li>2 - يقرأ التليفون (بعد تنظيف المسافات الزائدة) وكلمة المرور من الخانتين كما هما.</li>
+<li>3 - يرسلهما للسيرفر وينتظر الرد (POST /api/auth/login).</li>
+<li>4 - لو نجح: يحفظ ختم الدخول وبياناتك — في درج دائم لو علّمت تذكرني، أو درج مؤقت يتمسح بقفل التبويب.</li>
+<li>5 - التوجيه حسب الدور (البلوك التالي) — وأي خطأ يظهر في صندوق أحمر بدون انتقال.</li>
+</ul>
+<div class="part">التوجيه حسب الدور — كل فرع مشروح</div>
+<ul>
+<li>لو دورك أدمن: تروح لوحة الإدارة مباشرة — لا فحص إضافي.</li>
+<li>لو دورك فني: لا يوجّهك فورًا! أولًا يسأل السيرفر عن حالة اعتمادك: لو معتمد تروح لوحة الفني، ولو منتظر أو مرفوض تروح صفحة انتظار التحقق التي تعرض السبب.</li>
+<li>لو دورك عميل: تروح الرئيسية home.html.</li>
+<li>لو لا يوجد ختم أصلًا وحاولت فتح صفحة محمية: الحارس يطردك للدخول — ولو دورك لا يملك الصفحة (عميل فتح لوحة فني): يطردك للوحة المناسبة لدورك.</li>
+<li>ملحوظة اللجنة: هذا توجيه شكلي فقط — السيرفر يرفض أي دور غلط بـ 403 حتى لو وصل للصفحة بأي طريقة.</li>
+</ul>
+<div class="part">صفحة حساب عميل register-customer.html</div>
+<ul>
+<li>الحقول: الاسم + التليفون + بريد اختياري + كلمة المرور + تأكيدها — والزرار لا يعمل قبل مطابقة الكلمتين (فحص فوري).</li>
+<li>عند الإرسال: POST /api/auth/register/customer ثم حفظ جلسة وتوجيه للرئيسية — عميل فعال فورًا بدون انتظار.</li>
+</ul>
+<div class="part">صفحة حساب فني register-provider.html (مرحلتان)</div>
+<ul>
+<li>المرحلة 1 (البيانات): الاسم الرباعي + التليفون + البريد + سنين الخبرة (رقم) + التخصصات (خدمة واحدة على الأقل من قائمة حية) + رسم الكشف (رقم) + المناطق (تُفصل بفاصلة) + الرقم القومي (14 رقمًا بالضبط) + محفظة الأرباح (النوع + رقم مصري) + كلمة المرور وتأكيدها + البايو + الموافقة على الشروط.</li>
+<li>المرحلة 2 (تلقائية): يرفع مستنداته — بطاقة وش + ضهر + سيلفي (إجبارية) + شغل سابق حتى 3 — ثم صفحة الانتظار — لا يعمل ولا يظهر في البحث قبل الاعتماد.</li>
+</ul>
+<div class="part">نسيت الباسورد + الانتظار</div>
+<ul>
+<li>forgot-password.html: تكتب تليفونك → 4 خانات رمز تتنقل تلقائيًا وتدعم اللصق → باسورد جديدة — والرمز التجريبي في شاشة السيرفر (نسخة أكاديمية).</li>
+<li>verification-pending.html: تعرض حالتك وسبب الرفض مكتوبًا — زرار التحديث يسأل السيرفر وينقلك للوحة لو بقيت معتمدًا.</li>
+</ul>
+<table><tr><th>الوظيفة</th><th>الاندبوينت</th></tr>
+<tr><td>دخول</td><td>POST /api/auth/login {phone, password}</td></tr>
+<tr><td>حساب عميل</td><td>POST /api/auth/register/customer</td></tr>
+<tr><td>حساب فني</td><td>POST /api/auth/register/provider</td></tr>
+<tr><td>مستندات التوثيق</td><td>PATCH /api/providers/me/verification-docs (ملفات)</td></tr>
+<tr><td>نسيت/تعيين</td><td>POST /api/auth/forgot-password + POST /api/auth/reset-password</td></tr>
+<tr><td>بياناتي</td><td>GET /api/auth/me</td></tr>
+</table>
+<div class="note">الحماية الحقيقية في السيرفر — إخفاء صفحة في الفرونت ديكور فقط، وأي دور غلط مرفوض 403 من السيرفر.</div>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: الفرق بين حساب عميل وفني؟ ج: الفني يضيف خبرة وخدمات ومناطق وكشف ومحفظة ومستندات توثيق.</li>
+<li>س: نسيت الباسورد شغال ازاي؟ ج: OTP من 4 خانات — تجريبي في كونسول السيرفر.</li>
+<li>س: التوجيه بعد الدخول؟ ج: حسب الدور + حالة اعتماد الفني.</li>
+</ul>
+<a class="back" href="../index.html">← فهرس كل الأقسام</a><hr><p>منجز Monjaz — شرح الأقسام للفريق (اطبع Ctrl+P لحفظ PDF).</p></body></html>

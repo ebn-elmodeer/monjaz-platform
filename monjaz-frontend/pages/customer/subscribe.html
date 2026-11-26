@@ -7,6 +7,19 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 <link rel="stylesheet" href="../../assets/css/style.css?v=45">
 <link rel="stylesheet" href="../../assets/css/design-system.css?v=45">
+<style>
+.plan-card{border:1px solid var(--ds-line,#D8E2DE);border-top:5px solid var(--ds-accent,#C2551E);border-radius:14px;padding:28px;background:var(--ds-surface,#fff)}
+.plan-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.plan-kicker{font-size:13px;font-weight:700;color:var(--ds-accent,#C2551E);margin-bottom:4px}
+.plan-name{margin:0;font-size:clamp(1.4rem,3vw,2rem);font-weight:800;line-height:1.2;color:var(--ds-ink,#0B3B36)}
+.plan-crown{font-size:34px;line-height:1}
+.plan-price{display:flex;align-items:baseline;gap:10px;margin:22px 0 12px}
+.plan-amount{font-size:clamp(3rem,8vw,5rem);font-weight:800;line-height:1;color:var(--ds-primary,#00685F)}
+.plan-unit{font-size:1rem;color:var(--ds-muted,#5C6B66)}
+.plan-note{font-size:14px;color:var(--ds-muted,#5C6B66);line-height:1.8;border-top:1px solid var(--ds-line,#D8E2DE);padding-top:14px}
+[data-theme="dark"] .plan-name{color:var(--ds-ink,#EAF3F0)}
+[data-theme="dark"] .plan-amount{color:var(--ds-primary,#57BCAE)}
+</style>
 <link rel="icon" type="image/svg+xml" href="../../assets/img/logo.svg"></head>
 <body>
 <nav class="navbar bg-white border-bottom sticky-top shadow-sm"><div class="container">
@@ -15,10 +28,19 @@
 <div class="container py-4" style="max-width:700px">
 <div id="loader" class="text-center py-5"><div class="monjaz-card skeleton-card ds-card"><div class="skeleton skeleton-line" style="width:60%"></div><div class="skeleton skeleton-line" style="width:90%"></div><div class="skeleton skeleton-line" style="width:75%"></div><div class="skeleton skeleton-line mt-3" style="width:40%"></div></div></div>
 <div id="box" class="d-none">
-  <div class="monjaz-card mb-3 text-center ds-card" style="border-top:4px solid #f59e0b">
-    <div class="fs-1">⭐</div>
-    <h4 class="fw-bold ds-h2 ds-enter" data-i18n="sub_h" style="--ds-delay:.05s">اشتراك مُنجَز الشهري</h4>
-    <div class="display-6 fw-bold">500 <span class="fs-6" data-i18n="pv_egp">ج.م</span> <span class="fs-6 text-muted" data-i18n="sub_per">/ شهر</span></div>
+  <div class="plan-card mb-4 ds-card">
+    <div class="plan-head">
+      <div>
+        <div class="plan-kicker">باقة مُنجَز</div>
+        <h4 class="plan-name" data-i18n="sub_h">اشتراك مُنجَز الشهري</h4>
+      </div>
+      <span class="plan-crown">👑</span>
+    </div>
+    <div class="plan-price">
+      <span class="plan-amount">500</span>
+      <span class="plan-unit"><span data-i18n="pv_egp">ج.م</span> / <span data-i18n="sub_per">شهر</span></span>
+    </div>
+    <p class="plan-note mb-0">اشتراك واحد يفتح لك كل مزايا الطلب المستعجل والأولوية والخصم الحصري — بدون رسوم إضافية لكل طلب.</p>
   </div>
   <div class="monjaz-card mb-3 ds-card"><h6 class="fw-bold" data-i18n="sub_ben_t">مزايا المشتركين</h6><div id="benList" class="small"></div></div>
   <div id="statusBox"></div>

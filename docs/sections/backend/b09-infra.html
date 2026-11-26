@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>سكشن البنية والتحمل والتشغيل</title><style>
+*{box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.9;max-width:960px;margin:0 auto;padding:24px;color:#1f2937;background:#fff}
+.top{background:#0F4C3F;color:#fff;padding:16px 20px;border-radius:12px;margin-bottom:20px}.top h1{margin:0;font-size:1.4em}.top .sub{opacity:.85;font-size:.9em}
+.part{background:#0F4C3F;color:#fff;padding:10px 16px;border-radius:10px;font-size:1.25em;font-weight:bold;margin:28px 0 12px}
+h2{color:#0F4C3F;border-right:6px solid #0F4C3F;padding-right:12px;margin-top:1.8em}
+p{background:#FAFAF7;padding:8px 12px;border-radius:8px}
+ul li{margin:6px 0;background:#F2F6F4;padding:6px 10px;border-radius:8px;list-style-position:inside}
+pre{background:#1E2A32;color:#E8F1F2;padding:14px;border-radius:10px;overflow-x:auto;font-family:Consolas,monospace;font-size:.85em;line-height:1.7;text-align:left;direction:ltr}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.9em}
+th{background:#0F4C3F;color:#fff;padding:8px}td{border:1px solid #BFD0C8;padding:8px;vertical-align:top}
+.note{background:#FFFBEB;border:1px solid #F59E0B;border-radius:10px;padding:10px 14px;margin:12px 0}
+.back{display:inline-block;margin-top:24px;color:#0F4C3F}
+@media print{.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{max-width:100%}}
+</style></head><body><div class="top"><h1>سكشن البنية والتحمل والتشغيل</h1><div class="sub">الترتيب + الأمن + التحمل + الداتا التجريبية</div></div>
+<div style="border:2px solid #0F4C3F;border-radius:12px;padding:12px;margin:16px 0;background:#F0FDF4"><b>السكشن الحقيقي شغال جنب الشرح (لايف):</b><iframe src="https://monjaz-platform.onrender.com/api/health" loading="lazy" style="width:100%;height:420px;border:1px solid #BFD0C8;border-radius:8px;background:#fff"></iframe><div><a target="_blank" rel="noopener" href="https://monjaz-platform.onrender.com/api/health">افتحه في تاب جديد ←</a> <span style="font-size:.85em">لو طلب دخول: عميل العرض 01011112222 / فني العرض 01033334444 / أدمن 01000000001 (الباسورد 123456 والأدمن admin123).</span></div></div>
+
+<div class="part">الاسم ده اختصار لايه؟ (للي لسه جداد 😄)</div>
+<table><tr><th>المصطلح</th><th>معناه بكلام عادي</th></tr>
+<tr><td>Pool (البركة)</td><td>اتصالات جاهزة بالقاعدة (25)</td></tr>
+<tr><td>Index (الفهرس)</td><td>دليل بحث سريع داخل القاعدة</td></tr>
+<tr><td>gzip</td><td>ضغط الردود لتوفير الباندويث</td></tr>
+<tr><td>TTL</td><td>مدة انتهاء الكاش</td></tr>
+<tr><td>Seed</td><td>سكريبت تعبئة داتا العرض</td></tr>
+<tr><td>Flowtest</td><td>سكريبت اختبار الدورة الكاملة</td></tr>
+<tr><td>Health check</td><td>نبضة تأكد أن السيرفر صاحي</td></tr>
+<tr><td>Render</td><td>شركة استضافة السيرفر</td></tr>
+<tr><td>Redis</td><td>مخزن مركزي مستقبلي (لو تعددت النسخ)</td></tr>
+</table>
+<div class="part">ترتيب app.js (ليه كده؟)</div>
+<ul>
+<li>طواقي الحماية → من يسمح بالدخول → فهم JSON → ضغط gzip → حد الطلبات → الصور /uploads → مجموعات الطرق → نبضة /health → صائد 404 → صائد الأخطاء الموحد.</li>
+<li>القاعدة: الحراس أولًا، الطرق في النص، صيادو الأخطاء في الآخر — أي ترتيب آخر يكسر الحماية أو الردود.</li>
+</ul>
+<div class="part">التحمل (يقيس 300 متوازي بصفر فشل)</div>
+<ul>
+<li>بركة القاعدة 25 (5 جاهزة) + فهارس مركبة على الاستعلامات الشائعة.</li>
+<li>ترقيم البحث في القاعدة + كاش الخدمات 60ث والإحصائيات 20ث + gzip فوق 1KB.</li>
+<li>الحد 1000/15 دقيقة (يناسب شبكات الموبايل) + النبضة مستثناة + الدخول صارم.</li>
+<li>ملحوظة: الحد لكل نسخة سيرفر — النسخ المتعددة تحتاج Redis مستقبلًا.</li>
+</ul>
+<div class="part">التشغيل والداتا</div>
+<ul>
+<li>.env: عنوان القاعدة MONGODB_URI + سر التوكن JWT_SECRET (لا يُرفع لجيت) — بدونهما لا يعمل.</li>
+<li>seed.js: يمسح داتا العرض فقط (3 تليفونات ثابتة) ويبني عميل/فني موثق/فني جديد + طلب فصال + طلب مكتمل + اشتراك العرض.</li>
+<li>flowtest.js: اختبار الدورة الكاملة ضد السيرفر المحلي (27 خطوة PASS/FAIL).</li>
+<li>التشغيل: npm install → .env → npm run dev (بورت 5000) → افحص /api/health.</li>
+</ul>
+<div class="part">أسئلة متوقعة (اللجنة/الفريق) + إجاباتها</div>
+<ul>
+<li>س: الترتيب ليه كده؟ ج: حراس أولًا وطرق في النص وصيادون في الآخر.</li>
+<li>س: يتحمل كام؟ ج: مقاس 300 متوازي بصفر فشل (5-10ms للمفرد).</li>
+<li>س: .env فيه ايه؟ ج: عنوان القاعدة + سر التوكن فقط.</li>
+</ul>
+<a class="back" href="../index.html">← فهرس كل الأقسام</a><hr><p>منجز Monjaz — شرح الأقسام للفريق (اطبع Ctrl+P لحفظ PDF).</p></body></html>
